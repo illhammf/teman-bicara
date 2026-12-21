@@ -1,18 +1,19 @@
 # InkuSense — Arsitektur Teknis
 
-Terakhir diperbarui: 2026-12-19 (Tahap 03C-4a: profil anak dan riwayat). Isi berasal dari pembacaan source code; yang sudah diuji disebut di `DEVELOPMENT_LOG.md`. Belum ada pengujian di perangkat.
+Terakhir diperbarui: 2026-12-21 (Tahap 03C-4b: papan bicara). Isi berasal dari pembacaan source code; yang sudah diuji disebut di `DEVELOPMENT_LOG.md`. Belum ada pengujian di perangkat.
 
 ## 1. Struktur folder
 
 ```text
 lib/                          (± 15.100 baris Dart)
 ├── main.dart                 inisialisasi + root app + listener alarm
-├── constants/                warna, pembacaan variabel env
-├── models/                   7 model
-├── services/                 10 service (akses Supabase / lokal / notifikasi)
+├── constants/                warna, warna kartu per peran, pembacaan variabel env
+├── models/                   8 file model
+├── services/                 17 file service (akses Supabase / lokal / notifikasi)
 ├── screens/                  layar utama + auth/
 ├── pages/                    simbolku_page.dart
-├── widgets/                  category_chip, simbol_card
+├── utils/                    penyusun kalimat, ikon kartu, validasi, UUID
+├── widgets/                  papan bicara (kartu, tab, strip kalimat), nama aplikasi, hasil simpan
 └── features/
     ├── ingatku/              data / domain / presentation (berlapis)
     └── isyaratku/            providers / services / screens / widgets
@@ -20,7 +21,7 @@ plugins/hand_landmarker/      plugin MediaPipe yang di-vendor (menambah handedne
 assets/                       audio, images, ml (model TFLite SIBI & BISINDO)
 ```
 
-`test/` berisi test konfigurasi, inisialisasi, mode offline, autentikasi (`test/auth/`), profil anak dan riwayat (`test/services/`, `test/widgets/`), serta aturan sumber kode (`test/app/source_rules_test.dart`). Server palsu: `test/support/fake_auth.dart` dan `fake_backend.dart` (SDK asli, hanya lapisan HTTP yang diganti). Skema database ada di `supabase/` (Tahap 03C-1). Belum ada CI.
+`test/` berisi test konfigurasi, inisialisasi, mode offline, autentikasi (`test/auth/`), profil anak dan riwayat (`test/services/`, `test/widgets/`), papan bicara (`test/simbolku/`, memakai isi `supabase/seed.sql`), serta aturan sumber kode (`test/app/source_rules_test.dart`). Server palsu: `test/support/fake_auth.dart` dan `fake_backend.dart` (SDK asli, hanya lapisan HTTP yang diganti). Skema database ada di `supabase/` (Tahap 03C-1). Belum ada CI.
 
 ## 2. Pola arsitektur
 
@@ -36,6 +37,7 @@ Arsitektur **campuran**:
 - **Dependency injection:** tidak ada container. Hanya IngatKu yang menerima dependency lewat constructor.
 - **Navigation:** imperatif (`Navigator.push` + `MaterialPageRoute`), tanpa named route/router. `navigatorKey` global dipakai untuk layar alarm.
 - **Error handling:** tidak seragam; banyak `catch` yang mengembalikan `[]`/`null` tanpa memberi tahu pengguna.
+- **Nama aplikasi:** judul aplikasi dan tulisan nama besar (`widgets/app_name_text.dart`) memakai `AppConstants.appName`. Teks kalimat menulis "Teman Bicara" langsung. `test/app/app_name_test.dart` gagal bila nama lama muncul lagi di teks layar. `AppNameText` menggantikan `logo_inkusense.png` sampai logo baru ada.
 - **File besar:** `screens/jadwalku_screen.dart` (2.232 baris) memuat UI, rekaman, pemutaran audio, penjadwalan, dan persistensi.
 
 ## 3. Alur startup
@@ -138,7 +140,7 @@ Apa pun yang dibundel sebagai asset ikut masuk APK. Karena itu hanya anon/publis
 
 ## 6. Tabel yang dipakai kode
 
-Skema resmi ada di `supabase/migrations/` (rancangan: `DATABASE_DESIGN.md`). Tabel di bawah adalah yang **dipakai kode aplikasi** setelah 03C-4a.
+Skema resmi ada di `supabase/migrations/` (rancangan: `DATABASE_DESIGN.md`). Tabel di bawah adalah yang **dipakai kode aplikasi** setelah 03C-4b.
 
 | Tabel / RPC | Kolom yang dipakai kode | Operasi | Pemakai |
 |---|---|---|---|
@@ -149,7 +151,10 @@ Skema resmi ada di `supabase/migrations/` (rancangan: `DATABASE_DESIGN.md`). Tab
 | `communication_events` | id (UUID klien), child_id, kind, text_content, sign_mode, occurred_at (UTC) | upsert `ignoreDuplicates` (ON CONFLICT DO NOTHING), select, delete | RiwayatService |
 | `quiz_attempts` | id (UUID klien), child_id, score (0–100), total_questions (> 0), occurred_at (UTC) | sda | RiwayatService |
 | `ingatku_data` | id, kategori, nama_objek, deskripsi, cara_penggunaan, gambar_url, pertanyaan, pilihan_a–d, jawaban_benar | select | IngatKu |
-| `simbolku_data` | id, title, category, icon_name, image_url, created_at | select | SimbolkuService. **Tidak ada di skema baru** (diganti `communication_cards`); aplikasi jatuh ke cache. Disesuaikan pada tahap papan/konten |
+| `card_categories` | id, slug, name, default_starter, sort_order; filter `is_active` | select | SimbolkuService |
+| `communication_cards` | id, card_type, label, spoken_text, starter_override, color_role, image_path, icon_name, sort_order; filter `owner_child_id is null` dan `is_active` | select | SimbolkuService |
+| `card_category_links` | card_id, category_id, sort_order | select | SimbolkuService. Tautan ungkapan cepat belum dipakai untuk tampilan (K1) |
+| `starter_sequences` | starter_key, position, card_id | select | SimbolkuService |
 | `tutorial_isyaratku_data` | id (int), tipe_isyarat, judul, image_url | select | TutorialIsyaratService |
 | `isyaratku_kamus` | kata | select | DictionaryService |
 
@@ -163,7 +168,7 @@ Skema resmi ada di `supabase/migrations/` (rancangan: `DATABASE_DESIGN.md`). Tab
 | Data | Remote | Lokal | Fallback |
 |---|---|---|---|
 | IngatKu | `ingatku_data` | SharedPreferences `CACHED_INGATKU_DATA` | cache-first, refresh di background |
-| SimbolKu | `simbolku_data` | `simbolku_cache_data` | remote-first, cache bila gagal |
+| SimbolKu | empat tabel papan (bagian 6) | `papan_bicara_cache_v1` (seluruh papan) | cache-first, diperbarui di belakang layar; cache hanya diganti papan yang lengkap |
 | Tutorial isyarat | `tutorial_isyaratku_data` | `tutorial_isyaratku_cache_<tipe>` | remote-first, cache bila gagal |
 | Kamus isyarat | `isyaratku_kamus` | `isyaratku_kamus_cache` | cache-first |
 | Jadwal | — | `jadwalku_schedules` | lokal saja |

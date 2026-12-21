@@ -1,13 +1,22 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
-import '../constants/app_colors.dart';
-import '../models/simbol_model.dart';
-import '../widgets/simbol_card.dart';
-import '../widgets/category_chip.dart';
-import '../services/riwayat_service.dart';
-import '../widgets/riwayat_save_feedback.dart';
-import '../services/simbolku_service.dart';
+import 'dart:math';
 
+import 'package:flutter/material.dart';
+
+import '../constants/app_colors.dart';
+import '../constants/card_role_colors.dart';
+import '../models/simbol_model.dart';
+import '../services/board_speaker.dart';
+import '../services/riwayat_service.dart';
+import '../services/simbolku_service.dart';
+import '../utils/sentence_composer.dart';
+import '../widgets/category_chip.dart';
+import '../widgets/fit_label.dart';
+import '../widgets/riwayat_save_feedback.dart';
+import '../widgets/sentence_strip.dart';
+import '../widgets/simbol_card.dart';
+
+/// Papan bicara (`docs/PAPAN_BICARA_PLAN.md`). Halaman ini hanya menampilkan
+/// dan meneruskan ketukan; aturan kalimat ada di [SentenceComposer].
 class SimbolkuPage extends StatefulWidget {
   const SimbolkuPage({super.key});
 
@@ -16,170 +25,166 @@ class SimbolkuPage extends StatefulWidget {
 }
 
 class _SimbolkuPageState extends State<SimbolkuPage> {
-  String _searchQuery = '';
-  String _selectedCategory = 'Semua';
-  
-  final List<SimbolModel> _selectedSimbols = [];
-  final FlutterTts flutterTts = FlutterTts();
-  
-  // Database Service & State
+  static const double _margin = 12;
+  static const double _gap = 8;
+
   final _service = SimbolkuService();
-  List<SimbolModel> _allSimbols = [];
-  bool _isLoading = true;
+  final _speaker = BoardSpeaker();
+  final _scroll = ScrollController();
+
+  /// Bagian yang bisa digulir di atas tab: pita dan ungkapan cepat.
+  final _aboveTabsKey = GlobalKey();
+
+  /// Null selama belum ada papan yang bisa ditampilkan.
+  SentenceComposer? _composer;
+
+  /// Naik setiap isi strip berubah, supaya ketukan kartu hanya membangun ulang
+  /// strip dan tidak seluruh grid.
+  final _stripChanges = ValueNotifier(0);
+
+  /// Null selama permintaan ke server belum selesai.
+  BoardRefreshStatus? _status;
+  bool _fromCache = false;
   bool _isSaving = false;
+  bool _warnedNoIndonesian = false;
 
   @override
   void initState() {
     super.initState();
-    _initTts();
-    _loadSimbols();
-  }
-
-  Future<void> _loadSimbols() async {
-    setState(() => _isLoading = true);
-    final data = await _service.getSimbols();
-    if (mounted) {
-      setState(() {
-        _allSimbols = data;
-        _isLoading = false;
-      });
-    }
-  }
-
-  Future<void> _setIndonesianVoice() async {
-    try {
-      var isIdAvailable = await flutterTts.isLanguageAvailable("id-ID");
-      var isIdShortAvailable = await flutterTts.isLanguageAvailable("id");
-      
-      if (isIdAvailable) {
-        await flutterTts.setLanguage("id-ID");
-      } else if (isIdShortAvailable) {
-        await flutterTts.setLanguage("id");
-      }
-
-      List<dynamic> voices = await flutterTts.getVoices;
-      for (var voice in voices) {
-        final locale = voice["locale"]?.toString() ?? "";
-        final name = voice["name"]?.toString() ?? "";
-        if (locale.startsWith("id") || name.toLowerCase().contains("indonesia") || locale.startsWith("id_ID")) {
-          await flutterTts.setVoice({"name": name, "locale": locale});
-          break;
-        }
-      }
-    } catch (e) {
-      debugPrint("Gagal set voice spesifik: $e");
-    }
-  }
-
-  Future<void> _initTts() async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    await _setIndonesianVoice();
-    
-    // Mengatur kecepatan TTS agar bicara normal (0.5 = normal di Android)
-    await flutterTts.setSpeechRate(0.5);
-    await flutterTts.setPitch(1.0);
+    _load();
   }
 
   @override
   void dispose() {
-    flutterTts.stop();
+    _speaker.stop();
+    _scroll.dispose();
+    _stripChanges.dispose();
     super.dispose();
   }
 
-  // Derived state untuk Grid (Pencarian & Kategori)
-  List<SimbolModel> get _filteredSimbols {
-    return _allSimbols.where((simbol) {
-      final matchesSearch = simbol.title.toLowerCase().contains(_searchQuery.toLowerCase());
-      final matchesCategory = _selectedCategory == 'Semua' || simbol.category == _selectedCategory;
-      return matchesSearch && matchesCategory;
-    }).toList();
-  }
-
-  // --- ACTIONS ---
-  
-  void _onSimbolTapped(SimbolModel simbol) {
-    setState(() {
-      _selectedSimbols.add(simbol);
-    });
-  }
-
-  void _removeLastSimbol() {
-    if (_selectedSimbols.isNotEmpty) {
+  /// Papan dari cache tampil lebih dulu; server memperbarui di belakang layar.
+  Future<void> _load() async {
+    final cached = await _service.readCache();
+    if (!mounted) return;
+    if (cached != null) {
       setState(() {
-        _selectedSimbols.removeLast();
+        _fromCache = true;
+        _showBoard(cached);
       });
     }
-  }
 
-  void _resetSimbols() {
+    final result = await _service.refresh();
+    if (!mounted) return;
     setState(() {
-      _selectedSimbols.clear();
+      _status = result.status;
+      final board = result.board;
+      if (board == null) return;
+      final composer = _composer;
+      // Papan baru tidak dipasang selagi anak menyusun kalimat. Papan itu
+      // sudah ada di cache dan dipakai saat SimbolKu dibuka lagi.
+      if (composer == null ||
+          result.status == BoardRefreshStatus.updated && composer.isPristine) {
+        _fromCache = false;
+        _showBoard(board);
+      }
     });
   }
 
-  void _speakSentence() async {
-    if (_selectedSimbols.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pilih simbol terlebih dahulu untuk berbicara')),
-      );
-      return;
-    }
-    
-    final sentence = _selectedSimbols.map((s) => s.title).join(' ');
-    
-    await flutterTts.stop();
-    await Future.delayed(const Duration(milliseconds: 50));
-    await _setIndonesianVoice();
-    
-    await flutterTts.speak(sentence);
-    
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Membaca: "$sentence"'),
-        backgroundColor: AppColors.primary,
-        duration: const Duration(seconds: 2),
-      ),
-    );
+  void _showBoard(Board board) {
+    final tab = _composer?.categoryId;
+    _composer = SentenceComposer(board)
+      ..selectTab(board.categories.any((c) => c.id == tab) ? tab : null);
   }
 
-  void _simpanKeHistori() async {
-    if (_selectedSimbols.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pilih simbol terlebih dahulu untuk disimpan')),
-      );
-      return;
+  void _retry() {
+    setState(() => _status = null);
+    _load();
+  }
+
+  void _selectTab(String? categoryId) {
+    setState(() => _composer!.selectTab(categoryId));
+    // Kembali ke baris kartu pertama tanpa menggeser tab yang menempel.
+    final aboveTabs = _aboveTabsKey.currentContext?.size?.height ?? 0;
+    _scroll.jumpTo(min(_scroll.offset, aboveTabs));
+  }
+
+  void _editStrip(VoidCallback edit) {
+    edit();
+    _stripChanges.value++;
+  }
+
+  void _onCardTapped(BoardCard card) {
+    _editStrip(() => _composer!.add(card));
+    // Ungkapan cepat langsung diucapkan (K2).
+    if (card.type == CardType.phrase) _ucapkan();
+  }
+
+  Future<void> _ucapkan() async {
+    final composer = _composer!;
+    if (!composer.canSpeak) return _message('Pilih kartu dulu.');
+    final outcome = await _speaker.speak(composer.sentence);
+    if (!mounted) return;
+    switch (outcome) {
+      case SpeakOutcome.started || SpeakOutcome.superseded:
+        break;
+      case SpeakOutcome.startedWithoutIndonesian:
+        if (_warnedNoIndonesian) return;
+        _warnedNoIndonesian = true;
+        _message('Suara Bahasa Indonesia belum terpasang, jadi '
+            'pengucapannya bisa berbeda.');
+      case SpeakOutcome.failed:
+        _message('Suara tidak keluar. Periksa volume dan pengaturan '
+            'Text-to-speech di HP, lalu coba lagi.');
+      case SpeakOutcome.noResponse:
+        _message('Mesin suara HP tidak menjawab. Pastikan aplikasi '
+            'Text-to-speech terpasang dan aktif, lalu coba lagi.');
     }
-    if (_isSaving) return;
-    final sentence = _selectedSimbols.map((s) => s.title).join(' ');
+  }
+
+  Future<void> _simpanKeHistori() async {
+    final composer = _composer!;
+    if (!composer.canSpeak) return _message('Pilih kartu dulu.');
     setState(() => _isSaving = true);
     final result = await RiwayatService().saveEvent(
       kind: RiwayatKind.simbolKu,
-      text: sentence,
+      text: composer.sentence,
     );
     if (!mounted) return;
     setState(() => _isSaving = false);
     showRiwayatSaveResult(context, result);
   }
 
-  // --- UI BUILDERS ---
+  void _message(String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(text),
+        behavior: SnackBarBehavior.floating,
+      ));
+  }
+
+  /// Pesan di atas papan, atau null bila papannya yang terbaru.
+  String? get _notice => switch (_status) {
+        BoardRefreshStatus.failed =>
+          'Tidak tersambung. Memakai kartu yang tersimpan di HP.',
+        BoardRefreshStatus.empty || BoardRefreshStatus.incomplete
+            when _fromCache =>
+          'Kartu terbaru belum tersedia. Memakai kartu yang tersimpan di HP.',
+        BoardRefreshStatus.incomplete => 'Sebagian kartu belum tersedia. '
+            'Kalimat bisa tampil tanpa pembuka.',
+        _ => null,
+      };
+
+  // --- TAMPILAN ---
 
   @override
   Widget build(BuildContext context) {
+    final composer = _composer;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: _buildAppBar(),
       body: SafeArea(
-        child: Column(
-          children: [
-            _buildSearchBar(),
-            _buildCategoryList(),
-            const SizedBox(height: 16),
-            Expanded(
-              child: _buildSimbolGrid(),
-            ),
-            _buildPreviewSection(),
-          ],
-        ),
+        child: composer == null ? _buildStatus() : _buildBoard(composer),
       ),
     );
   }
@@ -188,20 +193,20 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
     return AppBar(
       backgroundColor: Colors.transparent,
       elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: true,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 16),
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: AppColors.darkButton,
-            borderRadius: BorderRadius.circular(12),
+      leading: Center(
+        child: IconButton.filled(
+          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.darkButton,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
-          child: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
-            onPressed: () => Navigator.pop(context),
-            tooltip: 'Kembali',
-          ),
+          onPressed: () => Navigator.pop(context),
+          tooltip: 'Kembali',
         ),
       ),
       title: const Text(
@@ -215,275 +220,273 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
     );
   }
 
-  Widget _buildSearchBar() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-      child: TextField(
-        onChanged: (value) {
-          setState(() {
-            _searchQuery = value;
-          });
-        },
-        decoration: InputDecoration(
-          hintText: 'Cari simbol...',
-          hintStyle: const TextStyle(color: AppColors.textSecondary),
-          prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
-          filled: true,
-          fillColor: AppColors.surface,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCategoryList() {
-    return SizedBox(
-      height: 40,
-      child: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        scrollDirection: Axis.horizontal,
-        itemCount: simbolCategories.length,
-        itemBuilder: (context, index) {
-          final category = simbolCategories[index];
-          return CategoryChip(
-            label: category,
-            isSelected: _selectedCategory == category,
-            onTap: () {
-              setState(() {
-                _selectedCategory = category;
-              });
-            },
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildSimbolGrid() {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
-    }
-
-    final simbols = _filteredSimbols;
-    
-    if (simbols.isEmpty) {
-      return const Center(
+  /// Belum ada papan: memuat, gagal, atau kosong.
+  Widget _buildStatus() {
+    final colors = CardRoleColors.of(context);
+    final style = TextStyle(color: colors.label, fontSize: 16);
+    final status = _status;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.search_off, size: 64, color: AppColors.textSecondary),
-            SizedBox(height: 16),
-            Text(
-              'Simbol tidak ditemukan',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
-            ),
+            if (status == null) ...[
+              CircularProgressIndicator(color: colors.action),
+              const SizedBox(height: 16),
+              Text('Memuat kartu…', style: style),
+            ] else ...[
+              Icon(
+                status == BoardRefreshStatus.empty
+                    ? Icons.inbox_outlined
+                    : Icons.wifi_off,
+                size: 56,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                status == BoardRefreshStatus.empty
+                    ? 'Belum ada kartu.'
+                    : 'Kartu belum bisa dimuat. Periksa koneksi internet.',
+                textAlign: TextAlign.center,
+                style: style,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _retry,
+                style: FilledButton.styleFrom(
+                  backgroundColor: colors.action,
+                  foregroundColor: colors.onAction,
+                  minimumSize: const Size(120, 48),
+                ),
+                child: const Text('Coba lagi'),
+              ),
+            ],
           ],
         ),
-      );
-    }
-
-    return GridView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        childAspectRatio: 1, // Agar card berbentuk kotak
-      ),
-      itemCount: simbols.length,
-      itemBuilder: (context, index) {
-        return SimbolCard(
-          simbol: simbols[index],
-          onTap: () => _onSimbolTapped(simbols[index]),
-        );
-      },
-    );
-  }
-
-  Widget _buildPreviewSection() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            offset: Offset(0, -5),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text(
-            'Kalimat Saya:',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          
-          // Area Preview Kalimat
-          Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 60),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade200),
-            ),
-            child: _selectedSimbols.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Pilih simbol untuk menyusun kalimat',
-                      style: TextStyle(color: AppColors.textSecondary, fontStyle: FontStyle.italic),
-                    ),
-                  )
-                : Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: _selectedSimbols.map((simbol) {
-                      return Chip(
-                        avatar: Icon(simbol.icon, size: 18, color: AppColors.primary),
-                        label: Text(
-                          simbol.title,
-                          style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
-                        ),
-                        backgroundColor: AppColors.primary.withOpacity(0.1),
-                        side: BorderSide.none,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      );
-                    }).toList(),
-                  ),
-          ),
-          const SizedBox(height: 20),
-          
-          // Tombol Aksi
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildActionButton(
-                icon: Icons.backspace_rounded,
-                label: 'Hapus',
-                color: AppColors.danger,
-                onTap: _removeLastSimbol,
-              ),
-              const SizedBox(width: 8),
-              _buildActionButton(
-                icon: Icons.delete_sweep_rounded,
-                label: 'Ambil Ulang',
-                color: AppColors.warning,
-                onTap: _resetSimbols,
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: _speakSentence,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 4,
-                  ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.volume_up_rounded, size: 24),
-                      SizedBox(width: 8),
-                      Text(
-                        'Bicara',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          // Tombol Simpan ke Histori dan Ke Home
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: _isSaving ? null : _simpanKeHistori,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF333333),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 4,
-                  ),
-                  child: const Text('Simpan ke Histori', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFA594F9),
-                    foregroundColor: Colors.black87,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 4,
-                  ),
-                  child: const Text('Ke Home', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
 
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color.withOpacity(0.3)),
+  Widget _buildBoard(SentenceComposer composer) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(_margin, 4, _margin, _gap),
+          child: ListenableBuilder(
+            listenable: _stripChanges,
+            builder: (context, _) => SentenceStrip(
+              composer: composer,
+              imageUrl: _service.imageUrl,
+              onRemoveStarter: () => _editStrip(composer.removeStarter),
+              onRemoveLast: () => _editStrip(composer.removeLast),
+              onClear: () => _editStrip(composer.clear),
+            ),
           ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _margin),
+          child: _buildActions(),
+        ),
+        const SizedBox(height: _gap),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) => _buildCards(
+              composer,
+              (constraints.maxWidth - 2 * _margin - 2 * _gap) / 3,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActions() {
+    final colors = CardRoleColors.of(context);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+    );
+    return Row(
+      children: [
+        Expanded(
+          flex: 3,
+          child: FilledButton(
+            onPressed: _ucapkan,
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.action,
+              foregroundColor: colors.onAction,
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              shape: shape,
+            ),
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                children: [
+                  Icon(Icons.volume_up_rounded),
+                  SizedBox(width: 8),
+                  Text(
+                    'Ucapkan',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: _gap),
+        Expanded(
+          flex: 2,
+          child: OutlinedButton(
+            onPressed: _isSaving ? null : _simpanKeHistori,
+            style: OutlinedButton.styleFrom(
+              backgroundColor: AppColors.surface,
+              foregroundColor: colors.label,
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              side: const BorderSide(color: Color(0xFF8A94A3)),
+              shape: shape,
+            ),
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'Simpan',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCards(SentenceComposer composer, double cardWidth) {
+    const pictureSize = 44.0;
+    const fontSize = 16.0;
+    final words = composer.board.wordsIn(composer.categoryId);
+    final notice = _notice;
+    return CustomScrollView(
+      controller: _scroll,
+      slivers: [
+        SliverToBoxAdapter(
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            key: _aboveTabsKey,
             children: [
-              Icon(icon, color: color, size: 24),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold),
-              ),
+              if (notice != null) _buildNotice(notice),
+              _buildPhrases(composer.board.phrases, cardWidth),
             ],
           ),
+        ),
+        PinnedHeaderSliver(child: _buildTabs(composer)),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(_margin, 0, _margin, _margin),
+          sliver: SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: _gap,
+              mainAxisSpacing: _gap,
+              mainAxisExtent: SimbolCard.heightFor(
+                pictureSize: pictureSize,
+                labelHeight: FitLabel.heightFor(context, fontSize, 2),
+              ),
+            ),
+            itemCount: words.length,
+            itemBuilder: (context, index) => SimbolCard(
+              card: words[index],
+              imageUrl: _service.imageUrl(words[index]),
+              onTap: () => _onCardTapped(words[index]),
+              pictureSize: pictureSize,
+              fontSize: fontSize,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNotice(String text) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(_margin, 0, _margin, _gap),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF4D6),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFB7791F)),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: CardRoleColors.of(context).label,
+          fontSize: 14,
+        ),
+      ),
+    );
+  }
+
+  /// Tiga ungkapan terlihat sekaligus; selebihnya digulir ke samping.
+  Widget _buildPhrases(List<BoardCard> phrases, double cardWidth) {
+    if (phrases.isEmpty) return const SizedBox();
+    const pictureSize = 22.0;
+    const fontSize = 14.0;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Builder(
+        builder: (context) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: _margin),
+          child: Row(
+            spacing: _gap,
+            children: [
+              for (final phrase in phrases)
+                SizedBox(
+                  width: cardWidth,
+                  height: SimbolCard.heightFor(
+                    pictureSize: pictureSize,
+                    labelHeight: FitLabel.heightFor(context, fontSize, 2),
+                  ),
+                  child: SimbolCard(
+                    card: phrase,
+                    imageUrl: _service.imageUrl(phrase),
+                    onTap: () => _onCardTapped(phrase),
+                    pictureSize: pictureSize,
+                    fontSize: fontSize,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Tab menempel di atas saat kartu digulir. Di layar kecil atau huruf besar
+  /// menjadi dua baris, sehingga semuanya selalu terlihat.
+  Widget _buildTabs(SentenceComposer composer) {
+    return Container(
+      color: AppColors.background,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: _margin, vertical: _gap),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final (id, name) in [
+              (null, 'Semua'),
+              for (final tab in composer.board.categories) (tab.id, tab.name),
+            ])
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  // Paling sedikit dua tab per baris.
+                  maxWidth: (constraints.maxWidth - 6) / 2,
+                ),
+                child: CategoryChip(
+                  label: name,
+                  isSelected: composer.categoryId == id,
+                  onTap: () => _selectTab(id),
+                ),
+              ),
+          ],
         ),
       ),
     );

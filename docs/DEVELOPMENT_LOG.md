@@ -551,3 +551,67 @@ Laporan dari HP: tangan terdeteksi, tetapi huruf selalu "-" dan inferensi 0 µs.
 
 ### Berikutnya
 - Uji manual di HP (di atas) — NEEDS USER ACTION.
+
+## 2026-12-21 — Nama tampilan menjadi "Teman Bicara"
+
+Permintaan Bu Qori. Menggantikan keputusan 2 (`DATABASE_DESIGN.md` bagian 12). Hanya nama yang dilihat pengguna. Tidak diubah: `applicationId`/`namespace` `com.inkusense.app`, nama paket dan import, nama kelas dan file, file model `.tflite`, database lokal, repo, dan Supabase. Tidak ada file yang dihapus. Tidak ada staging, commit, atau push.
+
+### Yang dikerjakan
+- Label Android, `CFBundleDisplayName` dan `CFBundleName` iOS, serta `title` di `main.dart`.
+- 34 baris teks di 13 file. Selain yang disebut di permintaan (profil, InformasiKu, Tentang), nama lama juga ada di Home, login, onboarding, Riwayat, BantuanKu, Kebijakan Privasi, Kredit, dan Akun Saya.
+- "InkluSense" (L-02) ada di kode, di kotak biru Home. Sudah diperbaiki.
+- `logo_inkusense.png` bertuliskan nama lama, jadi delapan layar yang memakainya kini menampilkan nama sebagai teks (`AppNameText`): splash, login, daftar, gerbang profil anak, buat profil anak, Home (dua tempat), InformasiKu, dan Tentang. Di Riwayat, ikon cadangan untuk fitur tak dikenal menjadi ikon jam.
+- Gambar yang masih memuat nama lama dicatat di `KNOWN_ISSUES.md` M-24.
+
+### Tidak diubah
+Judul web, serta nama aplikasi macOS, Windows, dan Linux masih "Inkusense". Aplikasi hanya dirilis untuk Android.
+
+### Hasil uji
+- `flutter test`: **178/178 lulus** (sebelumnya 171). Tujuh test baru di `test/app/app_name_test.dart`. Sebelum kode diubah, test itu gagal dan menyebut setiap baris yang memuat nama lama. Tidak ada test lama yang mencari teks nama lama.
+- `flutter analyze`: 51 info `deprecated_member_use`, sama seperti sebelumnya. Tidak ada error atau warning.
+- Tujuh layar dirender ke gambar dengan font Roboto (360×780) dan diperiksa: nama tampil utuh.
+- **Belum diuji di HP.**
+
+### Langkah uji di HP
+1. `flutter run`. Aplikasi menimpa versi lama tanpa memasang aplikasi kedua, dan akun tetap masuk.
+2. Nama di bawah ikon menjadi "Teman Bicara". Gambar ikonnya masih bertuliskan InkuSense (M-24).
+3. Buka splash, login, Home, Profil, dan Tentang: tidak ada tulisan InkuSense.
+
+### Berikutnya
+- Logo dan ikon baru, serta palet warna baru — NEEDS USER ACTION.
+- 03C-4b (`PAPAN_BICARA_PLAN.md`): disetujui dan dikerjakan di entri berikutnya.
+
+## 2026-12-21 — Tahap 03C-4b: papan bicara (SimbolKu)
+
+Mengikuti `PAPAN_BICARA_PLAN.md` (K1–K7 disetujui). Database, migration, dan seed tidak diubah. Tidak ada file yang dihapus. Tidak ada staging, commit, atau push.
+
+### Yang dikerjakan
+- **Data:** SimbolKu membaca empat tabel baru (hanya GET, kartu global yang aktif). Seluruh papan disimpan di `papan_bicara_cache_v1` dan hanya diganti papan yang lengkap. Cache tampil lebih dulu, server memperbarui di belakang layar.
+- **Kalimat:** `SentenceComposer`, kelas tanpa UI. Teks yang diucapkan dan disimpan berasal dari satu sumber.
+- **Suara:** `BoardSpeaker` menganggap berhasil hanya bila mesin suara benar-benar mulai. Gagal, tidak menjawab 5 detik, tanpa mesin suara, dan tanpa suara Indonesia masing-masing punya pesan. Suara yang tidak butuh internet didahulukan. `AndroidManifest.xml` mendapat satu blok `TTS_SERVICE` di `<queries>` (K6).
+- **Tampilan:** strip kalimat, Ucapkan dan Simpan, ungkapan cepat, empat tab, grid 3 kolom. Pencarian dan tombol "Ke Home" dihapus.
+- **Warna:** lima warna peran yang berbeda jelas, atas permintaan Bu Qori. Palet dan kontrasnya di `PAPAN_BICARA_PLAN.md` bagian 3.
+- **Dibuang dari kode:** `SimbolModel`, `simbolCategories`, dan `getSimbols()`.
+
+![Papan bicara](images/papan_bicara.png)
+
+### Hasil uji
+- `flutter test`: **287/287 lulus** (sebelumnya 178). Test papan ada di `test/simbolku/`: 66 kalimat untuk setiap kartu di setiap tab, aturan pembuka, cache dan offline, suara, alur halaman, serta tata letak di 320×568, 360×640, dan 412×915 dengan huruf 1,0×, 1,3×, dan 2,0×.
+- `flutter analyze`: 47 info `deprecated_member_use` (sebelumnya 51), tidak ada di file baru. Tidak ada error atau warning.
+- Uji mutasi: 12 kerusakan sengaja, 11 langsung tertangkap. Satu lolos (kartu pembuka yang dipilih sendiri di tab kategori); test-nya ditambah dan sekarang tertangkap.
+- Tinjauan akhir dilakukan sendiri oleh pembuat kode, bukan peninjau terpisah.
+- **Belum diuji di HP** (`KNOWN_ISSUES.md` M-26).
+
+### Langkah uji di HP
+Jalankan ulang dengan `flutter run` dari awal, bukan hot reload, karena manifest berubah.
+1. Masuk dengan akun biasa, buka SimbolKu: 30 kartu di Semua, dan warnanya mudah dibedakan.
+2. Ketuk toilet, lalu Ucapkan: terdengar "saya mau ke toilet". Tekan Simpan, lalu cek Riwayat: teksnya sama.
+3. Ketuk "Tolong bantu saya": langsung terdengar utuh.
+4. Tekan × di pembuka, lalu ganti tab: pembuka tidak muncul lagi sampai Kosongkan ditekan.
+5. Nyalakan mode pesawat, tutup aplikasi, dan buka lagi: papan tetap tampil dengan pita "Tidak tersambung…", dan suara tetap keluar.
+6. Ulangi langkah 1–3 dengan akun tamu. Simpan harus ditolak dengan pesan mode tamu.
+7. Besarkan huruf di pengaturan HP, lalu cek semua label masih utuh.
+
+### Berikutnya
+- Gambar kartu dari Bu Qori (M-25), logo dan ikon aplikasi (M-24), dan warna utama aplikasi di layar lain — NEEDS USER ACTION.
+- Sisa 03C-4: jadwal ke `schedules`.

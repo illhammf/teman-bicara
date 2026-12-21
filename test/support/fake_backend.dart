@@ -51,7 +51,8 @@ enum CreateChildMode {
 }
 
 /// Server palsu untuk auth, `child_profiles`, RPC `create_child_profile`,
-/// `communication_events`, `quiz_attempts`, dan `profiles`.
+/// `communication_events`, `quiz_attempts`, `profiles`, dan empat tabel papan
+/// bicara.
 ///
 /// SDK Supabase tetap asli; hanya lapisan HTTP yang diganti, sehingga tidak
 /// ada data yang keluar ke jaringan.
@@ -82,6 +83,23 @@ class FakeBackend extends FakeAuthServer {
 
   // ---- profiles ----
   bool profileRowMissing = false;
+
+  // ---- papan bicara ----
+  static const boardTables = {
+    'card_categories',
+    'communication_cards',
+    'card_category_links',
+    'starter_sequences',
+  };
+
+  /// Isi tabel papan. Kolom `owner_child_id` dan `is_active` boleh tidak
+  /// ditulis; dianggap null dan true.
+  Map<String, List<Map<String, dynamic>>> boardRows = {};
+  bool boardOffline = false;
+
+  /// Tabel papan yang permintaannya ditolak server.
+  String? boardErrorTable;
+  Completer<void>? holdBoard;
 
   Iterable<RecordedRequest> to(String method, String table) => requests.where(
         (r) => r.method == method && r.path.endsWith('/$table'),
@@ -133,6 +151,9 @@ class FakeBackend extends FakeAuthServer {
     paths.add(path);
 
     final table = path.substring('/rest/v1/'.length);
+    if (request.method == 'GET' && boardTables.contains(table)) {
+      return _board(request, table);
+    }
     switch ((request.method, table)) {
       case ('GET', 'child_profiles'):
         if (childrenOffline) throw http.ClientException('tidak ada jaringan');
@@ -220,6 +241,27 @@ class FakeBackend extends FakeAuthServer {
       200,
       limit == null ? result : result.take(limit).toList(),
     );
+  }
+
+  /// Seperti PostgREST: hanya filter dan kolom yang diminta yang diterapkan.
+  Future<http.StreamedResponse> _board(
+    http.BaseRequest request,
+    String table,
+  ) async {
+    await holdBoard?.future;
+    if (boardOffline) throw http.ClientException('tidak ada jaringan');
+    if (boardErrorTable == table) {
+      return _json(request, 403, {'code': '42501', 'message': 'ditolak'});
+    }
+    final query = request.url.queryParameters;
+    final columns = query['select']!.split(',');
+    return _json(request, 200, [
+      for (final row in boardRows[table] ?? const <Map<String, dynamic>>[])
+        if ((query['is_active'] != 'eq.true' || row['is_active'] != false) &&
+            (query['owner_child_id'] != 'is.null' ||
+                row['owner_child_id'] == null))
+          {for (final column in columns) column: row[column]},
+    ]);
   }
 
   http.StreamedResponse _delete(

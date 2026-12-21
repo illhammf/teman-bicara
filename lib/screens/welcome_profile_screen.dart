@@ -5,6 +5,7 @@ import '../models/child_profile.dart';
 import '../services/active_child_store.dart';
 import '../services/child_profile_service.dart';
 import '../services/supabase_service.dart';
+import '../widgets/app_name_text.dart';
 
 /// Layar membuat profil anak. Hanya meminta nama panggilan: tanpa usia atau
 /// diagnosis (`DATABASE_DESIGN.md` 6.1).
@@ -180,17 +181,9 @@ class _WelcomeProfileScreenState extends State<WelcomeProfileScreen> {
                             ),
                             if (showLogo) ...[
                               const SizedBox(height: 16),
-                              Image.asset(
-                                'assets/images/logo_inkusense.png',
-                                width: logoSize,
+                              SizedBox(
                                 height: logoSize,
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Icon(
-                                  Icons.image_not_supported,
-                                  size: logoSize / 2,
-                                  color: Colors.grey,
-                                ),
+                                child: const Center(child: AppNameText()),
                               ),
                             ],
                           ],

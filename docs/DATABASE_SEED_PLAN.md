@@ -107,7 +107,7 @@ Kalimat dapat dicek ulang di database dengan `supabase/verification/seed_checks.
 | Saya butuh istirahat | Saya butuh istirahat | perasaan:2 | sosial |
 | Tolong bantu saya | Tolong bantu saya | perasaan:3 | sosial |
 
-Mockup hanya menampilkan ungkapan di tab Perasaan. Kategori lain dapat diberi ungkapan setelah dibahas dengan dosen.
+Mockup hanya menampilkan ungkapan di tab Perasaan. **Di aplikasi v1, ungkapan tampil di semua tab, dan kolom Kategori di atas belum dipakai untuk tampilan** (K1, `DATABASE_DESIGN.md` 14.5).
 
 ## 5. Saran di mockup (tidak di-seed)
 

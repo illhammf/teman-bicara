@@ -17,7 +17,7 @@ class AccountDeletionUnavailableException implements Exception {
       'Hapus akun belum tersedia. Penghapusan akun beserta seluruh data anak '
       'sedang disiapkan di server agar tuntas dan aman. Akun dan data Anda '
       'tidak diubah, dan Anda tetap masuk. Bila akun perlu dihapus sekarang, '
-      'hubungi admin InkuSense.';
+      'hubungi admin Teman Bicara.';
 
   final String message;
   const AccountDeletionUnavailableException([this.message = defaultMessage]);
@@ -133,7 +133,7 @@ class ProfileService {
     if (updated.isEmpty) {
       throw const ProfileUpdateException(
         'Data profil akun ini tidak ditemukan di server, jadi belum '
-        'diperbarui. Silakan hubungi admin InkuSense.',
+        'diperbarui. Silakan hubungi admin Teman Bicara.',
       );
     }
   }

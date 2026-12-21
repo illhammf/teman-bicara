@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_name_text.dart';
 
 class TentangInkusenseScreen extends StatefulWidget {
   const TentangInkusenseScreen({super.key});
@@ -40,7 +41,7 @@ class _TentangInkusenseScreenState extends State<TentangInkusenseScreen>
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: true,
-        title: const Text('Tentang InkuSense',
+        title: const Text('Tentang Teman Bicara',
             style: TextStyle(
                 color: Color(0xFF333333),
                 fontSize: 20,
@@ -62,17 +63,16 @@ class _TentangInkusenseScreenState extends State<TentangInkusenseScreen>
                 scale: _scaleAnimation,
                 child: Column(
                   children: [
-                    Image.asset('assets/images/logo_inkusense.png',
-                        width: 100, height: 100),
+                    const AppNameText(),
                     const SizedBox(height: 16),
-                    const Text('Tentang InkuSense',
+                    const Text('Tentang Teman Bicara',
                         style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF2C74E3))),
                     const SizedBox(height: 12),
                     const Text(
-                      'InkuSense merupakan aplikasi mobile berbasis Artificial Intelligence (AI) yang dikembangkan untuk membantu komunikasi dan aktivitas mandiri penyandang tunarungu, tunawicara, dan tunagrahita. Aplikasi ini menghadirkan berbagai solusi berbasis teknologi untuk mendukung komunikasi yang lebih mudah, mandiri, dan inklusif melalui antarmuka yang sederhana serta mudah digunakan.',
+                      'Teman Bicara merupakan aplikasi mobile berbasis Artificial Intelligence (AI) yang dikembangkan untuk membantu komunikasi dan aktivitas mandiri penyandang tunarungu, tunawicara, dan tunagrahita. Aplikasi ini menghadirkan berbagai solusi berbasis teknologi untuk mendukung komunikasi yang lebih mudah, mandiri, dan inklusif melalui antarmuka yang sederhana serta mudah digunakan.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           fontSize: 14, color: Colors.black87, height: 1.5),
@@ -90,7 +90,7 @@ class _TentangInkusenseScreenState extends State<TentangInkusenseScreen>
                 title: 'Tentang Aplikasi',
                 icon: Icons.info_outline,
                 content: const Text(
-                  'InkuSense adalah aplikasi edukasi dan aksesibilitas sederhana yang dilengkapi dengan 6 fitur interaktif (IsyaratKu, EkspresiKu, CaptionKu, SimbolKu, IngatKu, dan JadwalKu). Aplikasi ini dibangun menggunakan framework Flutter dan ditenagai oleh model Machine Learning TensorFlow Lite untuk mendeteksi gestur tangan secara waktu nyata (real-time).',
+                  'Teman Bicara adalah aplikasi edukasi dan aksesibilitas sederhana yang dilengkapi dengan 6 fitur interaktif (IsyaratKu, EkspresiKu, CaptionKu, SimbolKu, IngatKu, dan JadwalKu). Aplikasi ini dibangun menggunakan framework Flutter dan ditenagai oleh model Machine Learning TensorFlow Lite untuk mendeteksi gestur tangan secara waktu nyata (real-time).',
                   style: TextStyle(
                       fontSize: 14, color: Colors.black87, height: 1.5),
                 ),
@@ -106,7 +106,7 @@ class _TentangInkusenseScreenState extends State<TentangInkusenseScreen>
                 icon: Icons.app_settings_alt_outlined,
                 content: Column(
                   children: [
-                    _buildInfoRow('Nama Aplikasi', 'InkuSense'),
+                    _buildInfoRow('Nama Aplikasi', 'Teman Bicara'),
                     _buildInfoRow('Versi', 'v1.0.0'),
                     _buildInfoRow('Platform', 'Android'),
                     _buildInfoRow('Kategori', 'Pendidikan & Teknologi Asistif'),
@@ -126,9 +126,9 @@ class _TentangInkusenseScreenState extends State<TentangInkusenseScreen>
                 content: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInfoRow('Tim Pengembang', 'InkuSense Project'),
+                    _buildInfoRow('Tim Pengembang', 'Teman Bicara Project'),
                     _buildInfoRow('Tahun Rilis', '2026'),
-                    _buildInfoRow('Hak Cipta', '© InkuSense Project', isLast: true),
+                    _buildInfoRow('Hak Cipta', '© Teman Bicara Project', isLast: true),
                     const SizedBox(height: 12),
                     const Text(
                       'Aplikasi ini dikembangkan sebagai bagian dari penelitian akademik untuk mendukung pemanfaatan teknologi Artificial Intelligence dalam menciptakan solusi yang lebih inklusif bagi penyandang disabilitas.',
@@ -169,13 +169,13 @@ class _TentangInkusenseScreenState extends State<TentangInkusenseScreen>
               opacity: _fadeAnimation,
               child: const Column(
                 children: [
-                  Text('InkuSense v1.0.0',
+                  Text('Teman Bicara v1.0.0',
                       style: TextStyle(
                           color: Colors.grey,
                           fontSize: 14,
                           fontWeight: FontWeight.bold)),
                   SizedBox(height: 4),
-                  Text('© 2026 InkuSense.\nSeluruh hak cipta dilindungi.',
+                  Text('© 2026 Teman Bicara.\nSeluruh hak cipta dilindungi.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           color: Colors.grey, fontSize: 12, height: 1.5)),

@@ -77,7 +77,7 @@ class _BantuankuScreenState extends State<BantuankuScreen>
                           color: Color(0xFF2C74E3))),
                   SizedBox(height: 12),
                   Text(
-                    'Selamat datang di Pusat Bantuan InkuSense. Aplikasi ini merupakan purwarupa (prototype) tahap awal yang dikembangkan untuk tujuan edukasi dan masih terus disempurnakan. Temukan panduan serta jawaban dari pertanyaan Anda di bawah ini, atau hubungi pengembang via Telegram apabila membutuhkan bantuan lebih lanjut.',
+                    'Selamat datang di Pusat Bantuan Teman Bicara. Aplikasi ini merupakan purwarupa (prototype) tahap awal yang dikembangkan untuk tujuan edukasi dan masih terus disempurnakan. Temukan panduan serta jawaban dari pertanyaan Anda di bawah ini, atau hubungi pengembang via Telegram apabila membutuhkan bantuan lebih lanjut.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 14, color: Colors.black87, height: 1.5),
@@ -244,7 +244,7 @@ class _BantuankuScreenState extends State<BantuankuScreen>
             10,
             'Sejauh mana keakuratan hasil deteksi pada aplikasi ini?',
             [
-              'InkuSense saat ini masih berupa purwarupa (prototype) sederhana. Tingkat keakuratan deteksi pada fitur IsyaratKu dan CaptionKu dapat bervariasi, karena sangat dipengaruhi oleh faktor eksternal seperti kualitas kamera, kondisi pencahayaan, serta kejernihan suara yang ditangkap mikrofon perangkat Anda.',
+              'Teman Bicara saat ini masih berupa purwarupa (prototype) sederhana. Tingkat keakuratan deteksi pada fitur IsyaratKu dan CaptionKu dapat bervariasi, karena sangat dipengaruhi oleh faktor eksternal seperti kualitas kamera, kondisi pencahayaan, serta kejernihan suara yang ditangkap mikrofon perangkat Anda.',
             ],
             isList: false),
       ],

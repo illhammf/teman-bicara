@@ -4,6 +4,7 @@ import 'onboarding_screen.dart';
 import 'child_gate_screen.dart';
 import '../services/backend_status.dart';
 import '../services/child_gate.dart';
+import '../widgets/app_name_text.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -56,12 +57,10 @@ class _SplashScreenState extends State<SplashScreen>
               opacity: _fadeAnim,
               child: ScaleTransition(
                 scale: _scaleAnim,
-                child: Image.asset(
-                  'assets/images/logo_inkusense.png',
-                  width:
-                      220, // Ukuran diperbesar agar teks di dalam logo terbaca
+                child: const SizedBox(
+                  width: 260,
                   height: 220,
-                  fit: BoxFit.contain,
+                  child: Center(child: AppNameText(fontSize: 44)),
                 ),
               ),
             ),

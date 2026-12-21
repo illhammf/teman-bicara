@@ -84,16 +84,12 @@ void main() {
     expect(service.getLastSignIn(), '-');
   });
 
-  test('SimbolkuService memakai cache lokal', () async {
-    SharedPreferences.setMockInitialValues({
-      'simbolku_cache_data': jsonEncode([
-        {'id': 1, 'title': 'Makan', 'category': 'Makan'},
-      ]),
-    });
+  test('SimbolkuService: gagal tanpa error bila backend tidak tersedia',
+      () async {
+    final service = SimbolkuService();
 
-    final simbols = await SimbolkuService().getSimbols();
-
-    expect(simbols.map((s) => s.title), ['Makan']);
+    expect(await service.readCache(), isNull);
+    expect((await service.refresh()).status, BoardRefreshStatus.failed);
   });
 
   test('TutorialIsyaratService memakai cache lokal', () async {

@@ -239,7 +239,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _menuItem(
                 icon: Icons.privacy_tip_outlined,
                 title: 'Privasi & Kebijakan',
-                subtitle: 'Syarat dan ketentuan InkuSense',
+                subtitle: 'Syarat dan ketentuan Teman Bicara',
                 onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -248,7 +248,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _divider(),
               _menuItem(
                 icon: Icons.info_outline,
-                title: 'Tentang InkuSense',
+                title: 'Tentang Teman Bicara',
                 subtitle: 'Informasi aplikasi dan pengembang',
                 onTap: () => Navigator.push(
                     context,

@@ -8,6 +8,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'constants/app_constants.dart';
+import 'constants/card_role_colors.dart';
 import 'screens/splash_screen.dart';
 import 'screens/alarm_ring_screen.dart';
 import 'screens/auth/login_screen.dart';
@@ -166,7 +167,7 @@ class _InkuSenseAppState extends State<InkuSenseApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'InkuSense',
+      title: AppConstants.appName,
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -174,6 +175,7 @@ class _InkuSenseAppState extends State<InkuSenseApp> {
           seedColor: const Color(0xFF2563EB),
         ),
         useMaterial3: true,
+        extensions: const [CardRoleColors.light],
       ),
       builder: (context, child) {
         return Container(

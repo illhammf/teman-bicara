@@ -15,6 +15,7 @@ import '../services/backend_status.dart';
 import '../models/child_profile.dart';
 import '../services/child_gate.dart';
 import 'child_gate_screen.dart';
+import '../widgets/app_name_text.dart';
 
 class HomeScreen extends StatefulWidget {
   final String nama;
@@ -62,9 +63,6 @@ class _HomeScreenState extends State<HomeScreen> {
     // -----------------------------------------------------------
     // KUMPULAN PATH GAMBAR - Ganti nama file di sini sesuai asetmu
     // -----------------------------------------------------------
-    const String pathLogo = 'assets/images/logo_inkusense.png';
-    const String pathHeroBanner = 'assets/images/logo_inkusense.png'; // Menampilkan logo di kotak biru
-
     // Path Icon Menu (Jika ingin menggunakan gambar PNG/SVG sendiri)
     const String iconEkspresi = 'assets/images/icon_ekspresi.png';
     const String iconCaption = 'assets/images/icon_caption.png';
@@ -158,15 +156,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Flexible(
-                    child: Image.asset(
-                      pathLogo,
-                      filterQuality: FilterQuality.high,
-                      width: screenWidth < 360 ? 180 : 220,
+                    child: SizedBox(
                       height: screenWidth < 360 ? 55 : 75,
-                      fit: BoxFit.contain,
-                      alignment: Alignment.centerLeft,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const Text('InkuSense', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.blue)),
+                      child: const Align(
+                        alignment: Alignment.centerLeft,
+                        child: AppNameText(fontSize: 28),
+                      ),
                     ),
                   ),
                   IconButton(
@@ -215,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Selamat datang di InkuSense',
+                'Selamat datang di Teman Bicara',
                 style: TextStyle(
                   color: Color(0xFF4A4A4A), 
                   fontSize: 16,
@@ -237,14 +232,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Expanded(
                       flex: 5,
-                      child: Image.asset(
-                        pathHeroBanner,
-                        filterQuality: FilterQuality.high,
+                      child: SizedBox(
                         height: screenWidth < 360 ? 90 : 120,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Icon(Icons.image,
-                                color: Colors.white, size: 60),
+                        child: const Center(
+                          child: AppNameText(color: Colors.white),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -254,7 +246,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Kenali fitur utama\nInkluSense untuk\nmemudahkan komunikasi\ndan aktivitas harian.',
+                            'Kenali fitur utama\nTeman Bicara untuk\nmemudahkan komunikasi\ndan aktivitas harian.',
                             style: TextStyle(
                               color: Colors.white, 
                               fontSize: screenWidth < 360 ? 10 : 12,

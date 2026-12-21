@@ -1,21 +1,23 @@
 # InkuSense — Roadmap Implementasi
 
-Terakhir diperbarui: 2026-12-19. Status: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETED.
+Terakhir diperbarui: 2026-12-21. Status: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETED.
 
 | Tahap | Nama | Prioritas | Bergantung pada | Status |
 |---|---|---|---|---|
 | 00 | Audit & dokumentasi | P0 | — | COMPLETED |
 | 01 | Konfigurasi backend termuat | P0 | project Supabase (dari pemilik proyek) untuk verifikasi login | BLOCKED (kode selesai) |
 | 02 | Keamanan & sesi autentikasi | P0 | 01; dashboard Supabase untuk verifikasi | BLOCKED (kode selesai) |
-| 03 | Skema database & RLS | P0 | 01 + akses dashboard Supabase | IN PROGRESS (03C-1, 03C-1b, dan 03C-2 selesai: 10 migration dan seed di Mumbai dan Singapore, uji 176/176 lulus di keduanya; 03C-4a selesai di kode: profil anak dan riwayat per anak, 149 test lulus, belum diuji di perangkat) |
+| 03 | Skema database & RLS | P0 | 01 + akses dashboard Supabase | IN PROGRESS (03C-1, 03C-1b, dan 03C-2 selesai: 10 migration dan seed di Mumbai dan Singapore, uji 176/176 lulus di keduanya; 03C-4a selesai di kode: profil anak dan riwayat per anak, 149 test lulus; 03C-4b selesai di kode: papan bicara SimbolKu; keduanya belum diuji di perangkat) |
 | 04 | Baseline test | P1 | — | NOT STARTED |
 | 05 | Stabilisasi bug jadwal & riwayat | P1 | 04; 03 untuk riwayat | NOT STARTED |
-| 06 | Papan komunikasi visual 3×3 | P1 | 04 | NOT STARTED |
+| 06 | Papan komunikasi visual 3×3 | P1 | 04 | IN PROGRESS (grid 3 kolom, warna, dan kalimat di SimbolKu selesai lewat 03C-4b; sisanya di bagian 06) |
 | 07 | Offline-first | P1 | 03, 06 | NOT STARTED |
 | 08 | Caregiver/operator & pengelolaan konten | P1 | 02, 03, 06 | NOT STARTED |
 | 09 | Rekomendasi AI (opsional) | P3 | 08 + data & persetujuan | NOT STARTED |
 | 10 | Kesiapan penelitian | P2 | 03, 05 | NOT STARTED |
 | 11 | Rilis Play Store | P2 | 02, 05, 07 | NOT STARTED |
+
+Catatan 2026-12-21 (Bu Qori): nama tampilan menjadi "Teman Bicara" (selesai di kode; ikon dan logo baru belum ada, M-24). Warna diminta "jangan sama": kelima warna kartu SimbolKu sudah dibuat berbeda jelas (03C-4b); warna utama aplikasi di layar lain belum diubah.
 
 Catatan 2026-12-10: nomor 02 dan 03 ditukar mengikuti urutan pemilik proyek (autentikasi lebih dulu, lalu database).
 
@@ -64,7 +66,9 @@ Catatan 2026-12-10: nomor 02 dan 03 ditukar mengikuti urutan pemilik proyek (aut
 - [ ] Hak `service_role` untuk Edge Function diputuskan di 03C-5 (`KNOWN_ISSUES.md` M-20).
 - [x] 03C-4a (kode): profil anak (buat lewat RPC, pilih, anak aktif per akun, "Nanti saja" diingat), gerbang setelah login yang tidak mengunci pengguna, riwayat ke `communication_events`/`quiz_attempts`, tanpa tabel `riwayat_*`, tanpa batas 50, `profiles` tanpa email/insert, hapus akun jujur "belum tersedia". `flutter analyze` tanpa error/warning, `flutter test` 149/149 (2026-12-19).
 - [ ] 03C-4a diuji di HP terhadap project Singapore (langkah di `DEVELOPMENT_LOG.md`, `KNOWN_ISSUES.md` M-22) — NEEDS USER ACTION.
-- [ ] Sisa 03C-4: papan SimbolKu ke `communication_cards` (M-21), jadwal ke `schedules`.
+- [x] 03C-4b (kode): SimbolKu membaca skema baru dengan cache seluruh papan, grid 3 kolom, warna per peran, kalimat dengan pembuka, dan pesan bila suara gagal (M-21) (2026-12-21).
+- [ ] 03C-4b diuji di HP (langkah di `DEVELOPMENT_LOG.md`, `KNOWN_ISSUES.md` M-26) — NEEDS USER ACTION.
+- [ ] Sisa 03C-4: jadwal ke `schedules`.
 
 ### 04 — Baseline test (H-08)
 - [ ] `flutter test` berjalan.
@@ -77,9 +81,9 @@ Catatan 2026-12-10: nomor 02 dan 03 ditukar mengikuti urutan pemilik proyek (aut
 - [x] IsyaratKu: model SIBI/BISINDO ikut ter-bundle, gagal muat tampil di layar, dan ganti mode cepat aman (M-23, 2026-12-19; belum diuji di perangkat).
 
 ### 06 — Papan komunikasi (M-01, M-11)
-- [ ] Grid 3 kolom, 9 kartu terlihat, scroll vertikal, di minimal dua ukuran layar.
-- [ ] Kartu bergambar jelas, berjarak, berlabel Bahasa Indonesia, bersuara saat disentuh.
-- [ ] Label dapat dibaca TalkBack.
+- [x] SimbolKu: grid 3 kolom, 9 kartu terlihat, scroll vertikal, di minimal dua ukuran layar (test 360×800 dan 412×915; 03C-4b).
+- [ ] Kartu bergambar jelas, berjarak, berlabel Bahasa Indonesia, bersuara saat disentuh (label dan jarak selesai; gambar menunggu M-25; kartu kata belum bersuara saat disentuh).
+- [ ] Label dapat dibaca TalkBack (semantik kartu dan tab sudah diuji lewat test; TalkBack di HP belum).
 
 ### 07 — Offline-first (H-06)
 - [ ] Papan komunikasi dan suara berfungsi tanpa jaringan sejak instalasi pertama (konten bawaan).

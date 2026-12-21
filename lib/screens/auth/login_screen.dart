@@ -7,6 +7,7 @@ import '../../utils/auth_validators.dart';
 import '../child_gate_screen.dart';
 import '../home_screen.dart';
 import 'register_screen.dart';
+import '../../widgets/app_name_text.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -138,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 24),
                         child: Text(
-                          'Masuk ke InkuSense',
+                          'Masuk ke Teman Bicara',
                           style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
@@ -153,16 +154,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 20),
-                            child: Image.asset(
-                              'assets/images/logo_inkusense.png',
-                              width: 200,
+                            child: const SizedBox(
                               height: 200,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) => const Icon(
-                                Icons.image_not_supported,
-                                size: 100,
-                                color: Colors.grey,
-                              ),
+                              child: Center(child: AppNameText(fontSize: 40)),
                             ),
                           ),
                         ),

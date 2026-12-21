@@ -53,6 +53,32 @@ void main() {
         ['lib/services/child_profile_service.dart']);
   });
 
+  test('papan bicara: tabel konten hanya dibaca di service-nya (M-21)', () {
+    expect(filesMatching('simbolku_data'), isEmpty);
+    for (final table in [
+      'card_categories',
+      'communication_cards',
+      'card_category_links',
+      'starter_sequences',
+    ]) {
+      expect(filesMatching("'$table'"), ['lib/services/simbolku_service.dart'],
+          reason: table);
+    }
+    expect(
+      sources['lib/services/simbolku_service.dart'],
+      isNot(contains(RegExp(r'\.(insert|upsert|update|delete|rpc)\('))),
+    );
+  });
+
+  test('aturan kalimat dan model papan tidak bergantung pada UI', () {
+    for (final path in [
+      'lib/models/simbol_model.dart',
+      'lib/utils/sentence_composer.dart',
+    ]) {
+      expect(sources[path], isNot(contains('package:flutter')), reason: path);
+    }
+  });
+
   test('payload riwayat tidak mengirim created_at atau recorded_by (B8)', () {
     final service = sources['lib/services/riwayat_service.dart']!;
     expect(service, isNot(contains("'created_at'")));

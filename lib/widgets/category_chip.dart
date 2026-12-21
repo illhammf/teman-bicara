@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
 
+import '../constants/app_colors.dart';
+import '../constants/card_role_colors.dart';
+import 'fit_label.dart';
+
+/// Tab papan bicara. Tingginya minimal 48 dp.
 class CategoryChip extends StatelessWidget {
   final String label;
   final bool isSelected;
@@ -15,25 +19,37 @@ class CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final colors = CardRoleColors.of(context);
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      excludeSemantics: true,
       onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(right: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : Colors.grey.shade300,
-            width: 1.5,
+      child: Material(
+        color: isSelected ? colors.action : AppColors.surface,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: isSelected ? colors.action : const Color(0xFF8A94A3),
           ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : AppColors.textSecondary,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-            fontSize: 14,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Center(
+                widthFactor: 1,
+                child: FitLabel(
+                  label,
+                  fontSize: 14,
+                  maxLines: 1,
+                  color: isSelected ? colors.onAction : colors.label,
+                ),
+              ),
+            ),
           ),
         ),
       ),

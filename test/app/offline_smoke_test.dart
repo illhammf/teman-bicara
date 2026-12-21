@@ -73,7 +73,11 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: SimbolkuPage()));
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
-    expect(find.byType(SimbolkuPage), findsOneWidget);
+    expect(
+      find.text('Kartu belum bisa dimuat. Periksa koneksi internet.'),
+      findsOneWidget,
+    );
+    expect(find.text('Coba lagi'), findsOneWidget);
     expectNoCrash(tester);
   });
 }

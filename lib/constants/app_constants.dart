@@ -1,6 +1,9 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class AppConstants {
+  /// Nama yang dilihat pengguna. ID aplikasi dan nama paket tetap `inkusense`.
+  static const String appName = 'Teman Bicara';
+
   // Aman dipanggil walau dotenv belum/gagal dimuat.
   static String _read(String name) =>
       dotenv.isInitialized ? dotenv.env[name] ?? '' : '';

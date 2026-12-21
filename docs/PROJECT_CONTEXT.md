@@ -1,6 +1,6 @@
 # InkuSense — Konteks Proyek
 
-Terakhir diperbarui: 2026-12-10 (Tahap 00, audit)
+Terakhir diperbarui: 2026-12-21 (nama tampilan)
 
 ## 0. Aturan kontinuitas
 
@@ -8,7 +8,7 @@ Setiap sesi baru, baca berurutan: `PROJECT_CONTEXT.md` → `IMPLEMENTATION_ROADM
 
 ## 1. Deskripsi
 
-InkuSense adalah aplikasi Augmentative and Alternative Communication (AAC) berbasis Flutter untuk membantu anak berkomunikasi melalui gambar, simbol, suara, jadwal, dan fitur pendukung lain.
+**Teman Bicara** (nama proyek dan nama teknis: InkuSense) adalah aplikasi Augmentative and Alternative Communication (AAC) berbasis Flutter untuk membantu anak berkomunikasi melalui gambar, simbol, suara, jadwal, dan fitur pendukung lain.
 
 | Aspek | Nilai |
 |---|---|
@@ -16,7 +16,8 @@ InkuSense adalah aplikasi Augmentative and Alternative Communication (AAC) berba
 | Framework | Flutter 3.47.5, Dart 3.13.4 (SDK yang dipakai saat audit) |
 | Backend | Supabase (Auth + PostgreSQL) |
 | Penyimpanan lokal | SharedPreferences (aktif); sqflite (ada di kode, tidak dipakai) |
-| Application ID | `com.inkusense.app` |
+| Nama yang tampil | "Teman Bicara" sejak 2026-12-21, permintaan Bu Qori (`AppConstants.appName`, label Android dan iOS) |
+| Application ID | `com.inkusense.app` — jangan diubah; HP akan menganggapnya aplikasi baru |
 | Versi | 1.0.0+1 |
 
 ## 2. Tujuan
@@ -64,7 +65,7 @@ Catatan: peran caregiver/operator **belum ada** di aplikasi (lihat H-07).
 | CaptionKu | Suara → teks (STT) | Sebagian |
 | EkspresiKu | Teks → suara (TTS) | Sebagian |
 | IngatKu | Materi dan kuis pengenalan benda | Sebagian; konten bergantung database |
-| SimbolKu | Papan simbol AAC → kalimat → suara | Sebagian; konten bergantung database |
+| SimbolKu | Papan bicara AAC: kartu → kalimat dengan pembuka → suara, bisa disimpan ke Riwayat | Selesai di kode (03C-4b), belum diuji di HP; konten dari database dengan cache di HP |
 | JadwalKu | Jadwal harian + alarm | Sebagian; ada bug alarm |
 | Autentikasi | Email, Google, Tamu | Tidak dapat dipakai (C-01) |
 | Riwayat | Riwayat per fitur | Sebagian |

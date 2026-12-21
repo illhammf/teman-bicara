@@ -386,7 +386,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
         const SizedBox(height: 8),
         Text(
           _selectedFilter == 'Semua'
-            ? 'Mulai gunakan fitur InkuSense\nuntuk melihat riwayat di sini'
+            ? 'Mulai gunakan fitur Teman Bicara\nuntuk melihat riwayat di sini'
             : 'Belum ada riwayat untuk fitur $_selectedFilter',
           style: const TextStyle(fontSize: 13, color: Colors.grey, height: 1.5),
           textAlign: TextAlign.center,
@@ -400,7 +400,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   // ==========================================
   Widget _buildCard(RiwayatModel item) {
     final color = _fiturColors[item.fitur] ?? const Color(0xFF2C74E3);
-    final imagePath = _fiturImages[item.fitur] ?? 'assets/images/logo_inkusense.png';
+    final imagePath = _fiturImages[item.fitur];
 
     return Dismissible(
       key: Key('${item.source.table}_${item.id}'),
@@ -455,7 +455,9 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                 color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Image.asset(imagePath, width: 26, height: 26, color: color),
+              child: imagePath == null
+                  ? Icon(Icons.history, size: 26, color: color)
+                  : Image.asset(imagePath, width: 26, height: 26, color: color),
             ),
             const SizedBox(width: 14),
             // Content
@@ -522,7 +524,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   // ==========================================
   void _showDetail(RiwayatModel item) {
     final color = _fiturColors[item.fitur] ?? const Color(0xFF2C74E3);
-    final imagePath = _fiturImages[item.fitur] ?? 'assets/images/logo_inkusense.png';
+    final imagePath = _fiturImages[item.fitur];
 
     showModalBottomSheet(
       context: context,
@@ -547,7 +549,9 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
-                child: Image.asset(imagePath, width: 28, height: 28, color: color),
+                child: imagePath == null
+                    ? Icon(Icons.history, size: 28, color: color)
+                    : Image.asset(imagePath, width: 28, height: 28, color: color),
               ),
               const SizedBox(width: 14),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

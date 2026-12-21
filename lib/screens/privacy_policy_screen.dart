@@ -64,7 +64,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen>
                           color: Color(0xFF2C74E3))),
                   SizedBox(height: 12),
                   Text(
-                    'Privasi pengguna merupakan salah satu prioritas utama InkuSense. Halaman ini menjelaskan jenis informasi yang dikumpulkan, tujuan penggunaannya, cara penyimpanan data, serta komitmen kami dalam menjaga keamanan informasi pengguna.',
+                    'Privasi pengguna merupakan salah satu prioritas utama Teman Bicara. Halaman ini menjelaskan jenis informasi yang dikumpulkan, tujuan penggunaannya, cara penyimpanan data, serta komitmen kami dalam menjaga keamanan informasi pengguna.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 14, color: Colors.black87, height: 1.5),
@@ -84,7 +84,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'InkuSense hanya mengumpulkan informasi yang diperlukan agar aplikasi dapat berjalan dengan baik.\n\nInformasi yang dapat dikumpulkan meliputi:',
+                      'Teman Bicara hanya mengumpulkan informasi yang diperlukan agar aplikasi dapat berjalan dengan baik.\n\nInformasi yang dapat dikumpulkan meliputi:',
                       style: TextStyle(
                           fontSize: 14, color: Colors.black87, height: 1.5),
                     ),
@@ -177,7 +177,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Untuk menjalankan fitur InkuSense, kami memerlukan izin perangkat:',
+                      'Untuk menjalankan fitur Teman Bicara, kami memerlukan izin perangkat:',
                       style: TextStyle(
                           fontSize: 14, color: Colors.black87, height: 1.5),
                     ),
@@ -204,7 +204,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen>
                 title: 'Keamanan Data',
                 icon: Icons.security_outlined,
                 content: const Text(
-                  'InkuSense berupaya menjaga keamanan informasi pengguna dengan menerapkan mekanisme penyimpanan data yang sesuai.\n\nMeskipun demikian, tidak ada sistem yang dapat menjamin keamanan secara mutlak. Oleh karena itu, pengguna juga disarankan untuk menjaga kerahasiaan akun dan informasi login masing-masing.',
+                  'Teman Bicara berupaya menjaga keamanan informasi pengguna dengan menerapkan mekanisme penyimpanan data yang sesuai.\n\nMeskipun demikian, tidak ada sistem yang dapat menjamin keamanan secara mutlak. Oleh karena itu, pengguna juga disarankan untuk menjaga kerahasiaan akun dan informasi login masing-masing.',
                   style: TextStyle(
                       fontSize: 14, color: Colors.black87, height: 1.5),
                 ),
@@ -290,13 +290,13 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen>
                           fontWeight: FontWeight.bold,
                           height: 1.5)),
                   SizedBox(height: 16),
-                  Text('InkuSense v1.0.0',
+                  Text('Teman Bicara v1.0.0',
                       style: TextStyle(
                           color: Colors.grey,
                           fontSize: 14,
                           fontWeight: FontWeight.bold)),
                   SizedBox(height: 4),
-                  Text('© 2026 InkuSense.\nSeluruh hak cipta dilindungi.',
+                  Text('© 2026 Teman Bicara.\nSeluruh hak cipta dilindungi.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           color: Colors.grey, fontSize: 12, height: 1.5)),

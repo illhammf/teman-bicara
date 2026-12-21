@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_name_text.dart';
 
 class InformasikuScreen extends StatefulWidget {
   const InformasikuScreen({super.key});
@@ -14,7 +15,7 @@ class _InformasikuScreenState extends State<InformasikuScreen> with SingleTicker
     {
       'title': 'IsyaratKu',
       'subtitle': 'Penerjemah Bahasa Isyarat Berbasis AI',
-      'description': 'IsyaratKu merupakan fitur utama InkuSense yang memanfaatkan teknologi Artificial Intelligence untuk mengenali bahasa isyarat SIBI dan BISINDO melalui kamera smartphone. Hasil pengenalan akan ditampilkan dalam bentuk teks sehingga membantu komunikasi antara pengguna bahasa isyarat dengan orang lain.',
+      'description': 'IsyaratKu merupakan fitur utama Teman Bicara yang memanfaatkan teknologi Artificial Intelligence untuk mengenali bahasa isyarat SIBI dan BISINDO melalui kamera smartphone. Hasil pengenalan akan ditampilkan dalam bentuk teks sehingga membantu komunikasi antara pengguna bahasa isyarat dengan orang lain.',
       'benefits': [
         'Mengenali bahasa isyarat secara real-time.',
         'Mengubah gerakan tangan menjadi teks.',
@@ -109,12 +110,11 @@ class _InformasikuScreenState extends State<InformasikuScreen> with SingleTicker
       'isMainLogo': false,
     },
     {
-      'title': 'Tentang InkuSense',
+      'title': 'Tentang Teman Bicara',
       'subtitle': '',
-      'description': 'InkuSense merupakan aplikasi mobile berbasis Artificial Intelligence yang dirancang untuk membantu komunikasi dan aktivitas mandiri penyandang tunarungu, tunawicara, dan tunagrahita. Aplikasi ini menggabungkan teknologi AI dengan antarmuka yang sederhana agar mudah digunakan oleh berbagai kalangan.\n\nPerforma beberapa fitur berbasis AI dapat dipengaruhi oleh kondisi lingkungan, kualitas kamera, pencahayaan, dan kualitas suara yang diterima perangkat. InkuSense akan terus dikembangkan untuk memberikan pengalaman penggunaan yang lebih baik di masa mendatang.',
+      'description': 'Teman Bicara merupakan aplikasi mobile berbasis Artificial Intelligence yang dirancang untuk membantu komunikasi dan aktivitas mandiri penyandang tunarungu, tunawicara, dan tunagrahita. Aplikasi ini menggabungkan teknologi AI dengan antarmuka yang sederhana agar mudah digunakan oleh berbagai kalangan.\n\nPerforma beberapa fitur berbasis AI dapat dipengaruhi oleh kondisi lingkungan, kualitas kamera, pencahayaan, dan kualitas suara yang diterima perangkat. Teman Bicara akan terus dikembangkan untuk memberikan pengalaman penggunaan yang lebih baik di masa mendatang.',
       'benefits': <String>[],
       'notes': <String>[],
-      'logo': 'assets/images/logo_inkusense.png',
       'isMainLogo': true,
     }
   ];
@@ -238,11 +238,7 @@ class AnimatedFeatureCard extends StatelessWidget {
                       child: Transform.scale(
                         scale: scaleAnimation.value,
                         child: isMainLogo
-                            ? Image.asset(
-                                feature['logo'],
-                                width: 180,
-                                fit: BoxFit.contain,
-                              )
+                            ? const AppNameText()
                             : Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(

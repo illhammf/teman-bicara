@@ -5,6 +5,7 @@ import '../services/child_gate.dart';
 import 'home_screen.dart';
 import 'pilih_anak_screen.dart';
 import 'welcome_profile_screen.dart';
+import '../widgets/app_name_text.dart';
 
 /// Layar singkat setelah login: memastikan ada anak aktif, lalu ke Home.
 ///
@@ -106,13 +107,9 @@ class _ChildGateScreenState extends State<ChildGateScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  'assets/images/logo_inkusense.png',
-                  width: 160,
+                const SizedBox(
                   height: 160,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const SizedBox(height: 160),
+                  child: Center(child: AppNameText()),
                 ),
                 const SizedBox(height: 24),
                 const CircularProgressIndicator(color: Color(0xFF2C74E3)),

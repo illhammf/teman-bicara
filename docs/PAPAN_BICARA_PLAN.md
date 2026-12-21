@@ -1,6 +1,6 @@
 # InkuSense — Rencana 03C-4b: Papan Bicara (SimbolKu)
 
-Ditulis: 2026-12-21. Status: **MENUNGGU PERSETUJUAN**. Belum ada kode yang diubah.
+Ditulis: 2026-12-21. Status: **DISETUJUI 2026-12-21 (K1–K7 sesuai usulan, 23 ikon) dan SELESAI di kode; belum diuji di HP.** Perbedaan dari rencana ada di bagian 8.
 
 > **Untuk agen pelaksana:** pakai skill superpowers:executing-plans, kerjakan tugas berurutan. Langkah memakai kotak centang (`- [ ]`).
 
@@ -14,9 +14,9 @@ Ditulis: 2026-12-21. Status: **MENUNGGU PERSETUJUAN**. Belum ada kode yang diuba
 
 ---
 
-## 1. Keputusan yang perlu dikonfirmasi
+## 1. Keputusan K1–K7 (disetujui)
 
-Spesifikasi dan mockup tidak menjawab hal-hal ini. Kolom kanan adalah usulan yang dipakai di rencana.
+Spesifikasi dan mockup tidak menjawab hal-hal ini. Kolom kanan adalah jawabannya.
 
 | # | Pertanyaan | Usulan |
 |---|---|---|
@@ -74,16 +74,21 @@ Papan baru hanya dipasang bila strip masih kosong. Kalau anak sedang menyusun ka
 
 ### Warna (`color_role`)
 
-Teks label dan ikon `#1A1A1A` di semua kartu.
+Palet diganti setelah Bu Qori meminta warnanya "jangan sama". Teks label dan ikon `#1A1A1A` di semua kartu.
+
+![Palet papan bicara](images/palet_papan_bicara.png)
 
 | Peran | Latar | Kontras |
 |---|---|---|
-| orang | `#BBDEFB` biru | 12,4:1 |
-| aksi | `#CDEFA3` hijau | 13,7:1 |
-| perasaan | `#FFD699` oranye | 12,7:1 |
-| sosial | `#A7EBE0` toska | 12,9:1 |
-| benda, atau peran tak dikenal | `#E5E7EB` abu-abu | 14,1:1 |
+| orang | `#8AB8FF` biru | 8,6:1 |
+| aksi | `#BCE55C` hijau | 12,0:1 |
+| perasaan | `#FFAB4A` oranye | 9,3:1 |
+| sosial | `#3FCFB4` toska | 8,9:1 |
+| benda, atau peran tak dikenal | `#E6E0D8` krem | 13,3:1 |
 | Tombol Ucapkan dan tab terpilih | `#1565C0`, teks putih | 5,75:1 |
+
+- Jarak antarwarna terkecil (CIEDE2000) naik dari 12,3 di palet awal menjadi 25,1. Hanya `orang` yang biru.
+- Bagi anak dengan buta warna merah-hijau, hijau (`aksi`) dan oranye (`perasaan`) tetap mirip (jarak 4,3 pada deuteranopia). Karena itu label dan ikon selalu tampil.
 
 ## 4. Ikon lokal yang diusulkan
 
@@ -166,7 +171,7 @@ class Board {
 ```
 `test/support/seed_board.dart` menghasilkan `Map<String, List<Map<String, dynamic>>> seedRows()` dengan mem-parsing `supabase/seed.sql`, supaya test selalu memakai seed yang sebenarnya.
 
-- [ ] Test:
+- [x] Test:
   - seed terbaca 3 kategori, 36 kartu, 39 tautan, 4 susunan;
   - `wordsIn` = 14 Kebutuhan, 13 Kegiatan, 9 Perasaan, dan 30 di Semua dengan 30 id unik;
   - sembilan pertama di Semua: makan, minum, toilet, mandi, bermain, tidur, senang, sedih, tolong;
@@ -174,7 +179,7 @@ class Board {
   - `starterFor`: istirahat di Semua = mau, sakit di Kebutuhan = merasa, senang di Semua = merasa, tolong = none, dan kata tanpa kategori di Semua = none;
   - peran tak dikenal menjadi `benda`, `card_type` tak dikenal dilewati, tautan ke kartu atau kategori yang tidak ada diabaikan;
   - tanpa baris `starters`: `isComplete` false dan `isEmpty` false.
-- [ ] Implementasi `Board.fromRows`. Kartu diindeks per id sehingga tidak bisa dobel. Urut `sort_order`, lalu label.
+- [x] Implementasi `Board.fromRows`. Kartu diindeks per id sehingga tidak bisa dobel. Urut `sort_order`, lalu label.
 
 ### Tugas 2: Penyusun kalimat (kelas murni)
 
@@ -212,12 +217,12 @@ class SentenceComposer {
 | `add(phrase)` | Isi strip diganti ungkapan itu, tanpa pembuka |
 | `add(word)` saat strip berisi ungkapan | Kalimat baru dimulai dari kartu itu |
 
-- [ ] Test kalimat untuk setiap kartu di setiap tab (66 kalimat, ditulis lengkap di test, bukan dihitung):
+- [x] Test kalimat untuk setiap kartu di setiap tab (66 kalimat, ditulis lengkap di test, bukan dihitung):
   - Kebutuhan: "saya merasa lapar", "saya mau makan", "saya mau minum", "saya mau pipis", "saya mau buang air besar", "saya mau cuci tangan", "saya mau mandi", "saya mau sikat gigi", "saya mau ganti baju", "saya mau istirahat", "saya merasa sakit", "tolong", "saya mau ke toilet", "selesai";
   - Kegiatan: "saya mau" + bangun, mandi, sikat gigi, berpakaian, sarapan, ke sekolah, belajar, bermain, makan, istirahat, pulang, tidur; dan "selesai";
   - Perasaan: "saya merasa" + senang, sedih, marah, takut, bingung, capek, bosan, sakit, tenang;
   - Semua: 30 kalimat; hasilnya sama dengan tab asal kartu.
-- [ ] Test aturan:
+- [x] Test aturan:
   - makan lalu senang = "saya mau makan senang";
   - Perasaan: senang, pindah ke Kebutuhan, makan = "saya merasa senang makan";
   - hapus pembuka, makan = "makan"; tambah minum = "makan minum";
@@ -226,7 +231,7 @@ class SentenceComposer {
   - kartu starter mau lalu makan = "mau makan"; saya, mau, makan = "saya mau makan" tanpa dobel;
   - makan lalu ungkapan "Tolong bantu saya" = "Tolong bantu saya"; lalu minum = "saya mau minum";
   - hanya pembuka: `canSpeak` false dan `sentence` kosong.
-- [ ] Implementasi.
+- [x] Implementasi.
 
 ### Tugas 3: Service dan cache
 
@@ -252,7 +257,7 @@ class SimbolkuService {
   - `card_category_links` dan `starter_sequences`: tanpa filter; baris yang merujuk ke kartu di luar hasil diabaikan `Board`.
 - Cache satu JSON: `{"version":1,"saved_at":…,"categories":[],"cards":[],"links":[],"starters":[]}`. Ditulis **hanya** untuk status `updated` (papan lengkap). Gagal menulis cache tidak menggagalkan papan.
 
-- [ ] Test:
+- [x] Test:
   - `refresh` berhasil lalu `readCache` memberi papan yang sama;
   - query kartu memuat `owner_child_id=is.null` dan `is_active=eq.true`;
   - semua permintaan ke empat tabel adalah GET;
@@ -260,7 +265,7 @@ class SimbolkuService {
   - cache JSON rusak = `null` tanpa error; kunci lama `simbolku_cache_data` diabaikan;
   - backend tidak tersedia = `failed`;
   - `simbolku_data` tidak ada lagi di `lib/`, dan empat nama tabel hanya ada di `simbolku_service.dart`.
-- [ ] Implementasi. `FakeBackend` mendapat `boardRows`, `boardOffline`, dan `boardErrorTable`.
+- [x] Implementasi. `FakeBackend` mendapat `boardRows`, `boardOffline`, dan `boardErrorTable`.
 
 `getSimbols()` lama dibiarkan sampai Tugas 6 agar halaman lama tetap bisa dikompilasi; test aturan `simbolku_data` baru dinyalakan di Tugas 6.
 
@@ -279,11 +284,11 @@ class CardRoleColors extends ThemeExtension<CardRoleColors> {
 IconData cardIcon(BoardCard card); // icon_name → tabel bagian 4 → Icons.category_outlined
 ```
 
-- [ ] Test:
+- [x] Test:
   - kontras semua pasangan warna minimal 4,5:1, dihitung dengan rumus WCAG;
   - 36 kartu seed tidak ada yang memakai ikon cadangan;
   - `icon_name` dikenal menang atas label; `icon_name` tak dikenal jatuh ke label.
-- [ ] Implementasi.
+- [x] Implementasi.
 
 ### Tugas 5: Suara
 
@@ -312,8 +317,8 @@ Map<String, String>? pickIndonesianVoice(List<dynamic> voices);
 | `noResponse` | "Mesin suara HP tidak menjawab. Pastikan aplikasi Text-to-speech terpasang dan aktif, lalu coba lagi." |
 | `startedWithoutIndonesian` | "Suara Bahasa Indonesia belum terpasang, jadi pengucapannya bisa berbeda." (sekali per kunjungan) |
 
-- [ ] Test dengan channel `flutter_tts` palsu: onStart, onError, tanpa jawaban (lalu `stop` terkirim), `PlatformException`, dua `speak` beruntun (yang pertama `superseded`), tanpa bahasa Indonesia, dan pemilihan suara (lokal menang atas `network_required = 1`; `notInstalled` dilewati).
-- [ ] Implementasi.
+- [x] Test dengan channel `flutter_tts` palsu: onStart, onError, tanpa jawaban (lalu `stop` terkirim), `PlatformException`, dua `speak` beruntun (yang pertama `superseded`), tanpa bahasa Indonesia, dan pemilihan suara (lokal menang atas `network_required = 1`; `notInstalled` dilewati).
+- [x] Implementasi.
 
 Batas: volume HP yang nol tidak bisa dideteksi tanpa plugin tambahan.
 
@@ -338,24 +343,37 @@ double fitLabelFontSize({required String label, required double maxWidth,
 - Satu variabel `composer.sentence` dipakai untuk Ucapkan dan Simpan. Nama `_simpanKeHistori` dan pola `_isSaving ? null : _simpanKeHistori` dipertahankan (dijaga `source_rules_test`).
 - Kartu dan tab diberi `Semantics` (tombol, label, tab terpilih).
 
-- [ ] Test alur dengan `FakeBackend`:
+- [x] Test alur dengan `FakeBackend`:
   - toilet lalu Ucapkan: yang diterima TTS "saya mau ke toilet"; Simpan: `text_content` sama persis dan `kind` = `symbol_sentence`;
   - ungkapan diketuk: langsung diucapkan utuh, Simpan menyimpan teks yang sama;
   - hanya pembuka: "Pilih kartu dulu.", tidak ada permintaan simpan;
   - suara gagal: pesan bagian Tugas 5 tampil dan strip tidak berubah;
   - tidak ada kolom pencarian; di Semua tepat 30 kartu tanpa duplikat;
   - warna kartu sakit sama di Kebutuhan, Perasaan, dan Semua.
-- [ ] Test keadaan: enam baris tabel "Keadaan layar", "Coba lagi" berhasil setelah jaringan kembali, cache tampil saat server ditahan, papan baru tidak dipasang saat strip berisi, dan halaman ditutup saat memuat, berbicara, atau menyimpan.
-- [ ] Test layar kecil dengan font Roboto asli: 320×568, 360×640, dan 412×915, masing-masing skala huruf 1,0, 1,3, dan 2,0. Tidak ada overflow, semua label tampil tanpa terpotong, tiga kolom, empat tab terlihat, dan minimal satu baris kartu utuh terlihat tanpa menggulir. Di 360×800 skala 1,0 sembilan kartu terlihat.
-- [ ] Implementasi.
+- [x] Test keadaan: enam baris tabel "Keadaan layar", "Coba lagi" berhasil setelah jaringan kembali, cache tampil saat server ditahan, papan baru tidak dipasang saat strip berisi, dan halaman ditutup saat memuat, berbicara, atau menyimpan.
+- [x] Test layar kecil dengan font Roboto asli: 320×568, 360×640, dan 412×915, masing-masing skala huruf 1,0, 1,3, dan 2,0. Tidak ada overflow, semua label tampil tanpa terpotong, tiga kolom, empat tab terlihat, dan minimal satu baris kartu utuh terlihat tanpa menggulir. Di 360×800 skala 1,0 sembilan kartu terlihat.
+- [x] Implementasi.
 
 ### Tugas 7: Verifikasi dan dokumentasi
 
-- [ ] `flutter test` seluruhnya dan `flutter analyze` (tanpa error, warning, atau info baru).
-- [ ] Uji mutasi: rusak satu per satu lalu pulihkan. Sasaran: filter kartu global, filter aktif, penjaga cache, pembuka dari kartu pertama, `removeStarter`, ungkapan tanpa pembuka, `spoken_text`, batas waktu suara, dan papan baru saat menyusun.
-- [ ] `git status`: tidak ada perubahan di `supabase/`, `.env`, `pubspec.lock`, alarm, atau IsyaratKu. Tidak ada yang di-stage. Pemilik file `ilhamfirmansyah`.
-- [ ] Perbarui `KNOWN_ISSUES.md` (M-21, M-01, H-06, ikon kembar dan ikon ⚠), `TECHNICAL_ARCHITECTURE.md`, `DATABASE_DESIGN.md` 14.4–14.5 (jawaban K1–K5), `DATABASE_IMPLEMENTATION_PLAN.md`, roadmap, dan `DEVELOPMENT_LOG.md` dengan langkah uji di HP.
+- [x] `flutter test` seluruhnya dan `flutter analyze` (tanpa error, warning, atau info baru).
+- [x] Uji mutasi: rusak satu per satu lalu pulihkan. Sasaran: filter kartu global, filter aktif, penjaga cache, pembuka dari kartu pertama, `removeStarter`, ungkapan tanpa pembuka, `spoken_text`, batas waktu suara, dan papan baru saat menyusun.
+- [x] `git status`: tidak ada perubahan di `supabase/`, `.env`, `pubspec.lock`, alarm, atau IsyaratKu. Tidak ada yang di-stage. Pemilik file `ilhamfirmansyah`.
+- [x] Perbarui `KNOWN_ISSUES.md` (M-21, M-01, H-06, ikon kembar dan ikon ⚠), `TECHNICAL_ARCHITECTURE.md`, `DATABASE_DESIGN.md` 14.4–14.5 (jawaban K1–K5), `DATABASE_IMPLEMENTATION_PLAN.md`, roadmap, dan `DEVELOPMENT_LOG.md` dengan langkah uji di HP.
 
 ### Yang hanya bisa dibuktikan di HP
 
 Suara asli (online dan mode pesawat), pembacaan RLS dari Singapore dengan akun biasa dan tamu, warna dan ukuran di layar nyata, serta gambar setelah bucket `content` ada.
+
+## 8. Perbedaan dari rencana
+
+| Rencana | Yang dibuat | Alasan |
+|---|---|---|
+| Palet awal | Palet baru di bagian 3 | Permintaan Bu Qori |
+| Strip kosong setelah ungkapan | Pembuka yang sudah dihapus tetap hilang setelah ungkapan diketuk | K4 hanya menghitung tombol Kosongkan dan penghapusan kartu terakhir |
+| — | `BoardSpeaker` memeriksa daftar mesin suara dulu; bila kosong, `speak` tidak dikirim | Dari kode plugin, `speak` tanpa mesin suara ditahan selamanya, dan panggilan kedua bisa berulang tanpa akhir. Belum dibuktikan di HP |
+| — | Papan tidak lengkap tanpa cache tetap tampil, dengan pita "Sebagian kartu belum tersedia. Kalimat bisa tampil tanpa pembuka." | Lebih berguna daripada layar kosong |
+| Huruf mengikuti sistem di semua bagian | Strip dan ungkapan cepat paling besar 1,3× | Supaya di 320×568 tetap ada satu baris kartu utuh |
+| — | Mengetuk kartu hanya membangun ulang strip, bukan grid | 1.076 → 133 widget per ketukan |
+| Label di dalam `simbol_card.dart` | File baru `lib/widgets/fit_label.dart` | Dipakai kartu, tab, dan strip |
+| Satu file test halaman | Tata letak dipisah ke `simbolku_layout_test.dart` | Berjalan paralel |

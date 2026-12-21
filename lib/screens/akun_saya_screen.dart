@@ -90,7 +90,7 @@ class _InformasiPribadiScreenState extends State<InformasiPribadiScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(_data['full_name']?.toString().isNotEmpty == true ? _data['full_name'].toString() : 'Pengguna InkuSense',
+                    Text(_data['full_name']?.toString().isNotEmpty == true ? _data['full_name'].toString() : 'Pengguna Teman Bicara',
                       style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF333333))),
 
                   ]),

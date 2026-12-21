@@ -17,7 +17,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       // ✅ GAMBAR 1 — taruh file di: assets/images/onboarding_1.png
       // Ilustrasi: anak-anak di taman (screenshot kedua yang kamu kirim)
       imagePath: 'assets/images/onboarding_1.png',
-      title: 'Selamat Datang di\nInkuSense',
+      title: 'Selamat Datang di\nTeman Bicara',
       description:
           'Aplikasi yang dirancang agar bisa digunakan oleh siapa pun mudah, sederhana, dan mendukung berbagai kebutuhan pengguna.',
     ),

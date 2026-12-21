@@ -335,7 +335,7 @@ Selain PK/unique di atas: setiap FK yang dipakai filter diberi index; urutan riw
 | # | Keputusan |
 |---|---|
 | 1 | Fitur personal yang terikat data anak memerlukan profil anak lebih dulu |
-| 2 | Nama resmi tetap **InkuSense**; mockup "TemanBicara AAC" hanya referensi desain dari dosen |
+| 2 | ~~Nama resmi tetap InkuSense~~. **Diganti 2026-12-21 atas permintaan Bu Qori: nama yang tampil menjadi "Teman Bicara".** Hanya nama tampilan; application ID `com.inkusense.app`, nama paket, file, repo, dan Supabase tetap. Mockup "TemanBicara AAC" tetap referensi desain dari dosen |
 | 3 | Log palsu "Menambah Jadwal" dihapus; riwayat perubahan/penyelesaian jadwal ditunda ke v2; fungsi JadwalKu yang ada tidak dihapus |
 | 4 | Relasi caregiver–anak many-to-many sejak v1; alur undangan ditunda ke v2 |
 | 5 | Kontak pendamping tetap per akun |
@@ -456,7 +456,7 @@ Review independen mereproduksi uji 165/165, tetapi menemukan celah di bawah. Per
 
 ## 14. Desain kartu dari mockup
 
-Sumber: `docs/tampilan_rancangan/` (4 layar: Semua, Kebutuhan, Kegiatan, Perasaan). Nama aplikasi tetap InkuSense (keputusan 2).
+Sumber: `docs/tampilan_rancangan/` (4 layar: Semua, Kebutuhan, Kegiatan, Perasaan). Nama tampilan aplikasi "Teman Bicara" sejak 2026-12-21 (keputusan 2).
 
 ### 14.1 Yang terlihat di mockup
 
@@ -487,7 +487,7 @@ Aturan usulan:
 | `sosial` | toska | permintaan tolong, penutup | tolong, selesai |
 | `benda` | netral | benda dan tempat | toilet |
 
-Pemetaan ini mengikuti pola mockup (saya biru, sebagian besar kartu hijau, tolong toska). Perbedaannya, semua kartu perasaan menjadi oranye, sehingga tab Perasaan seluruhnya oranye. **Diputuskan: opsi A** (keputusan 14). Kode warna dan uji kontras dibuat di tema aplikasi (03C-4).
+Pemetaan ini mengikuti pola mockup (saya biru, sebagian besar kartu hijau, tolong toska). Perbedaannya, semua kartu perasaan menjadi oranye, sehingga tab Perasaan seluruhnya oranye. **Diputuskan: opsi A** (keputusan 14). Kode warna ada di `lib/constants/card_role_colors.dart` (03C-4b); kontras teks minimal 8,6:1. Atas permintaan Bu Qori, kelima warna dibuat berbeda jelas satu sama lain, dan keduanya dijaga test (`PAPAN_BICARA_PLAN.md` bagian 3).
 
 ### 14.3 Kategori dan urutan
 
@@ -518,11 +518,17 @@ Pemetaan ini mengikuti pola mockup (saya biru, sebagian besar kartu hijau, tolon
   - Aturan ini dikerjakan di aplikasi; database tidak berubah.
 - Ungkapan cepat (`phrase`) selalu `none` (dipaksa constraint). Kartu `starter` tidak punya pengganti.
 - Semua kartu seed sudah diperiksa: lapar dan sakit → `merasa`; tolong dan selesai → `none`; toilet diucapkan "ke toilet" (`DATABASE_SEED_PLAN.md` bagian 3). Dapat dicek ulang di database dengan `supabase/verification/seed_checks.sql`.
+- **Dibuat di 03C-4b** (`lib/utils/sentence_composer.dart`), dengan jawaban pemilik project 2026-12-21 (K3–K5):
+  - pembuka dihapus sekaligus ("saya mau"), bukan per kata;
+  - pembuka yang dihapus muncul lagi hanya setelah tombol Kosongkan ditekan atau kartu terakhir dihapus;
+  - strip yang hanya berisi pembuka tidak diucapkan dan tidak disimpan ("Pilih kartu dulu.").
 - Pembuka per anak (mis. anak yang belum memakai "saya mau") ditunda ke v2, bersama `child_card_settings`.
 
 ### 14.5 Ungkapan cepat dan saran
 
 - **Ungkapan cepat** ("Bantuan ungkapan" di mockup) adalah kartu `card_type = 'phrase'` dengan `spoken_text` berisi kalimat utuh. Mereka ditautkan ke kategori seperti kartu biasa, tetapi tampil di baris ungkapan, bukan di grid. Isinya dikelola operator/pendamping, bukan dibuat AI.
+- **Tautan kategori ungkapan belum dipakai untuk tampilan di v1 (K1, 2026-12-21).** Ungkapan cepat tampil di semua tab, supaya posisi tab dan grid tidak bergeser dan "Tolong bantu saya" selalu terjangkau. Baris ungkapan di `card_category_links` tetap ada di database, tetapi mengubahnya tidak mengubah tampilan. Urutannya mengikuti `communication_cards.sort_order`.
+- Mengetuk ungkapan mengganti isi strip dan langsung mengucapkannya; kartu kata yang diketuk sesudahnya memulai kalimat baru (K2).
 - **Saran** ("Saran AI • Waktu makan", "Saran AI • Jadwal siang") **tidak disimpan**. Saran dihitung di aplikasi dari jadwal aktif (`schedules.card_id`) dan hanya muncul bila `child_profiles.ai_suggestions_enabled = true`. Aturan saran yang lebih kaya (mis. kartu terkait per aktivitas) dirancang di tahap AI (09).
 - Teks di mockup ("AI hanya memberi saran … tidak menebak perasaan") sejalan dengan arahan #10.
 

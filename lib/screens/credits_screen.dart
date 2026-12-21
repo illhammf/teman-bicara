@@ -50,7 +50,7 @@ class CreditsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Aplikasi InkuSense dibangun dan didukung oleh berbagai teknologi serta aset kreatif dari pihak ketiga. Kami mengucapkan terima kasih atas dukungan mereka.',
+              'Aplikasi Teman Bicara dibangun dan didukung oleh berbagai teknologi serta aset kreatif dari pihak ketiga. Kami mengucapkan terima kasih atas dukungan mereka.',
               style: TextStyle(
                 fontSize: 14,
                 color: Colors.grey,
@@ -70,7 +70,7 @@ class CreditsScreen extends StatelessWidget {
             _buildCreditCard(
               title: 'Supabase',
               subtitle: 'Backend & Database Services',
-              description: 'InkuSense menggunakan Supabase sebagai infrastruktur backend untuk mengelola autentikasi dan database secara aman.',
+              description: 'Teman Bicara menggunakan Supabase sebagai infrastruktur backend untuk mengelola autentikasi dan database secara aman.',
               icon: Icons.cloud_done_rounded,
             ),
             const SizedBox(height: 16),

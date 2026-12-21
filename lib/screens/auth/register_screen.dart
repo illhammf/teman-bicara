@@ -3,6 +3,7 @@ import '../../services/auth_error_message.dart';
 import '../../services/auth_service.dart';
 import '../../utils/auth_validators.dart';
 import '../child_gate_screen.dart';
+import '../../widgets/app_name_text.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -158,16 +159,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         child: Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            child: Image.asset(
-                              'assets/images/logo_inkusense.png',
-                              width: 160,
+                            child: const SizedBox(
                               height: 160,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) => const Icon(
-                                Icons.image_not_supported,
-                                size: 80,
-                                color: Colors.grey,
-                              ),
+                              child: Center(child: AppNameText()),
                             ),
                           ),
                         ),
