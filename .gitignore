@@ -31,7 +31,8 @@ coverage/
 # ==========================================
 # ANDROID
 # ==========================================
-android/.gradle/
+# Cache Gradle, termasuk di plugins/
+.gradle/
 android/local.properties
 android/app/debug/
 android/app/profile/
