@@ -637,3 +637,11 @@ Mengikuti `DESAIN_TEMAN_BICARA.md`. Database, seed, alarm, dan deteksi isyarat t
 
 ### Berikutnya
 - Persetujuan gaya 6 kartu contoh, lalu 30 kartu sisanya.
+
+## 2026-12-31 — Perbaikan: `flutter run` gagal di Gradle
+
+- **Gejala:** "Unable to delete directory … `flutter_tools/gradle/build/pluginDescriptors`" dan "Bad file descriptor". Tidak berhubungan dengan kode tampilan baru.
+- **Penyebab:** VS Code berjalan sebagai root, dan ekstensi Gradle for Java mem-build proyek ini pada pagi yang sama. 230 file di folder build Flutter SDK menjadi milik root, sehingga `flutter run` dari akun biasa tidak bisa menulisnya (`KNOWN_ISSUES.md` M-27).
+- **Perbaikan:** kepemilikan file build di SDK dan proyek dikembalikan ke akun pengguna. Tidak ada file yang dihapus.
+- **`.gitignore`:** aturan `android/.gradle/` diperluas menjadi `.gradle/`, sehingga cache Gradle di `plugins/` tidak lagi muncul sebagai file baru.
+- **Hasil:** build debug berhasil, dan APK-nya memuat 6 gambar kartu, logo, dan font baru. Belum dijalankan di HP.
