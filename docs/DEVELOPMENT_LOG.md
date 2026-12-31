@@ -615,3 +615,25 @@ Jalankan ulang dengan `flutter run` dari awal, bukan hot reload, karena manifest
 ### Berikutnya
 - Gambar kartu dari Bu Qori (M-25), logo dan ikon aplikasi (M-24), dan warna utama aplikasi di layar lain — NEEDS USER ACTION.
 - Sisa 03C-4: jadwal ke `schedules`.
+
+## 2026-12-31 — Tampilan baru Teman Bicara, Tahap 1 bagian 1
+
+Mengikuti `DESAIN_TEMAN_BICARA.md`. Database, seed, alarm, dan deteksi isyarat tidak diubah. Tidak ada file proyek yang dihapus. Tidak ada staging, commit, atau push; perintahnya ada di `PROGRESS.md`.
+
+### Yang dikerjakan
+- **Gambar:** logo dua balon bicara dan 6 kartu contoh (saya, makan, minum, toilet, senang, tolong), digambar lewat kode SVG di `tool/gambar/`.
+- **Palet:** `AppColors` menjadi ungu, kuning, dan krem. Sebelumnya hanya dipakai SimbolKu, jadi layar lain tidak berubah. `darkButton` dihapus karena tidak dipakai lagi.
+- **Warna kartu:** nadanya didekatkan ke mockup Bu Qori. Kelimanya tetap berbeda jelas.
+- **Huruf:** Nunito di `assets/fonts/`, baru dipakai SimbolKu lewat `temanTheme`. Lisensinya disertakan dan disebut di Kredit & Lisensi.
+- **SimbolKu:** logo di judul serta di layar memuat, gagal, dan kosong; gambar kartu lebih besar dan mengikuti ukuran layar; tombol Simpan kuning.
+- **Urutan gambar kartu:** `image_path` dari server, gambar bawaan (`lib/utils/card_images.dart`), lalu ikon.
+
+### Hasil uji
+- `flutter test`: **300/300 lulus** (sebelumnya 287). Test baru: `test/app/look_test.dart` dan `test/simbolku/card_picture_test.dart`.
+- Satu test lama disesuaikan: contoh kartu "ikon tampil bila gambarnya tidak ada" pindah dari makan ke mandi, karena makan sekarang punya gambar bawaan.
+- `flutter analyze`: 47 info `deprecated_member_use`, sama seperti sebelumnya. Tidak ada error atau warning.
+- Uji mutasi: 4 kerusakan sengaja (warna, huruf, gambar, daftar kartu), semuanya tertangkap.
+- **Belum diuji di HP** (`KNOWN_ISSUES.md` M-26). Jalankan `flutter run` dari awal, bukan hot reload, karena font dan gambar baru didaftarkan di `pubspec.yaml`.
+
+### Berikutnya
+- Persetujuan gaya 6 kartu contoh, lalu 30 kartu sisanya.

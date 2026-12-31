@@ -1,10 +1,10 @@
 # InkuSense — Konteks Proyek
 
-Terakhir diperbarui: 2026-12-21 (nama tampilan)
+Terakhir diperbarui: 2026-12-31 (tampilan baru)
 
 ## 0. Aturan kontinuitas
 
-Setiap sesi baru, baca berurutan: `PROJECT_CONTEXT.md` → `IMPLEMENTATION_ROADMAP.md` → `TECHNICAL_ARCHITECTURE.md` → `DEVELOPMENT_LOG.md` → `KNOWN_ISSUES.md`. Jangan mengulang pekerjaan berstatus COMPLETED. Setelah setiap pekerjaan, perbarui dokumen terkait dan `DEVELOPMENT_LOG.md`.
+Setiap sesi baru, baca berurutan: `PROJECT_CONTEXT.md` → `PROGRESS.md` → `IMPLEMENTATION_ROADMAP.md` → `TECHNICAL_ARCHITECTURE.md` → `DEVELOPMENT_LOG.md` → `KNOWN_ISSUES.md`. Jangan mengulang pekerjaan berstatus COMPLETED. Setelah setiap pekerjaan, perbarui dokumen terkait dan `DEVELOPMENT_LOG.md`.
 
 ## 1. Deskripsi
 

@@ -74,6 +74,8 @@ Papan baru hanya dipasang bila strip masih kosong. Kalau anak sedang menyusun ka
 
 ### Warna (`color_role`)
 
+> Diperbarui 2026-12-31: warna di bagian ini sudah diganti. Yang berlaku ada di `DESAIN_TEMAN_BICARA.md` bagian 3.
+
 Palet diganti setelah Bu Qori meminta warnanya "jangan sama". Teks label dan ikon `#1A1A1A` di semua kartu.
 
 ![Palet papan bicara](images/palet_papan_bicara.png)

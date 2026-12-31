@@ -1,6 +1,6 @@
 # InkuSense — Roadmap Implementasi
 
-Terakhir diperbarui: 2026-12-21. Status: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETED.
+Terakhir diperbarui: 2026-12-31. Status: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETED.
 
 | Tahap | Nama | Prioritas | Bergantung pada | Status |
 |---|---|---|---|---|
@@ -16,6 +16,8 @@ Terakhir diperbarui: 2026-12-21. Status: NOT STARTED, IN PROGRESS, BLOCKED, COMP
 | 09 | Rekomendasi AI (opsional) | P3 | 08 + data & persetujuan | NOT STARTED |
 | 10 | Kesiapan penelitian | P2 | 03, 05 | NOT STARTED |
 | 11 | Rilis Play Store | P2 | 02, 05, 07 | NOT STARTED |
+
+Catatan 2026-12-31 (Bu Qori): tampilan baru dikerjakan dalam dua tahap, SimbolKu lebih dulu. Status terbarunya di `PROGRESS.md`, desainnya di `DESAIN_TEMAN_BICARA.md`.
 
 Catatan 2026-12-21 (Bu Qori): nama tampilan menjadi "Teman Bicara" (selesai di kode; ikon dan logo baru belum ada, M-24). Warna diminta "jangan sama": kelima warna kartu SimbolKu sudah dibuat berbeda jelas (03C-4b); warna utama aplikasi di layar lain belum diubah.
 
@@ -82,7 +84,7 @@ Catatan 2026-12-10: nomor 02 dan 03 ditukar mengikuti urutan pemilik proyek (aut
 
 ### 06 — Papan komunikasi (M-01, M-11)
 - [x] SimbolKu: grid 3 kolom, 9 kartu terlihat, scroll vertikal, di minimal dua ukuran layar (test 360×800 dan 412×915; 03C-4b).
-- [ ] Kartu bergambar jelas, berjarak, berlabel Bahasa Indonesia, bersuara saat disentuh (label dan jarak selesai; gambar menunggu M-25; kartu kata belum bersuara saat disentuh).
+- [ ] Kartu bergambar jelas, berjarak, berlabel Bahasa Indonesia, bersuara saat disentuh (label dan jarak selesai; 6 dari 36 kartu sudah bergambar, M-25; kartu kata belum bersuara saat disentuh).
 - [ ] Label dapat dibaca TalkBack (semantik kartu dan tab sudah diuji lewat test; TalkBack di HP belum).
 
 ### 07 — Offline-first (H-06)
