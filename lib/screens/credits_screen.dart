@@ -81,6 +81,14 @@ class CreditsScreen extends StatelessWidget {
               description: 'Pengenalan bahasa isyarat SIBI dan BISINDO di aplikasi ini ditenagai oleh model Hand Tracking MediaPipe dari Google.',
               icon: Icons.memory_rounded,
             ),
+            const SizedBox(height: 16),
+
+            _buildCreditCard(
+              title: 'Nunito',
+              subtitle: 'Huruf tampilan',
+              description: 'Huruf Nunito dibuat oleh The Nunito Project Authors dan dipakai dengan lisensi SIL Open Font License 1.1.',
+              icon: Icons.text_fields_rounded,
+            ),
           ],
         ),
       ),
