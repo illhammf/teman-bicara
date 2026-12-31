@@ -43,7 +43,7 @@ class SimbolCard extends StatelessWidget {
       child: Material(
         color: colors.background(card.role),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: colors.label.withValues(alpha: 0.18)),
         ),
         clipBehavior: Clip.antiAlias,

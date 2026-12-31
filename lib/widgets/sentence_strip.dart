@@ -25,7 +25,7 @@ class SentenceStrip extends StatelessWidget {
     required this.onClear,
   });
 
-  static const double _pictureSize = 24;
+  static const double _pictureSize = 30;
   static const double _fontSize = 14;
 
   @override
@@ -43,8 +43,8 @@ class SentenceStrip extends StatelessWidget {
           padding: const EdgeInsets.only(left: 4),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF8A94A3)),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.outline, width: 2),
           ),
           child: Row(
             children: [
@@ -105,7 +105,7 @@ class SentenceStrip extends StatelessWidget {
       Container(
         margin: const EdgeInsets.fromLTRB(0, 3, 4, 3),
         decoration: BoxDecoration(
-          color: const Color(0xFFE8EBF0),
+          color: AppColors.primarySoft,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(

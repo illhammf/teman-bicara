@@ -13,7 +13,10 @@ import '../support/roboto.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(loadRoboto);
+  setUpAll(() async {
+    await loadRoboto();
+    await loadNunito();
+  });
   setUp(startBoardBackend);
   tearDown(stopSupabase);
 

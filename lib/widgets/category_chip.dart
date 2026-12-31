@@ -30,7 +30,7 @@ class CategoryChip extends StatelessWidget {
         color: isSelected ? colors.action : AppColors.surface,
         shape: StadiumBorder(
           side: BorderSide(
-            color: isSelected ? colors.action : const Color(0xFF8A94A3),
+            color: isSelected ? colors.action : AppColors.outline,
           ),
         ),
         clipBehavior: Clip.antiAlias,

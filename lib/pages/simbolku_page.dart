@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import '../constants/app_theme.dart';
 import '../constants/card_role_colors.dart';
 import '../models/simbol_model.dart';
 import '../services/board_speaker.dart';
@@ -14,6 +15,7 @@ import '../widgets/fit_label.dart';
 import '../widgets/riwayat_save_feedback.dart';
 import '../widgets/sentence_strip.dart';
 import '../widgets/simbol_card.dart';
+import '../widgets/teman_logo.dart';
 
 /// Papan bicara (`docs/PAPAN_BICARA_PLAN.md`). Halaman ini hanya menampilkan
 /// dan meneruskan ketukan; aturan kalimat ada di [SentenceComposer].
@@ -180,11 +182,14 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
   @override
   Widget build(BuildContext context) {
     final composer = _composer;
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: _buildAppBar(),
-      body: SafeArea(
-        child: composer == null ? _buildStatus() : _buildBoard(composer),
+    return Theme(
+      data: temanTheme(Theme.of(context)),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: _buildAppBar(),
+        body: SafeArea(
+          child: composer == null ? _buildStatus() : _buildBoard(composer),
+        ),
       ),
     );
   }
@@ -199,7 +204,7 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
         child: IconButton.filled(
           icon: const Icon(Icons.arrow_back_ios_new, size: 18),
           style: IconButton.styleFrom(
-            backgroundColor: AppColors.darkButton,
+            backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -209,13 +214,26 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
           tooltip: 'Kembali',
         ),
       ),
-      title: const Text(
-        'SimbolKu',
-        style: TextStyle(
-          color: AppColors.primary,
-          fontWeight: FontWeight.bold,
-          fontSize: 24,
-        ),
+      title: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TemanLogo(size: 40),
+          SizedBox(width: 8),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'SimbolKu',
+                style: TextStyle(
+                  fontFamily: appFontFamily,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 24,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -230,19 +248,13 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
+            const TemanLogo(size: 120),
+            const SizedBox(height: 16),
             if (status == null) ...[
               CircularProgressIndicator(color: colors.action),
               const SizedBox(height: 16),
               Text('Memuat kartu…', style: style),
             ] else ...[
-              Icon(
-                status == BoardRefreshStatus.empty
-                    ? Icons.inbox_outlined
-                    : Icons.wifi_off,
-                size: 56,
-                color: AppColors.textSecondary,
-              ),
-              const SizedBox(height: 16),
               Text(
                 status == BoardRefreshStatus.empty
                     ? 'Belum ada kartu.'
@@ -290,10 +302,8 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
         const SizedBox(height: _gap),
         Expanded(
           child: LayoutBuilder(
-            builder: (context, constraints) => _buildCards(
-              composer,
-              (constraints.maxWidth - 2 * _margin - 2 * _gap) / 3,
-            ),
+            builder: (context, constraints) =>
+                _buildCards(composer, constraints.biggest),
           ),
         ),
       ],
@@ -303,7 +313,7 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
   Widget _buildActions() {
     final colors = CardRoleColors.of(context);
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
     );
     return Row(
       children: [
@@ -336,14 +346,13 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
         const SizedBox(width: _gap),
         Expanded(
           flex: 2,
-          child: OutlinedButton(
+          child: FilledButton(
             onPressed: _isSaving ? null : _simpanKeHistori,
-            style: OutlinedButton.styleFrom(
-              backgroundColor: AppColors.surface,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.accent,
               foregroundColor: colors.label,
               minimumSize: const Size(0, 48),
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              side: const BorderSide(color: Color(0xFF8A94A3)),
               shape: shape,
             ),
             child: const FittedBox(
@@ -359,9 +368,14 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
     );
   }
 
-  Widget _buildCards(SentenceComposer composer, double cardWidth) {
-    const pictureSize = 44.0;
+  Widget _buildCards(SentenceComposer composer, Size area) {
+    final cardWidth = (area.width - 2 * _margin - 2 * _gap) / 3;
     const fontSize = 16.0;
+    final labelHeight = FitLabel.heightFor(context, fontSize, 2);
+    // Gambar sebesar mungkin, tetapi di layar pendek atau huruf besar mengecil
+    // supaya baris pertama tetap terlihat utuh.
+    final pictureSize =
+        min(cardWidth * 0.6, max(32.0, area.height * 0.21 - labelHeight / 2));
     final words = composer.board.wordsIn(composer.categoryId);
     final notice = _notice;
     return CustomScrollView(
@@ -386,7 +400,7 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
               mainAxisSpacing: _gap,
               mainAxisExtent: SimbolCard.heightFor(
                 pictureSize: pictureSize,
-                labelHeight: FitLabel.heightFor(context, fontSize, 2),
+                labelHeight: labelHeight,
               ),
             ),
             itemCount: words.length,
@@ -426,7 +440,7 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
   /// Tiga ungkapan terlihat sekaligus; selebihnya digulir ke samping.
   Widget _buildPhrases(List<BoardCard> phrases, double cardWidth) {
     if (phrases.isEmpty) return const SizedBox();
-    const pictureSize = 22.0;
+    const pictureSize = 26.0;
     const fontSize = 14.0;
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,

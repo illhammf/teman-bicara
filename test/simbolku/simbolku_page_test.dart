@@ -305,24 +305,24 @@ void main() {
         (call) async => folder.path,
       );
       server.boardRows['communication_cards']!
-          .firstWhere((c) => c['label'] == 'makan')['image_path'] =
-          'cards/makan.png';
+          .firstWhere((c) => c['label'] == 'mandi')['image_path'] =
+          'cards/mandi.png';
       tts = await openBoard(tester);
       await settle(tester);
-      final makan = card('makan');
+      final mandi = card('mandi');
       expect(
         tester
             .widget<CachedNetworkImage>(find.descendant(
-              of: makan,
+              of: mandi,
               matching: find.byType(CachedNetworkImage),
             ))
             .imageUrl,
-        endsWith('/content/cards/makan.png'),
+        endsWith('/content/cards/mandi.png'),
       );
       expect(
         find.descendant(
-          of: makan,
-          matching: find.byIcon(Icons.restaurant_outlined),
+          of: mandi,
+          matching: find.byIcon(Icons.shower_outlined),
         ),
         findsOneWidget,
       );

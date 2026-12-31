@@ -19,3 +19,14 @@ Future<void> loadRoboto() async {
         ..addFont(read('MaterialIcons-Regular.otf')))
       .load();
 }
+
+/// Memuat Nunito, huruf tampilan Teman Bicara, dari aset aplikasi.
+Future<void> loadNunito() async {
+  final nunito = FontLoader('Nunito');
+  for (final weight in ['Regular', 'Bold', 'ExtraBold']) {
+    nunito.addFont(File('assets/fonts/Nunito-$weight.ttf')
+        .readAsBytes()
+        .then(ByteData.sublistView));
+  }
+  await nunito.load();
+}
