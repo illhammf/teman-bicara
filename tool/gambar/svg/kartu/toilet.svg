@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 7 388 388">
+<defs><filter id="tepi" x="-40" y="-40" width="480" height="480" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+<feComponentTransfer result="luar"><feFuncA type="linear" slope="26" intercept="-2.6"/></feComponentTransfer>
+<feFlood flood-color="#fff"/><feComposite in2="luar" operator="in" result="putih"/>
+<feMerge><feMergeNode in="putih"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter><clipPath id="kanvas"><rect x="-8" y="-8" width="416" height="408"/></clipPath></defs>
+<g filter="url(#tepi)"><g clip-path="url(#kanvas)">
+    <rect x="98" y="30" width="204" height="36" rx="16" fill="#FFFFFF" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M112 66 H288 L280 178 H120Z" fill="#FFFFFF" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M136 84 L140 150" fill="none" stroke="#E9EBF3" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="176" y="88" width="48" height="20" rx="10" fill="#FFC83D" stroke="#2A2238" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M152 292 H248 C246 326 256 346 276 372 H124 C144 346 154 326 152 292Z" fill="#FFFFFF" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M78 214 C82 276 128 314 200 314 C272 314 318 276 322 214Z" fill="#FFFFFF" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M108 252 C120 274 138 286 158 292" fill="none" stroke="#E9EBF3" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="200" cy="208" rx="128" ry="42" fill="#FFFFFF" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="200" cy="210" rx="92" ry="23" fill="#5CC4F5" stroke="#2A2238" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M142 208 q22 -10 46 -8" fill="none" stroke="#A9E2FB" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg>

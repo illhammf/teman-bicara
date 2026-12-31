@@ -1,0 +1,11 @@
+{
+  "name": "gambar-teman-bicara",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "buat": "node buat.mjs ../../assets/images svg"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
+}
