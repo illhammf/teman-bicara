@@ -718,3 +718,47 @@ Jalankan `flutter run` dari awal, bukan hot reload, karena efek suara baru didaf
 
 ### Berikutnya
 - Persetujuan untuk memperbaiki bug alarm JadwalKu (H-03, H-04, M-02).
+
+## 2027-01-01 — Alarm JadwalKu dan bug lain
+
+Permintaan pengguna: memperbaiki tiga bug alarm JadwalKu (H-03, H-04, M-02) dan bug lain yang masih terbuka. Mengubah logika alarm sudah diizinkan. Logika deteksi IsyaratKu, database, dan seed tidak diubah. Tidak ada staging, commit, atau push; perintahnya ada di `PROGRESS.md` nomor 25 sampai 30.
+
+### Alarm JadwalKu
+- **Cara kerja baru:** daftar jadwal adalah satu-satunya sumber. Setiap kali jadwal berubah atau aplikasi dibuka, alarm di HP disamakan dengan daftar itu (`lib/services/jadwal_alarm.dart`).
+- **H-03:** jadwal dari "Buat 5 jadwal sekaligus" kini bisa dihapus beserta alarmnya, dan layar alarmnya muncul. Dua jadwal berjam sama tidak lagi saling menimpa.
+- **H-04:** jadwal berulang dipasang 14 hari (harian) atau 4 minggu (mingguan) ke depan, paling banyak 60 alarm, lalu diisi lagi saat aplikasi dibuka atau alarm berbunyi. Bunyi terakhir mengingatkan untuk membuka aplikasi.
+- **M-02:** "Hari ini saja" tersimpan, dan alarm untuk hari itu saja dilewati.
+
+### Bug lain yang ditemukan dan diperbaiki
+- Layar alarm tidak muncul bila aplikasinya dibuka oleh alarm itu sendiri, dan tetap terbuka setelah alarm dihentikan dari notifikasi.
+- "Waktunya untuk …" masih bisa terucap sesaat setelah alarm dimatikan.
+- Jadwal dengan jam yang sudah lewat, atau alarm yang ditolak HP, tetap dilaporkan berhasil. Sekarang pesannya jujur.
+- "Musik saya" selalu ditolak di Android 13 ke atas karena meminta izin yang tidak terdaftar. Izin itu ternyata tidak diperlukan. Musiknya kini disalin ke aplikasi supaya tetap berbunyi bila file aslinya dipindah.
+- "Batal" di pemilih jam tetap mengubah jam, dan judulnya meluber di huruf besar.
+- Perekam suara tidak dilepas dan pendengar pemutar suara menumpuk (L-04). Mikrofon yang ditolak kini dijelaskan.
+- Jadwal massal tidak memakai aturan tamu (M-07).
+- Kontak pendamping yang gagal dimuat tampak seperti "belum ada kontak" (M-04), dan pesan gagal simpan tertutup lembar isian.
+- EkspresiKu dan IsyaratKu kini memakai suara ceria yang sama dengan SimbolKu (L-14). Suara IsyaratKu berhenti saat layarnya ditutup.
+- `flutter analyze` bersih (L-07), dan `*.hprof` di-ignore Git (L-08).
+
+### Hasil uji
+- `flutter test`: **537/537 lulus** (sebelumnya 487). Tes untuk alarm, suara, dan kontak dijalankan dulu terhadap kode lama; hampir semuanya gagal di sana, dan semuanya lulus di kode baru.
+- `flutter analyze`: **No issues found**.
+- Build APK debug berhasil.
+- **Belum diuji di HP** (M-30). Tes memakai pengganti plugin alarm, jadi bunyi, layar kunci, dan HP yang dinyalakan ulang hanya bisa dibuktikan di HP.
+
+### Langkah uji di HP
+Aktifkan dulu project Supabase (M-28), karena masuk akun butuh server dan tamu tidak bisa menyimpan jadwal. Hentikan `flutter run` lama, lalu jalankan lagi dari awal. Izinkan notifikasi dan alarm saat diminta.
+1. **Langsung:** JadwalKu, Tambah, isi nama, biarkan jamnya, Simpan jadwal. Alarm berbunyi ± 10 detik kemudian. Tekan "Oke, siap!"; bunyinya berhenti.
+2. **Aplikasi ditutup:** buat jadwal 2 menit lagi, tutup aplikasi, kunci HP. Alarm tetap berbunyi, dan layarnya muncul.
+3. **Dari notifikasi:** buat lagi, lalu tekan "Oke" di notifikasi. Bunyi berhenti dan layar alarm menutup.
+4. **5 jadwal:** isi dua kegiatan, 3 dan 4 menit lagi. Geser salah satu untuk menghapusnya. Hanya yang tersisa yang berbunyi.
+5. **Berulang:** buat jadwal harian. Jadwalnya juga tampil di tanggal besok, dan besok berbunyi lagi.
+6. **Hari ini saja:** geser jadwal harian, pilih "Hari ini saja", tutup dan buka lagi JadwalKu. Jadwalnya tetap hilang hari ini, tetapi ada besok.
+7. **HP dinyalakan ulang:** buat jadwal 10 menit lagi, nyalakan ulang HP, dan jangan buka aplikasinya.
+
+Bila langkah 2 atau 7 gagal di Xiaomi, Oppo, Vivo, atau Realme, izinkan mulai otomatis dan matikan penghemat baterai untuk Teman Bicara di pengaturan HP.
+
+### Berikutnya
+- Hasil uji HP dari pengguna.
+- Masih terbuka: jadwal belum dipisah per akun (M-06), direncanakan bersama pemindahan jadwal ke tabel `schedules`.

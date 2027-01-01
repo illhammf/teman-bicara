@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 2027-01-01. Rincian desain ada di `DESAIN_TEMAN_BICARA.md`, catatan teknis di `DEVELOPMENT_LOG.md`.
 
-**Posisi sekarang:** semua gambar kartu, mode terang dan gelap, efek suara, dan perbaikan kamera selesai di kode (Tahap 3). Berikutnya: dicoba di HP.
+**Posisi sekarang:** alarm JadwalKu dan bug lain selesai di kode (Tahap 4). Berikutnya: aktifkan lagi project Supabase, lalu coba di HP. Langkahnya ada di catatan terakhir `DEVELOPMENT_LOG.md`.
 
 ## Tahap 1: SimbolKu
 
@@ -37,11 +37,21 @@ Terakhir diperbarui: 2027-01-01. Rincian desain ada di `DESAIN_TEMAN_BICARA.md`,
 - [x] Efek suara, bisa dimatikan di Profil
 - [x] Suara SimbolKu: perempuan, lebih ceria
 - [ ] Dicoba di HP: kamera, efek suara, dan suara SimbolKu
-- [ ] Bug alarm JadwalKu (H-03, H-04, M-02 di `KNOWN_ISSUES.md`): menunggu persetujuan, karena logika alarm belum boleh disentuh
 
 ![Semua kartu](images/semua_kartu.png)
 
 ![Mode gelap](images/tampilan_mode_gelap.png)
+
+## Tahap 4: alarm JadwalKu dan bug lain
+
+- [x] Jadwal massal bisa dihapus beserta alarmnya, dan layar alarmnya muncul (H-03)
+- [x] Alarm harian dan mingguan berbunyi lagi di hari berikutnya (H-04)
+- [x] "Hari ini saja" tersimpan (M-02)
+- [x] EkspresiKu dan IsyaratKu memakai suara ceria yang sama (L-14)
+- [x] Kontak pendamping yang gagal dimuat diberi tahu (M-04)
+- [x] `flutter analyze` bersih (L-07)
+- [ ] Project Supabase diaktifkan lagi lewat dashboard (M-28)
+- [ ] Alarm dicoba di HP (M-30)
 
 ## Perintah commit
 
@@ -167,62 +177,106 @@ git add docs
 git commit -m "docs: catat tampilan baru semua layar"
 ```
 
-### Tahap 3: gambar lengkap, mode gelap, dan suara (2027-01-01)
+### Tahap 3: gambar lengkap, mode gelap, dan suara (2027-01-01): sudah di-commit dan di-push
 
-Push setelah semuanya di-commit, karena aplikasi baru lengkap setelah nomor 22.
-
-- [ ] **17. Gambar 30 kartu sisanya**
+- [x] **17. Gambar 30 kartu sisanya**
 
 ```bash
 git add tool/gambar assets/images/kartu lib/utils/card_images.dart
 git commit -m "feat: lengkapi gambar untuk semua 36 kartu"
 ```
 
-- [ ] **18. Efek suara dan pengaturannya**
+- [x] **18. Efek suara dan pengaturannya**
 
 ```bash
 git add tool/suara assets/audio/efek pubspec.yaml lib/services/sound_fx.dart lib/services/app_settings.dart
 git commit -m "feat: tambah efek suara dan pengaturan tampilan"
 ```
 
-- [ ] **19. Mode terang dan gelap, animasi loading**
+- [x] **19. Mode terang dan gelap, animasi loading**
 
 ```bash
 git add lib/constants lib/widgets lib/main.dart
 git commit -m "feat: tambah mode gelap, ikuti tema HP, dan animasi loading"
 ```
 
-- [ ] **20. Kamera IsyaratKu**
+- [x] **20. Kamera IsyaratKu**
 
 ```bash
 git add lib/features/isyaratku
 git commit -m "fix: kamera IsyaratKu tidak gepeng dan menyala lagi setelah aplikasi dibuka ulang"
 ```
 
-- [ ] **21. Suara SimbolKu**
+- [x] **21. Suara SimbolKu**
 
 ```bash
 git add lib/services/board_speaker.dart lib/pages/simbolku_page.dart
 git commit -m "feat: suara SimbolKu lebih ceria dan pilih suara perempuan"
 ```
 
-- [ ] **22. Layar lain**
+- [x] **22. Layar lain**
 
 ```bash
 git add lib/screens lib/features/ingatku
 git commit -m "feat: terapkan mode gelap, loading, dan efek suara di semua layar"
 ```
 
-- [ ] **23. Test**
+- [x] **23. Test**
 
 ```bash
 git add test
 git commit -m "test: uji mode gelap, efek suara, kamera, dan pilihan suara"
 ```
 
-- [ ] **24. Dokumentasi**
+- [x] **24. Dokumentasi**
 
 ```bash
 git add docs
 git commit -m "docs: catat gambar kartu lengkap, mode gelap, dan suara"
+```
+
+### Tahap 4: alarm JadwalKu dan bug lain (2027-01-01)
+
+Jalankan berurutan, lalu push setelah nomor 30.
+
+- [ ] **25. Suara ceria di EkspresiKu dan IsyaratKu**
+
+```bash
+git add lib/services/board_speaker.dart lib/features/isyaratku lib/screens/ekspresiku_screen.dart
+git commit -m "feat: samakan suara EkspresiKu dan IsyaratKu dengan SimbolKu"
+```
+
+- [ ] **26. Alarm JadwalKu**
+
+```bash
+git add lib/services/jadwal_alarm.dart lib/services/alarm_ring_listener.dart lib/services/jadwal_service.dart lib/services/notification_service.dart lib/screens/alarm_ring_screen.dart lib/screens/jadwalku_screen.dart lib/main.dart
+git commit -m "fix: alarm JadwalKu berulang, bisa dihapus, dan layarnya selalu muncul"
+```
+
+- [ ] **27. Kontak pendamping**
+
+```bash
+git add lib/services/profile_service.dart lib/screens/kontak_pendamping_screen.dart
+git commit -m "fix: beri tahu bila kontak pendamping gagal dimuat atau disimpan"
+```
+
+- [ ] **28. Bersihkan peringatan analyze**
+
+```bash
+git add lib/screens/captionku_screen.dart lib/services/supabase_service.dart .gitignore
+git commit -m "chore: ganti pemanggilan lama dan abaikan file hprof"
+```
+
+- [ ] **29. Test**
+
+```bash
+git add test
+git commit -m "test: uji alarm JadwalKu, suara, dan kontak pendamping"
+```
+
+- [ ] **30. Dokumentasi**
+
+```bash
+git add docs
+git commit -m "docs: catat perbaikan alarm JadwalKu dan langkah uji di HP"
 ```

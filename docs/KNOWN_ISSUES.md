@@ -1,6 +1,6 @@
 # InkuSense — Known Issues
 
-Terakhir diperbarui: 2027-01-01 (gambar kartu lengkap, mode gelap, suara, dan kamera). Berstatus **OPEN** kecuali disebut lain. Nomor baris merujuk kode saat audit Tahap 00.
+Terakhir diperbarui: 2027-01-01 (alarm JadwalKu dan bug lain). Berstatus **OPEN** kecuali disebut lain. Nomor baris merujuk kode saat audit Tahap 00.
 
 **Keyakinan:**
 - **Terbukti** = terlihat langsung di source/konfigurasi/output tool (belum tentu direproduksi di perangkat).
@@ -50,18 +50,17 @@ Terakhir diperbarui: 2027-01-01 (gambar kartu lengkap, mode gelap, suara, dan ka
 - **Dampak:** Pengguna percaya data tersimpan; data penelitian bisa hilang tanpa jejak.
 - **Perbaikan (03C-4a):** `saveEvent`/`saveQuizAttempt` mengembalikan `SaveResult`. Kelima fitur menampilkannya lewat `showRiwayatSaveResult`: pesan sukses hanya untuk `saved`; tamu, tanpa anak aktif (dengan tombol "Buat profil anak"), teks > 5000, koneksi, dan penolakan server punya alasan sendiri. Tombol simpan nonaktif selama menyimpan. Dibuktikan dengan test dan uji mutasi; belum di perangkat.
 
-### H-03 — Jadwal massal: alarm tidak bisa dibatalkan dan layar alarm tidak muncul
-- **Lokasi:** `lib/screens/jadwalku_screen.dart:1209` (ID `<millis>_<n>`), `:481`, `lib/main.dart:126`
-- **Penyebab:** 8 karakter terakhir ID mengandung `_` sehingga `int.parse` melempar `FormatException`. Selain itu ID alarm massal dihitung dari waktu jadwal, bukan dari ID jadwal.
-- **Dampak:** Menghapus jadwal massal memicu exception dan alarm tetap aktif; saat berbunyi, `AlarmRingScreen` tidak ditemukan. Dua jadwal berjam sama saling menimpa alarm.
-- **Keyakinan:** Terbukti dari logika kode.
-- **Rekomendasi:** satu fungsi pembuat ID integer, disimpan di data jadwal dan dipakai untuk set, cari, dan batal.
+### H-03 — Jadwal massal: alarm tidak bisa dibatalkan dan layar alarm tidak muncul — ✅ RESOLVED di kode (2027-01-01), belum diuji di HP
+- **Penyebab lama:** ID alarm diambil dari 8 karakter terakhir ID jadwal. Pada jadwal massal karakter itu memuat `_`, sehingga `int.parse` melempar `FormatException`. Alarm massal juga diberi ID dari jam, bukan dari jadwal, jadi dua jadwal berjam sama saling menimpa.
+- **Dampak lama:** jadwal yang dihapus tetap berbunyi, dan layar alarm tidak muncul.
+- **Perbaikan:** `JadwalAlarm.sync()` (`lib/services/jadwal_alarm.dart`) menyamakan alarm di HP dengan jadwal yang tersimpan, setiap kali jadwal berubah dan setiap kali aplikasi dibuka. Setiap alarm membawa ID jadwalnya (`payload`), dan itu yang dipakai untuk membuka layar alarm.
+- **Ikut diperbaiki:** layar alarm kini juga muncul bila aplikasinya dibuka oleh alarm itu sendiri, dan menutup bila alarm dihentikan lewat tombol "Oke" di notifikasi.
+- Alarm sisa dari versi lama dibersihkan saat aplikasi pertama kali dibuka.
 
-### H-04 — Alarm "Harian"/"Mingguan" hanya berbunyi sekali
-- **Lokasi:** `lib/services/notification_service.dart` (`scheduleAlarm`), `lib/screens/alarm_ring_screen.dart` (`_stopAlarm`)
-- **Penyebab:** satu `Alarm.set` tanpa penjadwalan ulang. Opsi ulang hanya memengaruhi tampilan daftar.
-- **Dampak:** Anak/caregiver tidak diingatkan pada hari berikutnya.
-- **Keyakinan:** Terbukti dari logika kode; perlu konfirmasi di perangkat.
+### H-04 — Alarm "Harian"/"Mingguan" hanya berbunyi sekali — ✅ RESOLVED di kode (2027-01-01), belum diuji di HP
+- **Penyebab lama:** plugin `alarm` tidak punya fitur berulang, dan kode hanya memasang satu alarm.
+- **Perbaikan:** alarm dipasang beberapa kali ke depan: 14 hari untuk harian, 4 minggu untuk mingguan, paling banyak 60 alarm. Daftar itu diisi lagi setiap aplikasi dibuka dan setiap alarm berbunyi saat aplikasi berjalan.
+- **Batas yang tersisa:** bila aplikasi tidak pernah dibuka selama 14 hari (atau 4 minggu), alarmnya habis. Bunyi terakhir memuat pesan "Buka Teman Bicara sekarang, supaya alarm ini tetap berbunyi di hari berikutnya." Dengan banyak jadwal berulang, batas 60 membuat jaraknya lebih pendek dari 14 hari.
 
 ### H-05 — Hapus akun dapat menghapus sebagian data lalu gagal — SEBAGIAN (penghapusan sebagian sudah dihentikan, 03C-4a)
 - **Lokasi:** `lib/services/profile_service.dart:209-224`
@@ -95,12 +94,12 @@ Terakhir diperbarui: 2027-01-01 (gambar kartu lengkap, mode gelap, suara, dan ka
 | ID | Masalah | Lokasi | Dampak / catatan | Keyakinan |
 |---|---|---|---|---|
 | M-01 | Grid belum 3×3 — SEBAGIAN | kuis IngatKu (2 kolom) | Arahan dosen #4. SimbolKu sudah 3 kolom sejak 03C-4b; kuis IngatKu masih 2 kolom | Terbukti |
-| M-02 | "Hari Ini Saja" tidak dipersistenkan | `jadwalku_screen.dart:763-781` | Jadwal muncul lagi setelah layar dibuka ulang (`saveSchedules` tidak dipanggil) | Terbukti |
+| M-02 | ✅ RESOLVED di kode (2027-01-01), belum diuji di HP. Sebelumnya: "Hari ini saja" tidak disimpan, sehingga jadwal muncul lagi dan alarmnya tetap berbunyi | `jadwalku_screen.dart`, `jadwal_service.dart` (`isHiddenOn`) | Pilihan disimpan, dan alarm untuk tanggal itu saja dilewati | Terbukti |
 | M-03 | ✅ RESOLVED (03C-4a). Sebelumnya: riwayat dibatasi 50 per fitur, sisanya dihapus permanen | `riwayat_service.dart` | Tidak ada lagi penghapusan otomatis. Tampilan memuat 200 terbaru per tabel (`order occurred_at desc`, `limit 200`) dan menampilkan "Menampilkan riwayat terbaru" bila batas tercapai. Riwayat lebih lama belum bisa dilihat di aplikasi (belum ada "muat lagi") | Terbukti (test) |
-| M-04 | SEBAGIAN (03C-4a). Error ditelan; satu tabel gagal mengosongkan seluruh riwayat | `riwayat_service.dart`, `profile_service.dart` | Riwayat: gagal memuat kini tampil sebagai "Gagal memuat riwayat" dengan "Coba lagi", terpisah dari "belum ada data". Masih terbuka: `getProfile` dan `getKontakPendamping` mengembalikan kosong saat error | Terbukti |
+| M-04 | ✅ RESOLVED (riwayat 03C-4a, kontak 2027-01-01). Sebelumnya: error ditelan, sehingga gagal memuat tampak seperti "belum ada data" | `riwayat_service.dart`, `profile_service.dart`, `kontak_pendamping_screen.dart` | Kontak yang gagal dimuat, disimpan, atau dihapus kini diberi tahu dengan kalimat biasa, bukan isi error. `getProfile` tetap mengembalikan kosong saat error, dengan sengaja: layar lalu memakai data akun yang tersimpan di HP | Terbukti |
 | M-05 | ✅ RESOLVED (03C-4a). Sebelumnya: riwayat kuis `total_questions = 0`, skor diurai dari teks UI | `result_screen.dart`, `riwayat_service.dart` | Skor dikirim sebagai bilangan bulat 0–100 (dibulatkan) dan `total_questions` sebagai angka > 0. Satu hasil kuis memakai satu `id`, jadi simpan ulang tidak dobel | Terbukti (test) |
 | M-06 | Data lokal tidak dipisah per akun dan tidak dibersihkan saat logout | `jadwal_service.dart`, cache lain | Jadwal anak A terlihat akun B. Belum dikerjakan di Tahap 02: data lokal sengaja tidak dihapus saat logout agar tidak ada jadwal hilang | Terbukti |
-| M-07 | SEBAGIAN (03C-4a). Aturan tamu tidak konsisten | `jadwalku_screen.dart` (jadwal massal tanpa cek) | IsyaratKu kini menyimpan lewat `RiwayatService` dengan cek tamu dan batas yang sama seperti fitur lain. Masih terbuka: aturan tamu untuk jadwal (jadwal masih lokal) | Terbukti |
+| M-07 | ✅ RESOLVED di kode (03C-4a dan 2027-01-01). Sebelumnya: aturan tamu tidak konsisten | `jadwalku_screen.dart` | "Tambah 5 jadwal" kini memakai cek tamu yang sama dengan tambah satu jadwal | Terbukti |
 | M-08 | Alur auth belum lengkap — SEBAGIAN | `auth_service.dart`, layar auth | Listener session dan pesan error ramah sudah ada (Tahap 02). Belum ada reset password dan deep link verifikasi. Teks BantuanKu yang menyuruh memakai menu "Lupa Password" sudah dibetulkan 2027-01-01; Google Sign-In & tamu **NEEDS USER ACTION** | Terbukti (kode); konfigurasi UNKNOWN |
 | M-09 | Post-processor BISINDO nonaktif; akurasi model tidak terdokumentasi | `isyaratku_provider.dart` (`_processLandmarksBisindo`) | Hasil BISINDO bisa tidak stabil. Sengaja tidak diubah pada perbaikan M-23 (logika prediksi, ambang, dan stabilisasi tidak disentuh) | Terbukti (nonaktif); akurasi UNKNOWN |
 | M-10 | Klaim privasi "100% lokal, suara tidak dikirim" perlu diverifikasi | `privacy_policy_screen.dart`, CaptionKu | `speech_to_text` memakai recognizer Android yang dapat memproses di server penyedia | Dugaan |
@@ -119,29 +118,31 @@ Terakhir diperbarui: 2027-01-01 (gambar kartu lengkap, mode gelap, suara, dan ka
 | M-24 | Nama lama "InkuSense" masih ada di **gambar** — SEBAGIAN (2027-01-01) | ikon iOS dan web; `assets/images/` | Ikon aplikasi Android, layar buka, dan gambar perkenalan sudah diganti. Masih tersisa: ikon **iOS dan web**. Sembilan gambar lama di `assets/images/` tidak dipakai layar lagi tetapi belum dihapus: enam `icon_*.png`, `onboarding_1` sampai `onboarding_3.png`; begitu juga `logo_inkusense.png` (test `app_name_test.dart` masih memeriksa keberadaannya). **Jangan dihapus tanpa persetujuan** | Terbukti (pencarian di `lib`) |
 | M-25 | ✅ RESOLVED (2027-01-01). Sebelumnya: ikon kartu kurang tepat; `sarapan` dan `makan` kembar, dan lima kartu (BAB, sikat gigi, lapar, takut, capek) kurang jelas | `assets/images/kartu/`, `lib/utils/card_images.dart` | Ke-36 kartu sekarang punya gambar buatan sendiri yang berbeda satu sama lain. Ikon hanya tampil untuk kartu baru yang belum bergambar. Gambar dari server (`image_path`) tetap didahulukan bila ada | Terbukti (test) |
 | M-29 | ✅ RESOLVED di kode (2027-01-01), belum diuji di HP. Sebelumnya: gambar kamera IsyaratKu gepeng dan pendek | `camera_preview_box.dart` | Penyebab: kotaknya memakai perbandingan sensor yang mendatar (3:2), padahal HP dipegang tegak (2:3), lalu gambarnya dipaksa memenuhi kotak. Sekarang selebar layar dengan perbandingan asli; bila terlalu tinggi, tepi atas dan bawah dipotong. Kamera yang gagal atau tidak diizinkan kini menampilkan penjelasan dan "Coba lagi", sebelumnya memuat tanpa henti. Logika deteksi tidak diubah | Terbukti (test ukuran); kamera asli belum diuji |
+| M-30 | Alarm JadwalKu belum diuji di HP (2027-01-01) | `jadwal_alarm.dart`, `alarm_ring_listener.dart`, `alarm_ring_screen.dart` | Test memakai pengganti plugin alarm. Belum terbukti di HP: bunyi saat aplikasi ditutup, layar kunci, setelah HP dinyalakan ulang, dan HP dengan penghemat baterai ketat yang bisa menahan alarm. Langkah uji di `DEVELOPMENT_LOG.md` | Dugaan |
 | M-26 | Papan bicara, tampilan baru, mode gelap, kamera, dan efek suara belum diuji lengkap di perangkat (2027-01-01) | `simbolku_page.dart`, `board_speaker.dart`, `simbolku_service.dart` | Test memakai server dan mesin suara palsu. Belum terbukti: suara asli (online dan mode pesawat), HP tanpa mesin suara, pembacaan lewat RLS dengan akun biasa dan tamu, dan gambar kartu (bucket `content` belum ada, semua `image_path` kosong). Volume HP yang nol tidak bisa dideteksi aplikasi. Langkah uji di `DEVELOPMENT_LOG.md` | Dugaan |
 | M-27 | `flutter run` gagal: "Unable to delete directory … flutter_tools/gradle/build" atau "Bad file descriptor" | Folder build di Flutter SDK, bukan kode aplikasi | VS Code yang berjalan sebagai root membuat ekstensi **Gradle for Java** ikut mem-build proyek, sehingga file hasilnya milik root dan `flutter run` tidak bisa menulisnya. Diperbaiki 2026-12-31 dengan mengembalikan kepemilikan file. **Bisa terulang** selama ekstensi itu aktif di VS Code yang berjalan sebagai root. Pencegahan: nonaktifkan ekstensi itu untuk workspace ini. Perbaikan cepat: `sudo chown -R $USER:$USER <folder Flutter SDK>/packages/flutter_tools/gradle` | Terbukti (log Gradle milik root menyebut ekstensi tersebut) |
-| M-28 | Login, Riwayat, dan data online gagal: alamat server tidak ditemukan | project Supabase Singapore `xiuxpanpxzmzljlggmeh` | Nama `xiuxpanpxzmzljlggmeh.supabase.co` tidak ada di DNS (dicek lewat DNS Google dan Cloudflare 2027-01-01), sedangkan situs lain normal. Jadi bukan WiFi, HP, atau kode. SimbolKu tetap tampil dari simpanan di HP. Kemungkinan besar project di-pause karena lama tidak dipakai. **NEEDS USER ACTION:** buka dashboard Supabase, pilih project itu, lalu Restore/Resume | DNS terbukti; penyebab pause = dugaan |
+| M-28 | Login, Riwayat, dan data online gagal: alamat server tidak ditemukan | project Supabase Singapore `xiuxpanpxzmzljlggmeh` | Nama `xiuxpanpxzmzljlggmeh.supabase.co` tidak ada di DNS (dicek 2027-01-01, dan dicek ulang di hari yang sama lewat DNS Google), sedangkan situs lain normal. Jadi bukan WiFi, HP, atau kode. SimbolKu tetap tampil dari simpanan di HP. Kemungkinan besar project di-pause karena lama tidak dipakai. Project gratis di-pause setelah aktivitasnya sangat rendah selama 7 hari; datanya tidak hilang dan bisa dibuka lagi sampai 1 tahun. Dashboard tidak perlu dibuka terus. **NEEDS USER ACTION:** buka dashboard Supabase, pilih project itu, tekan **Resume project**, lalu tunggu sampai aktif | DNS terbukti; penyebab pause = dugaan |
 | M-11 | Aksesibilitas minim | seluruh UI | Hanya sedikit `Semantics`/`tooltip`; belum diuji TalkBack/ukuran font | Dugaan (perlu audit khusus) |
 
 ## LOW
 
 | ID | Masalah | Lokasi |
 |---|---|---|
-| L-01 | Ikon "logout" di Home sebenarnya menutup aplikasi | `home_screen.dart:141-144` |
+| L-01 | ✅ RESOLVED (2027-01-01). Sebelumnya: ikon "logout" di Home sebenarnya menutup aplikasi. Kini ikon daya dengan keterangan "Tutup aplikasi" | `home_screen.dart` |
 | L-02 | ✅ RESOLVED (2026-12-21). Sebelumnya: salah ketik "InkluSense" di kotak biru Home. Kini "Teman Bicara" | `home_screen.dart` |
 | L-03 | ✅ RESOLVED (2027-01-01). Sebelumnya: foto akun Google dimuat dengan `Image.asset` sehingga jatuh ke ikon bawaan | `widgets/user_avatar.dart` |
-| L-04 | `AudioRecorder` tidak di-dispose; listener `onPlayerComplete` menumpuk | `jadwalku_screen.dart` |
+| L-04 | ✅ RESOLVED (2027-01-01). Sebelumnya: `AudioRecorder` tidak di-dispose dan listener `onPlayerComplete` menumpuk | `jadwalku_screen.dart` |
 | L-05 | ✅ RESOLVED di kode (2027-01-01), belum diuji di HP. Sebelumnya: kamera tidak dilepas saat aplikasi ditinggalkan, dan teks status teknis menutupi gambar. Kini kamera dilepas dan dinyalakan lagi; info teknis tampil lewat tombol kecil di pojok kamera | `camera_preview_box.dart` |
 | L-06 | Kode tidak terpakai: `LocalDbService`, `ActivityModel`, `UserProfileModel` (kolom `nama` ≠ `full_name`). `WelcomeProfileScreen` dipakai lagi sejak 03C-4a sebagai layar buat profil anak | `services/`, `models/` — **jangan dihapus tanpa persetujuan** |
 | L-09 | Password di-`trim()` sebelum dikirim (perilaku lama, dipertahankan agar akun yang ada tetap bisa masuk) | layar login, register, keamanan |
-| L-08 | Heap dump `*.hprof` (± 1,4 GB) tidak di-ignore Git bila Gradle kehabisan memori | `.gitignore` |
-| L-07 | 6 info `deprecated_member_use` (4 opsi STT, `anonKey`, `ringStream`), turun dari 47 pada 2027-01-01 karena `withOpacity` sudah diganti. Info saja sudah membuat `flutter analyze` keluar dengan kode 1 dan tampil seperti error. `flutter analyze --no-fatal-infos` keluar dengan kode 0 | `flutter analyze` |
+| L-08 | ✅ RESOLVED (2027-01-01). Sebelumnya: heap dump `*.hprof` (± 1,4 GB) tidak di-ignore Git bila Gradle kehabisan memori | `.gitignore` |
+| L-07 | ✅ RESOLVED (2027-01-01). Sebelumnya: 6 info `deprecated_member_use` membuat `flutter analyze` keluar dengan kode 1 dan tampak seperti error. Kini "No issues found!" | `flutter analyze` |
 | L-11 | Dua salinan `hand_landmarker.task` (± 7,5 MB per file) di `assets/ml/Sibi/` dan `assets/ml/Bisindo/` tidak dipakai kode dan sejak perbaikan M-23 tidak ikut ter-bundle. Plugin memakai `plugins/hand_landmarker/android/src/main/assets/hand_landmarker.task`. Hanya menambah ukuran repo — **jangan dihapus tanpa persetujuan** | `assets/ml/` |
 | L-10 | Versi migration di project uji adalah waktu penerapan (`20261219032932` … `20261219083154`), bukan nama file (`20261219000100` … `20261219001000`), karena diterapkan lewat MCP `apply_migration`. Project Singapore diterapkan lewat Supabase CLI (03C-2), sehingga versinya mengikuti nama file. Bila CLI dipakai di project uji, riwayatnya diselaraskan dulu (`supabase/README.md`) | project uji |
 | L-12 | ✅ RESOLVED (2027-01-01). Tombol "Lainnya" yang tidak melakukan apa-apa dihapus dari saran kata IsyaratKu | `suggestion_chips_list.dart` |
-| L-14 | EkspresiKu dan IsyaratKu masih memakai suara bawaan HP dengan nada biasa. EkspresiKu mengambil suara Indonesia pertama di daftar, termasuk yang belum terpasang. Aturan suara ceria baru ada di SimbolKu | `ekspresiku_screen.dart`, `tts_service.dart` |
-| L-13 | Dependency `google_fonts` dan `flutter_animate` tidak dipakai kode lagi sejak 2027-01-01, tetapi masih ada di `pubspec.yaml` | `pubspec.yaml` |
+| L-14 | ✅ RESOLVED di kode (2027-01-01), belum diuji di HP. Sebelumnya: EkspresiKu dan IsyaratKu memakai suara bawaan HP dengan nada biasa. Kini semua fitur memakai aturan suara yang sama dengan SimbolKu (`useCheerfulVoice`) | `board_speaker.dart`, `ekspresiku_screen.dart`, `tts_service.dart` |
+| L-15 | Rekaman suara dan musik yang dipilih untuk jadwal tetap tersimpan di penyimpanan aplikasi setelah jadwalnya dihapus | `jadwalku_screen.dart` |
+| L-13 | Dependency `google_fonts`, `flutter_animate`, dan `flutter_ringtone_player` tidak dipakai kode lagi sejak 2027-01-01, tetapi masih ada di `pubspec.yaml` | `pubspec.yaml` |
 
 ## INFORMATIONAL
 
