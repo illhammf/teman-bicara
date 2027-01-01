@@ -7,53 +7,14 @@ class ReadAloudButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        SizedBox(
-          width: double.infinity,
-          height: 56,
-          child: ElevatedButton(
-            onPressed: onTap,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3B82F6),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              elevation: 0,
-            ),
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.volume_up, color: Colors.white, size: 24),
-                SizedBox(width: 8),
-                Text(
-                  'Bacakan Kalimat',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.record_voice_over_outlined, size: 12, color: Colors.grey.shade500),
-            const SizedBox(width: 4),
-            Text(
-              'Kalimat akan dibacakan menggunakan suara',
-              style: TextStyle(
-                fontSize: 10,
-                color: Colors.grey.shade500,
-              ),
-            ),
-          ],
-        ),
-      ],
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: onTap,
+        style: ElevatedButton.styleFrom(minimumSize: const Size(0, 60)),
+        icon: const Icon(Icons.volume_up_rounded, size: 28),
+        label: const Text('Ucapkan kalimat', style: TextStyle(fontSize: 18)),
+      ),
     );
   }
 }

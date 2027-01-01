@@ -4,6 +4,11 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:speech_to_text/speech_recognition_result.dart';
 import '../services/riwayat_service.dart';
 import '../widgets/riwayat_save_feedback.dart';
+import '../constants/app_colors.dart';
+import '../constants/feature_style.dart';
+import '../widgets/speech_bubble.dart';
+import '../widgets/teman_app_bar.dart';
+import '../widgets/teman_maskot.dart';
 
 class CaptionkuScreen extends StatefulWidget {
   const CaptionkuScreen({super.key});
@@ -194,11 +199,10 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
       appBar: _buildAppBar(),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
           child: Column(
             children: [
               Expanded(child: _buildMainPanel()),
@@ -211,59 +215,21 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
     );
   }
 
-  // ── APP BAR ──
   PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      centerTitle: true,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 16),
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF333333),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
-            onPressed: () {
-              if (_isListening) _stopListening();
-              Navigator.pop(context);
-            },
-            tooltip: 'Kembali',
-          ),
-        ),
-      ),
-      title: const Text(
-        'CaptionKu',
-        style: TextStyle(
-          color: Color(0xFF2C74E3),
-          fontWeight: FontWeight.bold,
-          fontSize: 22,
-        ),
-      ),
+    return TemanAppBar.feature(
+      FeatureStyle.captionKu,
+      onBack: () {
+        if (_isListening) _stopListening();
+        Navigator.pop(context);
+      },
     );
   }
 
   // ── PANEL UTAMA ──
   Widget _buildMainPanel() {
-    // Tentukan konten berdasarkan state
     final String displayText = _buildDisplayText();
-    final bool hasText = displayText.isNotEmpty;
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: const Color(0xFF2C74E3),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: _isListening && !hasText
-          ? _buildTimerView()       // State: listening, belum ada teks
-          : hasText
-              ? _buildCaptionView(displayText)  // State: ada teks caption
-              : _buildIdleView(),   // State: idle, belum mulai
-    );
+    if (displayText.isNotEmpty) return _buildCaptionView(displayText);
+    return _isListening ? _buildTimerView() : _buildIdleView();
   }
 
   String _buildDisplayText() {
@@ -277,120 +243,135 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
   // ── STATE IDLE (belum mulai) ──
   Widget _buildIdleView() {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 160,
-            height: 160,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF333333),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFA594F9).withValues(alpha: 0.3),
-                  blurRadius: 40,
-                  spreadRadius: 10,
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            const SpeechBubble(
+              padding: EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+              child: Text(
+                'Ketuk Mulai, lalu ajak bicara. Kata-katanya kutulis di sini.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 19,
+                  height: 1.35,
+                  fontWeight: FontWeight.w800,
                 ),
-              ],
+              ),
             ),
-            child: const Icon(Icons.mic_none_rounded,
-                color: Colors.white, size: 60),
-          ),
-          const SizedBox(height: 32),
-          const Text(
-            'Tekan "Mulai" untuk\nmendengarkan suara',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white70, fontSize: 16, height: 1.5),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── STATE LISTENING + TIMER (sesuai mockup 1) ──
-  Widget _buildTimerView() {
-    return Center(
-      child: SizedBox(
-        width: 220,
-        height: 220,
-        child: AnimatedBuilder(
-          animation: _pulseController,
-          builder: (context, child) {
-            return CustomPaint(
-              painter: _PulseRingPainter(
-                progress: _pulseController.value,
-                color: const Color(0xFFA594F9),
-              ),
-              child: Center(
-                child: Container(
-                  width: 130,
-                  height: 130,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF333333),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFA594F9).withValues(alpha: 0.4),
-                        blurRadius: 30,
-                        spreadRadius: 5,
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Text(
-                      _formattedTime,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
+            const SizedBox(height: 12),
+            TemanMaskot(size: 190, onTap: () {}),
+          ],
         ),
       ),
     );
   }
 
-  // ── STATE CAPTION TEKS (sesuai mockup 2) ──
-  Widget _buildCaptionView(String displayText) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
+  // ── STATE LISTENING + TIMER ──
+  Widget _buildTimerView() {
+    return Center(
       child: SingleChildScrollView(
-        reverse: true,
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                displayText,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  height: 1.6,
+        child: Column(
+          children: [
+            SizedBox(
+              width: 250,
+              height: 250,
+              child: AnimatedBuilder(
+                animation: _pulseController,
+                builder: (context, child) => CustomPaint(
+                  painter: _PulseRingPainter(
+                    progress: _pulseController.value,
+                    color: FeatureStyle.captionKu.color,
+                  ),
+                  child: child,
+                ),
+                child: Center(
+                  child: Container(
+                    width: 136,
+                    height: 136,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.surface,
+                      border: Border.all(color: AppColors.textPrimary, width: 4),
+                    ),
+                    child: Image.asset(
+                      FeatureStyle.captionKu.picture,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
                 ),
               ),
-              if (_isListening) ...[
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    _buildPulsingDot(),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Mendengarkan... $_formattedTime',
-                      style: const TextStyle(
-                          color: Colors.white54, fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              _formattedTime,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 32,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const Text(
+              'Aku mendengarkan…',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── STATE CAPTION TEKS ──
+  Widget _buildCaptionView(String displayText) {
+    return SizedBox(
+      width: double.infinity,
+      child: SpeechBubble(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                reverse: true,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    displayText,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 24,
+                      height: 1.45,
+                      fontWeight: FontWeight.w700,
                     ),
-                  ],
+                  ),
                 ),
-              ],
+              ),
+            ),
+            if (_isListening) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  _buildPulsingDot(),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      'Mendengarkan… $_formattedTime',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -398,27 +379,24 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
 
   // ── TOMBOL BAWAH ──
   Widget _buildBottomButtons() {
-    // Sedang mendengarkan → tombol Berhenti (merah)
     if (_isListening) {
       return _buildFullButton(
         label: 'Berhenti',
         icon: Icons.stop_rounded,
-        color: const Color(0xFFE53E3E),
+        color: AppColors.danger,
         onPressed: _stopListening,
       );
     }
 
-    // Ada hasil caption → Simpan + Mulai Ulang + Ke Home
+    // Ada hasil caption
     if (_finalText.isNotEmpty) {
       return Column(
         children: [
           Row(
+            spacing: 12,
             children: [
               Expanded(
-                child: _buildFullButton(
-                  label: 'Ambil Ulang',
-                  color: const Color(0xFFE5E5E5),
-                  textColor: Colors.black87,
+                child: OutlinedButton(
                   onPressed: () {
                     setState(() {
                       _finalText = '';
@@ -426,41 +404,35 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
                       _elapsedSeconds = 0;
                     });
                   },
+                  child: const _FitText('Ulangi'),
                 ),
               ),
-              const SizedBox(width: 16),
               Expanded(
-                child: _buildFullButton(
-                  label: 'Ke Home',
-                  color: const Color(0xFFA594F9),
-                  textColor: Colors.black87,
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const _FitText('Ke Beranda'),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           _buildFullButton(
-            label: _isSaving ? 'Menyimpan…' : 'Simpan ke Histori',
-            color: const Color(0xFF333333),
+            label: _isSaving ? 'Menyimpan…' : 'Simpan ke Riwayat',
+            color: AppColors.accent,
+            textColor: AppColors.textPrimary,
             onPressed: _isSaving ? null : _onSimpan,
           ),
         ],
       );
     }
 
-    // Idle → tombol Mulai
     return _buildFullButton(
       label: 'Mulai',
-      icon: Icons.mic,
-      color: Colors.black,
+      icon: Icons.mic_rounded,
+      color: AppColors.primary,
       onPressed: _startListening,
     );
   }
-
-  // ── KOMPONEN REUSABLE ──
 
   Widget _buildFullButton({
     required String label,
@@ -471,27 +443,24 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
   }) {
     return SizedBox(
       width: double.infinity,
-      height: 56,
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
           foregroundColor: textColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          minimumSize: const Size(0, 60),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 24),
-              const SizedBox(width: 8),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 28),
+                const SizedBox(width: 8),
+              ],
+              Text(label, style: const TextStyle(fontSize: 18)),
             ],
-            Text(label,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          ],
+          ),
         ),
       ),
     );
@@ -502,11 +471,11 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
       animation: _pulseController,
       builder: (context, child) {
         return Container(
-          width: 10,
-          height: 10,
+          width: 12,
+          height: 12,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.redAccent
+            color: AppColors.danger
                 .withValues(alpha: 0.5 + 0.5 * _pulseController.value),
           ),
         );
@@ -515,8 +484,18 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
   }
 }
 
+class _FitText extends StatelessWidget {
+  final String text;
+
+  const _FitText(this.text);
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
+}
+
 // ═══════════════════════════════════════════
-// CUSTOM PAINTER: Cincin pulsating ungu
+// CUSTOM PAINTER: cincin suara yang melebar
 // ═══════════════════════════════════════════
 
 class _PulseRingPainter extends CustomPainter {
@@ -534,7 +513,7 @@ class _PulseRingPainter extends CustomPainter {
     for (int i = 0; i < 3; i++) {
       final ringProgress = ((progress + i * 0.33) % 1.0);
       final radius = 65.0 + (maxRadius - 65) * ringProgress;
-      final opacity = (1.0 - ringProgress) * 0.5;
+      final opacity = (1.0 - ringProgress) * 0.7;
 
       final paint = Paint()
         ..color = color.withValues(alpha: opacity.clamp(0.0, 1.0))

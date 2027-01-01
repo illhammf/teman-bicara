@@ -15,6 +15,9 @@ import '../widgets/model_status_banner.dart';
 import '../widgets/read_aloud_button.dart';
 import '../widgets/sentence_builder_card.dart';
 import '../widgets/suggestion_chips_list.dart';
+import '../../../constants/app_colors.dart';
+import '../../../constants/feature_style.dart';
+import '../../../widgets/teman_app_bar.dart';
 
 class IsyaratkuScreen extends StatelessWidget {
   const IsyaratkuScreen({super.key});
@@ -36,52 +39,16 @@ class _IsyaratkuScreenContent extends StatelessWidget {
     final provider = context.watch<IsyaratKuProvider>();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FAFB),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF9FAFB),
-        elevation: 0,
-        centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16),
-          child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF333333),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
-              onPressed: () => Navigator.pop(context),
-              tooltip: 'Kembali',
-            ),
-          ),
-        ),
-        title: const Text(
-          'IsyaratKu',
-          style: TextStyle(
-            color: Color(0xFF3B82F6),
-            fontWeight: FontWeight.bold,
-            fontSize: 22,
-          ),
-        ),
+      appBar: TemanAppBar.feature(
+        FeatureStyle.isyaratKu,
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: Container(
-              margin: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.help_outline, color: Color(0xFF3B82F6), size: 20),
-                onPressed: () {
-                  _showTutorialDialog(context, provider.isSibi);
-                },
-              ),
-            ),
+          IconButton(
+            icon: const Icon(Icons.help_rounded, size: 28),
+            color: AppColors.primary,
+            tooltip: 'Panduan gerakan',
+            onPressed: () => _showTutorialDialog(context, provider.isSibi),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
@@ -132,7 +99,7 @@ class _IsyaratkuScreenContent extends StatelessWidget {
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 12,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                 ],
@@ -154,14 +121,14 @@ class _IsyaratkuScreenContent extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.timer_outlined, color: Colors.orangeAccent, size: 14),
+                                  const Icon(Icons.timer_outlined, color: AppColors.accent, size: 14),
                                   const SizedBox(width: 4),
                                   Text(
                                     'E2E: $latency ms',
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 12,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                 ],
@@ -188,7 +155,7 @@ class _IsyaratkuScreenContent extends StatelessWidget {
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 12,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                 ],
@@ -253,7 +220,7 @@ class _IsyaratkuScreenContent extends StatelessWidget {
                             const SnackBar(
                               content: Text('Kalimat masih kosong!'),
                               behavior: SnackBarBehavior.floating,
-                              backgroundColor: Colors.orange,
+                              backgroundColor: AppColors.warning,
                             ),
                           );
                           return;
@@ -308,10 +275,8 @@ class _IsyaratkuScreenContent extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('Panduan Gerakan $modeName', 
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black87)),
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppColors.textPrimary)),
         contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         content: SizedBox(
           width: double.maxFinite,
@@ -329,12 +294,12 @@ class _IsyaratkuScreenContent extends StatelessWidget {
                     errorWidget: (context, url, error) => Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.image_not_supported, size: 60, color: Colors.grey.shade400),
+                        Icon(Icons.image_not_supported, size: 60, color: AppColors.outline),
                         const SizedBox(height: 16),
                         Text(
                           'Gagal memuat tutorial $modeName\ndari server.', 
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.grey.shade600),
+                          style: TextStyle(color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -342,12 +307,12 @@ class _IsyaratkuScreenContent extends StatelessWidget {
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.image_not_supported, size: 60, color: Colors.grey.shade400),
+                      Icon(Icons.image_not_supported, size: 60, color: AppColors.outline),
                       const SizedBox(height: 16),
                       Text(
                         'Gambar tutorial $modeName\nbelum tersedia.', 
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey.shade600),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -356,7 +321,7 @@ class _IsyaratkuScreenContent extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF3B82F6))),
+            child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
           ),
         ],
       ),

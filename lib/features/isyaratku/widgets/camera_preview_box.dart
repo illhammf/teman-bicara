@@ -3,6 +3,7 @@ import 'package:camera/camera.dart';
 import 'package:provider/provider.dart';
 import '../services/landmark_service.dart';
 import '../providers/isyaratku_provider.dart';
+import '../../../constants/app_colors.dart';
 
 class CameraPreviewBox extends StatefulWidget {
   /// Callback yang dipanggil setiap kali MediaPipe berhasil mengekstrak 63 landmark.
@@ -141,7 +142,7 @@ class _CameraPreviewBoxState extends State<CameraPreviewBox> {
       decoration: BoxDecoration(
         color: Colors.black,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF3B82F6), width: 1.5),
+        border: Border.all(color: AppColors.primary, width: 3),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
@@ -228,8 +229,8 @@ class _CameraPreviewBoxState extends State<CameraPreviewBox> {
                       height: 20,
                       decoration: const BoxDecoration(
                         border: Border(
-                          left: BorderSide(color: Color(0xFF3B82F6), width: 2),
-                          bottom: BorderSide(color: Color(0xFF3B82F6), width: 2),
+                          left: BorderSide(color: AppColors.accent, width: 4),
+                          bottom: BorderSide(color: AppColors.accent, width: 4),
                         ),
                       ),
                     ),
@@ -244,8 +245,8 @@ class _CameraPreviewBoxState extends State<CameraPreviewBox> {
                       height: 20,
                       decoration: const BoxDecoration(
                         border: Border(
-                          right: BorderSide(color: Color(0xFF3B82F6), width: 2),
-                          bottom: BorderSide(color: Color(0xFF3B82F6), width: 2),
+                          right: BorderSide(color: AppColors.accent, width: 4),
+                          bottom: BorderSide(color: AppColors.accent, width: 4),
                         ),
                       ),
                     ),

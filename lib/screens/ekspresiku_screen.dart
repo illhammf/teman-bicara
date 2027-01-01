@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import '../services/riwayat_service.dart';
 import '../widgets/riwayat_save_feedback.dart';
+import '../constants/app_colors.dart';
+import '../constants/feature_style.dart';
+import '../widgets/bouncy.dart';
+import '../widgets/speech_bubble.dart';
+import '../widgets/sticker_box.dart';
+import '../widgets/teman_app_bar.dart';
+import '../widgets/teman_maskot.dart';
 
 class EkspresikuScreen extends StatefulWidget {
   const EkspresikuScreen({super.key});
@@ -215,11 +222,10 @@ class _EkspresikuScreenState extends State<EkspresikuScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
       appBar: _buildAppBar(),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
           child: Column(
             children: [
               Expanded(
@@ -234,90 +240,69 @@ class _EkspresikuScreenState extends State<EkspresikuScreen>
     );
   }
 
-  // APP BAR
+  void _backToInput() {
+    _stop();
+    setState(() => _isGenerated = false);
+  }
+
   PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      centerTitle: true,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 16),
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF333333),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
-            onPressed: () {
-              if (_isGenerated) {
-                // Jika di mode player, kembali ke input mode
-                _stop();
-                setState(() {
-                  _isGenerated = false;
-                });
-              } else {
-                // Kembali ke halaman sebelumnya (Home)
-                Navigator.pop(context);
-              }
-            },
-          ),
-        ),
-      ),
-      title: const Text(
-        'EkspresiKu',
-        style: TextStyle(
-          color: Color(0xFF2C74E3),
-          fontWeight: FontWeight.bold,
-          fontSize: 22,
-        ),
-      ),
+    // Di layar suara, tombol kembali membuka tulisannya lagi.
+    return TemanAppBar.feature(
+      FeatureStyle.ekspresiKu,
+      onBack: _isGenerated ? _backToInput : null,
     );
   }
 
   // UI INPUT TEKS
   Widget _buildInputUI() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: const Color(0xFF2C74E3),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: TextField(
-        controller: _textController,
-        maxLines: null, // expand seiring mengetik
-        maxLength: 250,
-        style: const TextStyle(color: Colors.white, fontSize: 18),
-        cursorColor: Colors.white,
-        decoration: const InputDecoration(
-          hintText: 'Tulis Teks Anda',
-          hintStyle: TextStyle(color: Colors.black87, fontSize: 18),
-          border: InputBorder.none,
-          counterStyle: TextStyle(color: Colors.white70),
+    return Column(
+      children: [
+        Expanded(
+          child: SpeechBubble(
+            tail: BubbleTail.bottomRight,
+            padding: const EdgeInsets.fromLTRB(8, 4, 8, 10),
+            child: TextField(
+              controller: _textController,
+              expands: true,
+              maxLines: null,
+              maxLength: 250,
+              textAlignVertical: TextAlignVertical.top,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 22,
+                height: 1.35,
+                fontWeight: FontWeight.w700,
+              ),
+              decoration: const InputDecoration(
+                hintText: 'Tulis di sini, nanti kubacakan…',
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+              ),
+            ),
+          ),
         ),
-      ),
+        // Saat keyboard terbuka, ruangnya dipakai untuk menulis.
+        if (MediaQuery.viewInsetsOf(context).bottom == 0)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TemanMaskot(size: 120, onTap: () {}),
+          ),
+      ],
     );
   }
 
-  // BUTTON GENERATE (Mode Input)
   Widget _buildGenerateButton() {
     return SizedBox(
       width: double.infinity,
-      height: 56,
-      child: ElevatedButton(
+      child: ElevatedButton.icon(
         onPressed: _onGenerateSpeech,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-        child: const Text(
-          'Ubah Teks ke Suara',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        style: ElevatedButton.styleFrom(minimumSize: const Size(0, 60)),
+        icon: const Icon(Icons.volume_up_rounded, size: 26),
+        label: const Text(
+          'Bacakan',
+          style: TextStyle(fontSize: 18),
         ),
       ),
     );
@@ -325,202 +310,145 @@ class _EkspresikuScreenState extends State<EkspresikuScreen>
 
   // UI PLAYER MODE
   Widget _buildPlayerUI() {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: const Color(0xFF2C74E3),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        children: [
-          // Waveform area
-          Container(
-            margin: const EdgeInsets.all(12),
-            height: 250,
-            decoration: BoxDecoration(
-              color: const Color(0xFF333333),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Center(
-              child: _buildWaveform(),
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Dummy Progress Bar
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: LinearProgressIndicator(
-                    value:
-                        _isPlaying ? null : 0.0, // Indeterminate ketika playing
-                    backgroundColor: Colors.black26,
-                    valueColor:
-                        const AlwaysStoppedAnimation<Color>(Color(0xFFA594F9)),
-                    minHeight: 8,
+    return Column(
+      children: [
+        Expanded(
+          child: SizedBox(
+            width: double.infinity,
+            child: SpeechBubble(
+              color: FeatureStyle.ekspresiKu.color,
+              tail: BubbleTail.bottomRight,
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: Text(
+                          _currentText,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 26,
+                            height: 1.3,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(_isPlaying ? 'Mulai...' : '0:00',
-                        style: const TextStyle(color: Colors.white)),
-                    const Text('--:--',
-                        style: TextStyle(
-                            color: Colors
-                                .white)), // Durasi asli tidak diketahui dari TTS
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 32),
-
-          // Play / Pause Button
-          GestureDetector(
-            onTap: () {
-              if (_isPlaying) {
-                _stop();
-              } else {
-                _play();
-              }
-            },
-            child: Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFF6B92ED),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.2),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  ),
+                  SizedBox(height: 92, child: _buildWaveform()),
                 ],
               ),
-              child: Icon(
-                _isPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                color: Colors.white,
-                size: 40,
-              ),
             ),
           ),
-        ],
-      ),
+        ),
+        Row(
+          children: [
+            Bouncy(
+              onTap: _isPlaying ? _stop : _play,
+              child: Semantics(
+                label: _isPlaying ? 'Hentikan suara' : 'Putar suara',
+                child: Container(
+                  width: 84,
+                  height: 84,
+                  decoration: stickerBox(
+                    color: AppColors.primary,
+                    radius: 42,
+                    edge: edgeOf(AppColors.primary),
+                  ),
+                  child: Icon(
+                    _isPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 52,
+                  ),
+                ),
+              ),
+            ),
+            const Spacer(),
+            TemanMaskot(size: 120, talking: _isPlaying),
+          ],
+        ),
+      ],
     );
   }
 
-  // BUTTON SIMPAN, AMBIL ULANG, DAN KE HOME
   Widget _buildActionButtons() {
     return Column(
       children: [
         Row(
+          spacing: 12,
           children: [
             Expanded(
-              child: SizedBox(
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: () {
-                    _stop();
-                    setState(() {
-                      _isGenerated = false;
-                      _textController.clear();
-                    });
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE5E5E5),
-                    foregroundColor: Colors.black87,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
-                  ),
-                  child: const Text('Ambil Ulang',
-                      style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                ),
+              child: OutlinedButton(
+                onPressed: () {
+                  _backToInput();
+                  _textController.clear();
+                },
+                child: const _FitText('Tulis lagi'),
               ),
             ),
-            const SizedBox(width: 16),
             Expanded(
-              child: SizedBox(
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: () {
-                    _stop();
-                    Navigator.pop(context);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFA594F9),
-                    foregroundColor: Colors.black87,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
-                  ),
-                  child: const Text('Ke Home',
-                      style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                ),
+              child: OutlinedButton(
+                onPressed: () {
+                  _stop();
+                  Navigator.pop(context);
+                },
+                child: const _FitText('Ke Beranda'),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
-          height: 56,
           child: ElevatedButton(
             onPressed: _isSaving ? null : _onSimpan,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF333333),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+              backgroundColor: AppColors.accent,
+              foregroundColor: AppColors.textPrimary,
             ),
-            child: Text(_isSaving ? 'Menyimpan…' : 'Simpan ke Histori',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            child: _FitText(_isSaving ? 'Menyimpan…' : 'Simpan ke Riwayat'),
           ),
         ),
       ],
     );
   }
 
-  // Waveform Animasi Sederhana
+  /// Batang suara yang naik turun selama aplikasi berbicara.
   Widget _buildWaveform() {
-    // Array tinggi bar statis yang akan bereaksi terhadap animasi jika _isPlaying
-    final List<double> heights = [30, 50, 40, 70, 50, 90, 60, 80, 40, 60, 30];
-
+    const heights = [30.0, 50.0, 40.0, 70.0, 50.0, 90.0, 60.0, 80.0, 40.0, 60.0, 30.0];
     return AnimatedBuilder(
       animation: _animController,
-      builder: (context, child) {
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: heights.map((h) {
-            // Ketika play, tinggi bar bervariasi dengan animasi sinyal
-            double currentHeight = h;
-            if (_isPlaying) {
-              currentHeight = h *
-                  (0.5 +
-                      0.5 *
-                          _animController.value *
-                          (heights.indexOf(h) % 2 == 0 ? 1 : 0.5));
-            }
-            return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: 8,
-              height: currentHeight,
+      builder: (context, _) => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (final (i, height) in heights.indexed)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: 10,
+              height: _isPlaying
+                  ? height *
+                      (0.5 +
+                          0.5 * _animController.value * (i.isEven ? 1 : 0.5))
+                  : 14,
               decoration: BoxDecoration(
-                color: const Color(0xFFA594F9),
-                borderRadius: BorderRadius.circular(4),
+                color: i.isEven ? AppColors.primary : AppColors.textPrimary,
+                borderRadius: BorderRadius.circular(5),
               ),
-            );
-          }).toList(),
-        );
-      },
+            ),
+        ],
+      ),
     );
   }
+}
+
+class _FitText extends StatelessWidget {
+  final String text;
+
+  const _FitText(this.text);
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
 }

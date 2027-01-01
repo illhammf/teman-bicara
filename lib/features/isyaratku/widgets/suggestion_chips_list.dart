@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../constants/app_colors.dart';
+import '../../../widgets/bouncy.dart';
+import '../../../widgets/sticker_box.dart';
 
 class SuggestionChipsList extends StatelessWidget {
   final List<String> suggestions;
@@ -14,23 +17,19 @@ class SuggestionChipsList extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
+      decoration: stickerBox(radius: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Row(
             children: [
-              Icon(Icons.lightbulb_outline, size: 18, color: Color(0xFF3B82F6)),
+              Icon(Icons.lightbulb_rounded, size: 20, color: AppColors.primary),
               SizedBox(width: 8),
               Text(
-                'Saran Kata',
+                'Saran kata',
                 style: TextStyle(
-                  color: Color(0xFF3B82F6),
-                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w800,
                   fontSize: 14,
                 ),
               ),
@@ -43,19 +42,19 @@ class SuggestionChipsList extends StatelessWidget {
               children: [
                 ...suggestions.map((word) => Padding(
                       padding: const EdgeInsets.only(right: 8),
-                      child: GestureDetector(
+                      child: Bouncy(
                         onTap: () => onSuggestionTap(word),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEFF6FF),
-                            borderRadius: BorderRadius.circular(8),
+                            color: AppColors.primarySoft,
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(
                             word,
                             style: const TextStyle(
-                              color: Color(0xFF3B82F6),
-                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
@@ -67,20 +66,20 @@ class SuggestionChipsList extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      border: Border.all(color: const Color(0xFFBFDBFE)),
-                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.line, width: 2),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Row(
                       children: [
                         Text(
                           'Lainnya',
                           style: TextStyle(
-                            color: Color(0xFF3B82F6),
-                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         SizedBox(width: 4),
-                        Icon(Icons.chevron_right, size: 16, color: Color(0xFF3B82F6)),
+                        Icon(Icons.chevron_right, size: 16, color: AppColors.primary),
                       ],
                     ),
                   ),
@@ -89,14 +88,9 @@ class SuggestionChipsList extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              const Text('👉 ', style: TextStyle(fontSize: 10)),
-              Text(
-                'Pilih salah satu saran kata untuk menambah ke kalimat',
-                style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
-              ),
-            ],
+          const Text(
+            'Ketuk satu kata untuk menambahkannya ke kalimat.',
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
         ],
       ),

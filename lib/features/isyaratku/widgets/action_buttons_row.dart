@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../constants/app_colors.dart';
+import '../../../widgets/bouncy.dart';
+import '../../../widgets/sticker_box.dart';
 
 class ActionButtonsRow extends StatelessWidget {
   final VoidCallback onBackspace;
@@ -25,79 +28,47 @@ class ActionButtonsRow extends StatelessWidget {
           children: [
             Expanded(
               child: _buildButton(
-                icon: Icons.backspace_outlined,
-                label: 'Hapus\nHuruf',
-                bgColor: const Color(0xFFEFF6FF), // soft blue
-                textColor: const Color(0xFF3B82F6), // blue
+                icon: Icons.backspace_rounded,
+                label: 'Hapus huruf',
                 onTap: onBackspace,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _buildButton(
-                icon: Icons.space_bar,
+                icon: Icons.space_bar_rounded,
                 label: 'Spasi',
-                bgColor: const Color(0xFFEFF6FF), // soft blue
-                textColor: const Color(0xFF3B82F6), // blue
                 onTap: onSpace,
-                singleLine: true,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _buildButton(
-                icon: Icons.cleaning_services_outlined,
-                label: 'Bersihkan\nSemua',
-                bgColor: const Color(0xFFEFF6FF), // soft blue
-                textColor: const Color(0xFF3B82F6), // blue
+                icon: Icons.cleaning_services_rounded,
+                label: 'Bersihkan',
                 onTap: onClearAll,
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        Semantics(
-          button: true,
-          enabled: onSaveHistory != null,
-          child: GestureDetector(
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
             key: const ValueKey('isyarat_save_button'),
-            onTap: onSaveHistory,
-            child: Container(
-              height: 50,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: onSaveHistory == null
-                    ? const Color(0xFF93B4F0)
-                    : const Color(0xFF3B82F6),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (isSaving)
-                    const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  else
-                    const Icon(Icons.save_outlined,
-                        color: Colors.white, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    isSaving ? 'Menyimpan…' : 'Simpan ke Histori',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
+            onPressed: onSaveHistory,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.accent,
+              foregroundColor: AppColors.textPrimary,
             ),
+            icon: isSaving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.bookmark_rounded, size: 22),
+            label: Text(isSaving ? 'Menyimpan…' : 'Simpan ke Riwayat'),
           ),
         ),
       ],
@@ -107,34 +78,31 @@ class ActionButtonsRow extends StatelessWidget {
   Widget _buildButton({
     required IconData icon,
     required String label,
-    required Color bgColor,
-    required Color textColor,
     required VoidCallback onTap,
-    bool singleLine = false,
   }) {
-    return GestureDetector(
+    return Bouncy(
       onTap: onTap,
       child: Container(
-        height: 60,
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 20, color: textColor),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              textAlign: TextAlign.left,
-              style: TextStyle(
-                color: textColor,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
+        height: 68,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: stickerBox(color: AppColors.surface, radius: 18),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 24, color: AppColors.primary),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

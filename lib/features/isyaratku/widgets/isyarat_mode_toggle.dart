@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../constants/app_colors.dart';
+import '../../../widgets/bouncy.dart';
 
 class IsyaratModeToggle extends StatelessWidget {
   final bool isSibi;
@@ -15,19 +17,20 @@ class IsyaratModeToggle extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.line, width: 2),
       ),
       child: Row(
         children: [
           Expanded(
-            child: GestureDetector(
+            child: Bouncy(
               onTap: () => onChanged(true),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                padding: const EdgeInsets.symmetric(vertical: 13),
                 decoration: BoxDecoration(
-                  color: isSibi ? const Color(0xFF3B82F6) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
+                  color: isSibi ? AppColors.primary : AppColors.surface,
+                  borderRadius: BorderRadius.circular(18),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -35,14 +38,14 @@ class IsyaratModeToggle extends StatelessWidget {
                     Icon(
                       Icons.pan_tool_outlined,
                       size: 18,
-                      color: isSibi ? Colors.white : Colors.grey.shade600,
+                      color: isSibi ? Colors.white : AppColors.textSecondary,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'SIBI',
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: isSibi ? Colors.white : Colors.grey.shade600,
+                        fontWeight: FontWeight.w800,
+                        color: isSibi ? Colors.white : AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -51,13 +54,14 @@ class IsyaratModeToggle extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: GestureDetector(
+            child: Bouncy(
               onTap: () => onChanged(false),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                padding: const EdgeInsets.symmetric(vertical: 13),
                 decoration: BoxDecoration(
-                  color: !isSibi ? const Color(0xFF3B82F6) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
+                  color: !isSibi ? AppColors.primary : AppColors.surface,
+                  borderRadius: BorderRadius.circular(18),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -65,14 +69,14 @@ class IsyaratModeToggle extends StatelessWidget {
                     Icon(
                       Icons.back_hand_outlined,
                       size: 18,
-                      color: !isSibi ? Colors.white : Colors.grey.shade600,
+                      color: !isSibi ? Colors.white : AppColors.textSecondary,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'BISINDO',
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: !isSibi ? Colors.white : Colors.grey.shade600,
+                        fontWeight: FontWeight.w800,
+                        color: !isSibi ? Colors.white : AppColors.textSecondary,
                       ),
                     ),
                   ],

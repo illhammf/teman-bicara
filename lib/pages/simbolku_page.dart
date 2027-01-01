@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
-import '../constants/app_theme.dart';
 import '../constants/card_role_colors.dart';
 import '../models/simbol_model.dart';
 import '../services/board_speaker.dart';
@@ -15,7 +14,10 @@ import '../widgets/fit_label.dart';
 import '../widgets/riwayat_save_feedback.dart';
 import '../widgets/sentence_strip.dart';
 import '../widgets/simbol_card.dart';
+import '../widgets/teman_app_bar.dart';
 import '../widgets/teman_logo.dart';
+import '../widgets/teman_maskot.dart';
+import '../widgets/teman_message.dart';
 
 /// Papan bicara (`docs/PAPAN_BICARA_PLAN.md`). Halaman ini hanya menampilkan
 /// dan meneruskan ketukan; aturan kalimat ada di [SentenceComposer].
@@ -182,101 +184,54 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
   @override
   Widget build(BuildContext context) {
     final composer = _composer;
-    return Theme(
-      data: temanTheme(Theme.of(context)),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: _buildAppBar(),
-        body: SafeArea(
-          child: composer == null ? _buildStatus() : _buildBoard(composer),
-        ),
+    return Scaffold(
+      appBar: const TemanAppBar(
+        title: 'SimbolKu',
+        picture: TemanLogo(size: 40),
       ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      centerTitle: true,
-      leading: Center(
-        child: IconButton.filled(
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-          style: IconButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          onPressed: () => Navigator.pop(context),
-          tooltip: 'Kembali',
-        ),
-      ),
-      title: const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TemanLogo(size: 40),
-          SizedBox(width: 8),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                'SimbolKu',
-                style: TextStyle(
-                  fontFamily: appFontFamily,
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 24,
-                ),
-              ),
-            ),
-          ),
-        ],
+      body: SafeArea(
+        child: composer == null ? _buildStatus() : _buildBoard(composer),
       ),
     );
   }
 
   /// Belum ada papan: memuat, gagal, atau kosong.
   Widget _buildStatus() {
-    final colors = CardRoleColors.of(context);
-    final style = TextStyle(color: colors.label, fontSize: 16);
-    final status = _status;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            const TemanLogo(size: 120),
-            const SizedBox(height: 16),
-            if (status == null) ...[
-              CircularProgressIndicator(color: colors.action),
-              const SizedBox(height: 16),
-              Text('Memuat kartu…', style: style),
-            ] else ...[
-              Text(
-                status == BoardRefreshStatus.empty
-                    ? 'Belum ada kartu.'
-                    : 'Kartu belum bisa dimuat. Periksa koneksi internet.',
-                textAlign: TextAlign.center,
-                style: style,
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _retry,
-                style: FilledButton.styleFrom(
-                  backgroundColor: colors.action,
-                  foregroundColor: colors.onAction,
-                  minimumSize: const Size(120, 48),
+    return switch (_status) {
+      null => const Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(24),
+            child: Column(
+              children: [
+                TemanMaskot(size: 150, talking: true),
+                SizedBox(height: 20),
+                CircularProgressIndicator(),
+                SizedBox(height: 16),
+                Text(
+                  'Memuat kartu…',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                child: const Text('Coba lagi'),
-              ),
-            ],
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
-    );
+      BoardRefreshStatus.empty => TemanMessage(
+          mood: MaskotMood.tidur,
+          title: 'Belum ada kartu.',
+          actionLabel: 'Coba lagi',
+          onAction: _retry,
+        ),
+      _ => TemanMessage(
+          mood: MaskotMood.cemas,
+          title: 'Kartu belum bisa dimuat. Periksa koneksi internet.',
+          actionLabel: 'Coba lagi',
+          onAction: _retry,
+        ),
+    };
   }
 
   Widget _buildBoard(SentenceComposer composer) {
@@ -311,22 +266,15 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
   }
 
   Widget _buildActions() {
-    final colors = CardRoleColors.of(context);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-    );
     return Row(
       children: [
         Expanded(
           flex: 3,
-          child: FilledButton(
+          child: ElevatedButton(
             onPressed: _ucapkan,
-            style: FilledButton.styleFrom(
-              backgroundColor: colors.action,
-              foregroundColor: colors.onAction,
+            style: ElevatedButton.styleFrom(
               minimumSize: const Size(0, 48),
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              shape: shape,
             ),
             child: const FittedBox(
               fit: BoxFit.scaleDown,
@@ -346,14 +294,13 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
         const SizedBox(width: _gap),
         Expanded(
           flex: 2,
-          child: FilledButton(
+          child: ElevatedButton(
             onPressed: _isSaving ? null : _simpanKeHistori,
-            style: FilledButton.styleFrom(
+            style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accent,
-              foregroundColor: colors.label,
+              foregroundColor: AppColors.textPrimary,
               minimumSize: const Size(0, 48),
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              shape: shape,
             ),
             child: const FittedBox(
               fit: BoxFit.scaleDown,
@@ -423,9 +370,9 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
       margin: const EdgeInsets.fromLTRB(_margin, 0, _margin, _gap),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF4D6),
+        color: AppColors.accentSoft,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFB7791F)),
+        border: Border.all(color: AppColors.warning),
       ),
       child: Text(
         text,

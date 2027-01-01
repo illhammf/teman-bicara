@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../constants/app_colors.dart';
+import '../../../constants/feature_style.dart';
+import '../../../widgets/sticker_box.dart';
 
 class DetectedLetterCard extends StatelessWidget {
   final String letter;
@@ -14,27 +17,23 @@ class DetectedLetterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
+      decoration: stickerBox(radius: 22),
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: const Color(0xFF3B82F6),
-              borderRadius: BorderRadius.circular(8),
+              color: FeatureStyle.isyaratKu.color,
+              borderRadius: BorderRadius.circular(16),
             ),
             alignment: Alignment.center,
             child: Text(
               letter.length > 2 ? '?' : letter,
               style: const TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -45,10 +44,10 @@ class DetectedLetterCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Huruf Terdeteksi',
+                  'Huruf terdeteksi',
                   style: TextStyle(
-                    color: Color(0xFF3B82F6),
-                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
                 ),
@@ -66,16 +65,16 @@ class DetectedLetterCard extends StatelessWidget {
                   textAlign: TextAlign.right,
                   style: TextStyle(
                     fontSize: letter.length > 2 ? 12 : 24, // perkecil font jika panjang
-                    fontWeight: FontWeight.w900,
-                    color: Colors.black,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 Text(
                   'Akurasi: ${(confidence * 100).toStringAsFixed(1)}%',
                   style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../providers/isyaratku_provider.dart';
+import '../../../constants/app_colors.dart';
 
 /// Memberi tahu pengguna bila model isyarat belum siap, supaya huruf "-"
 /// tidak disangka sebagai hasil deteksi.
@@ -37,7 +38,7 @@ class ModelStatusBanner extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 'Memuat model $modeName…',
-                style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -47,9 +48,9 @@ class ModelStatusBanner extends StatelessWidget {
           margin: const EdgeInsets.only(top: 12),
           padding: const EdgeInsets.fromLTRB(14, 12, 8, 8),
           decoration: BoxDecoration(
-            color: Colors.red.shade50,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.red.shade200),
+            color: AppColors.dangerSoft,
+            borderRadius: BorderRadius.circular(18),
+            
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,14 +58,14 @@ class ModelStatusBanner extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.error_outline, color: Colors.red.shade700),
+                  Icon(Icons.error_outline, color: AppColors.danger),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       message ?? 'Model $modeName gagal dimuat.',
                       style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.red.shade900,
+                        fontSize: 15,
+                        color: AppColors.danger,
                       ),
                     ),
                   ),
