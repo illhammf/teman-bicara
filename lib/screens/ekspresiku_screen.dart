@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import '../services/board_speaker.dart';
 import '../services/riwayat_service.dart';
 import '../widgets/riwayat_save_feedback.dart';
 import '../constants/app_colors.dart';
@@ -42,44 +43,15 @@ class _EkspresikuScreenState extends State<EkspresikuScreen>
     );
   }
 
-  Future<void> _setIndonesianVoice() async {
+  Future<void> _prepareVoice() async {
     try {
-      var isIdAvailable = await flutterTts.isLanguageAvailable("id-ID");
-      var isIdShortAvailable = await flutterTts.isLanguageAvailable("id");
-
-      if (isIdAvailable) {
-        await flutterTts.setLanguage("id-ID");
-      } else if (isIdShortAvailable) {
-        await flutterTts.setLanguage("id");
-      }
-
-      List<dynamic> voices = await flutterTts.getVoices;
-      for (var voice in voices) {
-        final locale = voice["locale"]?.toString() ?? "";
-        final name = voice["name"]?.toString() ?? "";
-        if (locale.startsWith("id") ||
-            name.toLowerCase().contains("indonesia") ||
-            locale.startsWith("id_ID")) {
-          await flutterTts.setVoice({"name": name, "locale": locale});
-          debugPrint("Voice dipastikan ke: $name ($locale)");
-          break;
-        }
-      }
+      await useCheerfulVoice(flutterTts);
     } catch (e) {
-      debugPrint("Gagal set voice spesifik: $e");
+      debugPrint('Suara belum bisa disiapkan (${e.runtimeType}).');
     }
   }
 
-  Future<void> _initTts() async {
-    // Delay kecil sangat membantu di Web karena browser butuh waktu me-load daftar suara
-    await Future.delayed(const Duration(milliseconds: 500));
-
-    await _setIndonesianVoice();
-
-    // Mengatur kecepatan TTS agar bicara normal (0.5 = normal di Android)
-    await flutterTts.setSpeechRate(0.5);
-    await flutterTts.setPitch(1.0);
-
+  void _initTts() {
     flutterTts.setStartHandler(() {
       if (mounted) {
         setState(() {
@@ -174,7 +146,7 @@ class _EkspresikuScreenState extends State<EkspresikuScreen>
     await Future.delayed(const Duration(milliseconds: 50));
 
     // Panggil ulang set voice sebelum play, karena di web daftar suara seringkali lambat dimuat
-    await _setIndonesianVoice();
+    await _prepareVoice();
 
     // Update state langsung agar UI terasa lebih responsif
     if (mounted) {

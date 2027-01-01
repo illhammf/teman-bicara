@@ -72,7 +72,7 @@ class BoardSpeaker {
       final hasEngine = await _hasEngine();
       if (pending != _pending) return;
       if (!hasEngine) return _finish(SpeakOutcome.noResponse);
-      if (!_indonesianReady) await _prepare();
+      if (!_indonesianReady) _indonesianReady = await useCheerfulVoice(_tts);
       if (pending != _pending) return;
       await _tts.speak(text);
     } catch (_) {
@@ -97,17 +97,22 @@ class BoardSpeaker {
       return true;
     }
   }
+}
 
-  Future<void> _prepare() async {
-    // Ceria seperti teman bermain, tetapi tetap jelas: nadanya lebih tinggi dan
-    // sedikit lebih cepat. Di Android, 0,5 = kecepatan normal.
-    await _tts.setSpeechRate(0.53);
-    await _tts.setPitch(1.3);
-    final voices = await _tts.getVoices;
-    final voice = voices is List ? pickIndonesianVoice(voices) : null;
-    _indonesianReady = voice != null && await _tts.setVoice(voice) == 1 ||
-        await _tts.setLanguage('id-ID') == 1;
-  }
+/// Memasang suara Teman Bicara di [tts]: ceria seperti teman bermain, tetapi
+/// tetap jelas. True bila HP punya suara Bahasa Indonesia.
+///
+/// Dipakai semua fitur karena pengaturannya milik mesin suara, bukan milik
+/// satu halaman.
+Future<bool> useCheerfulVoice(FlutterTts tts) async {
+  // Nadanya lebih tinggi dan sedikit lebih cepat. Di Android, 0,5 = kecepatan
+  // normal.
+  await tts.setSpeechRate(0.53);
+  await tts.setPitch(1.3);
+  final voices = await tts.getVoices;
+  final voice = voices is List ? pickIndonesianVoice(voices) : null;
+  return voice != null && await tts.setVoice(voice) == 1 ||
+      await tts.setLanguage('id-ID') == 1;
 }
 
 /// Suara Bahasa Indonesia yang terpasang. Yang tidak butuh internet

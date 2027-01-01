@@ -416,6 +416,8 @@ class IsyaratKuProvider extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _clearTimer?.cancel();
+    // Huruf terakhir tidak ikut dibacakan di layar berikutnya.
+    _ttsService.stop();
     super.dispose();
   }
 }
