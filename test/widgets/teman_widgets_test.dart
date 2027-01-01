@@ -4,10 +4,12 @@ import 'package:inkusense/constants/app_theme.dart';
 import 'package:inkusense/widgets/bouncy.dart';
 import 'package:inkusense/widgets/confetti_burst.dart';
 import 'package:inkusense/widgets/pop_in.dart';
+import 'package:inkusense/widgets/teman_loading.dart';
 import 'package:inkusense/widgets/teman_maskot.dart';
 import 'package:inkusense/widgets/teman_message.dart';
 import 'package:inkusense/widgets/teman_nav_bar.dart';
 import 'package:inkusense/widgets/teman_progress_bar.dart';
+import 'package:inkusense/widgets/user_avatar.dart';
 
 /// Komponen gaya Teman Bicara dan animasinya (`docs/DESAIN_TEMAN_BICARA.md`).
 void main() {
@@ -54,6 +56,53 @@ void main() {
         1,
       );
     });
+  });
+
+  group('TemanLoading', () {
+    /// Posisi kedua balon dan ketiga titik, termasuk gesernya.
+    List<Rect> parts(WidgetTester tester) => [
+          for (final e in [
+            ...find.byType(Image).evaluate(),
+            ...find
+                .descendant(
+                  of: find.byType(TemanDots),
+                  matching: find.byType(Container),
+                )
+                .evaluate(),
+          ])
+            tester.getRect(find.byWidget(e.widget)),
+        ];
+
+    testWidgets('balon dan titik melompat', (tester) async {
+      await show(tester, const TemanLoading(label: 'Memuat kartu…'));
+      await tester.pump(const Duration(milliseconds: 100));
+      final before = parts(tester);
+      expect(before, hasLength(5));
+      await tester.pump(const Duration(milliseconds: 180));
+      expect(parts(tester), isNot(before));
+      expect(find.text('Memuat kartu…'), findsOneWidget);
+    });
+
+    testWidgets('diam bila animasi dimatikan', (tester) async {
+      await show(tester, const TemanLoading(), still: true);
+      await tester.pumpAndSettle();
+      final before = parts(tester);
+      await tester.pump(const Duration(milliseconds: 180));
+      expect(parts(tester), before);
+    });
+  });
+
+  testWidgets('foto akun Google yang gagal dimuat diganti ikon', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      const UserAvatar(asset: 'https://contoh.invalid/foto.png', size: 60),
+    );
+    expect(tester.widget<Image>(find.byType(Image)).image, isA<NetworkImage>());
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.face_rounded), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   group('PopIn', () {

@@ -6,7 +6,7 @@ import '../support/fake_auth.dart';
 import '../support/roboto.dart';
 
 /// Semua layar terbuka tanpa error dan tanpa isi yang meluber, di HP biasa,
-/// HP kecil, dan dengan huruf sistem dua kali lebih besar.
+/// HP kecil, dengan huruf sistem dua kali lebih besar, dan di mode gelap.
 void main() {
   setUpAll(() async {
     await loadRoboto();
@@ -14,6 +14,20 @@ void main() {
   });
   setUp(startAllScreens);
   tearDown(stopSupabase);
+
+  group('mode gelap', () {
+    for (final screen in screenCases) {
+      testWidgets(screen.name, (tester) async {
+        final semantics = tester.ensureSemantics();
+        await openScreen(tester, screen, brightness: Brightness.dark);
+        expect(tester.takeException(), isNull);
+        // Tulisan gelap di atas latar gelap mudah lolos dari mata.
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        semantics.dispose();
+        await closeScreen(tester);
+      });
+    }
+  });
 
   for (final (label, size, scale) in [
     ('HP biasa', const Size(412, 915), 1.0),

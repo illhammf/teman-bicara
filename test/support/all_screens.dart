@@ -260,6 +260,7 @@ Future<void> openScreen(
   ScreenCase screen, {
   Size size = const Size(412, 915),
   double textScale = 1,
+  Brightness brightness = Brightness.light,
 }) async {
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = size * 2;
@@ -273,7 +274,7 @@ Future<void> openScreen(
     value: items,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: temanTheme().copyWith(platform: TargetPlatform.android),
+      theme: temanTheme(brightness).copyWith(platform: TargetPlatform.android),
       home: screen.page,
     ),
   ));

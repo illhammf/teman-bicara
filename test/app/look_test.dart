@@ -36,30 +36,61 @@ void main() {
       expect(CardRoleColors.light.action, AppColors.primary);
     });
 
-    test('teks terbaca: kontras minimal 4,5:1', () {
+    test('teks di tombol terbaca: kontras minimal 4,5:1', () {
       for (final (name, text, behind) in [
-        ('tombol utama', Colors.white, AppColors.primary),
-        ('tombol kuning', AppColors.textPrimary, AppColors.accent),
-        ('teks di latar', AppColors.textPrimary, AppColors.background),
-        ('teks kedua di latar', AppColors.textSecondary, AppColors.background),
-        ('judul di latar', AppColors.primary, AppColors.background),
+        ('utama', Colors.white, AppColors.primary),
+        ('kuning', AppColors.ink, AppColors.accent),
+        ('hapus', Colors.white, AppColors.danger),
+        ('berhasil', Colors.white, AppColors.success),
+        ('peringatan', Colors.white, AppColors.warning),
       ]) {
         expect(_contrast(text, behind), greaterThanOrEqualTo(4.5),
             reason: name);
       }
     });
 
-    test('garis tepi tombol terlihat: kontras minimal 3:1', () {
-      for (final behind in [AppColors.surface, AppColors.background]) {
-        expect(_contrast(AppColors.outline, behind), greaterThanOrEqualTo(3));
-      }
-    });
+    for (final (theme, c) in [
+      ('terang', TemanColors.light),
+      ('gelap', TemanColors.dark),
+    ]) {
+      test('tema $theme: teks terbaca, kontras minimal 4,5:1', () {
+        for (final (behindName, behind) in [
+          ('latar', c.background),
+          ('kartu', c.surface),
+          ('ungu lembut', c.primarySoft),
+        ]) {
+          for (final (name, text) in [
+            ('teks', c.textPrimary),
+            ('teks kedua', c.textSecondary),
+            ('ungu', c.brand),
+          ]) {
+            expect(_contrast(text, behind), greaterThanOrEqualTo(4.5),
+                reason: '$name di $behindName');
+          }
+        }
+        for (final (name, text, behind) in [
+          ('gagal', c.danger, c.dangerSoft),
+          ('berhasil', c.success, c.successSoft),
+          ('peringatan', c.warning, c.accentSoft),
+          ('catatan', c.textPrimary, c.accentSoft),
+        ]) {
+          expect(_contrast(text, behind), greaterThanOrEqualTo(4.5),
+              reason: name);
+        }
+      });
+
+      test('tema $theme: garis tepi tombol terlihat, kontras minimal 3:1', () {
+        for (final behind in [c.surface, c.background]) {
+          expect(_contrast(c.outline, behind), greaterThanOrEqualTo(3));
+        }
+      });
+    }
   });
 
   group('fitur', () {
     test('teks terbaca di atas semua warna fitur', () {
       for (final feature in FeatureStyle.values) {
-        expect(_contrast(AppColors.textPrimary, feature.color),
+        expect(_contrast(AppColors.ink, feature.color),
             greaterThanOrEqualTo(4.5),
             reason: feature.title);
       }
@@ -133,7 +164,8 @@ void main() {
       await openBoard(tester);
       expect(find.byType(TemanLogo), findsOneWidget);
       final page = tester.element(find.byType(Scaffold));
-      expect(Theme.of(page).scaffoldBackgroundColor, AppColors.background);
+      expect(Theme.of(page).scaffoldBackgroundColor,
+          TemanColors.light.background);
       final texts = tester.widgetList<RichText>(find.descendant(
         of: find.byType(Scaffold),
         matching: find.byWidgetPredicate((w) =>

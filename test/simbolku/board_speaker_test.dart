@@ -35,8 +35,9 @@ void main() {
     expect(tts.spoken, ['saya mau makan']);
     expect(tts.argumentOf('setVoice'),
         {'name': 'id-id-lokal', 'locale': 'id-ID'});
-    expect(tts.argumentOf('setSpeechRate'), 0.5);
-    expect(tts.argumentOf('setPitch'), 1.0);
+    // Ceria: lebih tinggi dan sedikit lebih cepat dari suara biasa.
+    expect(tts.argumentOf('setSpeechRate'), 0.53);
+    expect(tts.argumentOf('setPitch'), 1.3);
   });
 
   speakerTest('perintah diterima tapi belum mulai = belum berhasil', (
@@ -157,6 +158,47 @@ void main() {
         ]),
         {'name': 'id-lokal', 'locale': 'id-ID'},
       );
+    });
+
+    group('suara perempuan didahulukan', () {
+      String? pick(List<String> names, {bool network = false}) =>
+          pickIndonesianVoice([
+            for (final name in names)
+              FakeTts.voice(name, 'id-ID', network: network),
+          ])?['name'];
+
+      test('Google', () {
+        const male = ['id-id-x-dfz-local', 'id-id-x-ide-local'];
+        for (final female in [
+          'id-id-x-idc-local',
+          'id-id-x-idd-local',
+          'id-ID-language',
+        ]) {
+          expect(pick([...male, female]), female);
+          expect(pick([female, ...male]), female);
+        }
+        // Yang tidak dikenal lebih baik daripada yang pasti laki-laki.
+        expect(pick([...male, 'id-id-x-baru-local']), 'id-id-x-baru-local');
+        expect(pick(male), male.first);
+      });
+
+      test('Samsung', () {
+        expect(pick(['id-ID-SMTm00', 'id-ID-SMTf00']), 'id-ID-SMTf00');
+      });
+
+      test('tetapi tanpa internet tetap lebih penting', () {
+        expect(
+          pickIndonesianVoice([
+            FakeTts.voice('id-id-x-idc-network', 'id-ID', network: true),
+            FakeTts.voice('id-id-x-ide-local', 'id-ID'),
+          ])!['name'],
+          'id-id-x-ide-local',
+        );
+        expect(
+          pick(['id-id-x-ide-network', 'id-id-x-idd-network'], network: true),
+          'id-id-x-idd-network',
+        );
+      });
     });
 
     test('suara online dipakai bila tidak ada yang lokal', () {

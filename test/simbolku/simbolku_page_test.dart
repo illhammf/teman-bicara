@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inkusense/constants/card_role_colors.dart';
 import 'package:inkusense/services/simbolku_service.dart';
+import 'package:inkusense/services/sound_fx.dart';
 import 'package:inkusense/widgets/category_chip.dart';
 import 'package:inkusense/widgets/sentence_strip.dart';
 
@@ -60,6 +61,21 @@ void main() {
       await tapBoard(tester, card('senang'));
       expect(stripTexts(tester), ['saya', 'mau', 'makan', 'senang']);
       expect(tts.spoken, isEmpty);
+    });
+
+    testWidgets('kartu kata berbunyi; ungkapan langsung bicara saja', (
+      tester,
+    ) async {
+      final played = <Sfx>[];
+      SoundFx.recorder = played.add;
+      addTearDown(() => SoundFx.recorder = null);
+      tts = await openBoard(tester);
+      expect(played, isEmpty);
+      await tapBoard(tester, card('makan'));
+      expect(played, [Sfx.ketuk]);
+      await tapBoard(tester, card('Tolong bantu saya'));
+      expect(played, [Sfx.ketuk]);
+      expect(tts.spoken, ['Tolong bantu saya']);
     });
 
     testWidgets('mengetuk kartu hanya membangun ulang strip, bukan grid', (
@@ -293,7 +309,7 @@ void main() {
     });
 
     testWidgets(
-        'gambar dari bucket content; ikon tampil bila gambarnya tidak ada', (
+        'gambar dari bucket content; gambar bawaan tampil bila gagal dimuat', (
       tester,
     ) async {
       // Penyimpanan gambar sungguhan di folder sementara. `flutter test`
@@ -322,7 +338,11 @@ void main() {
       expect(
         find.descendant(
           of: mandi,
-          matching: find.byIcon(Icons.shower_outlined),
+          matching: find.byWidgetPredicate((w) => switch (w) {
+                Image(image: ResizeImage(imageProvider: final AssetImage i)) =>
+                  i.assetName == 'assets/images/kartu/mandi.png',
+                _ => false,
+              }),
         ),
         findsOneWidget,
       );

@@ -26,13 +26,12 @@ void main() {
   ];
 
   group('gambar bawaan', () {
-    test('kartu contoh dari Bu Qori sudah punya gambar', () {
-      final withPicture = {
+    test('ke-36 kartu sudah punya gambar', () {
+      expect(seedCards, hasLength(36));
+      expect([
         for (final card in seedCards)
-          if (cardImageAsset(card) != null) card.label,
-      };
-      expect(withPicture,
-          {'saya', 'makan', 'minum', 'toilet', 'senang', 'tolong'});
+          if (cardImageAsset(card) == null) card.label,
+      ], isEmpty);
     });
 
     test('setiap file gambar dipakai tepat satu kartu, dan sebaliknya', () {

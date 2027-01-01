@@ -9,6 +9,7 @@ import 'package:inkusense/features/ingatku/presentation/screens/ingatku_dashboar
 import 'package:inkusense/features/ingatku/presentation/screens/ingatku_kuis_screen.dart';
 import 'package:inkusense/features/ingatku/presentation/screens/result_screen.dart';
 import 'package:inkusense/features/ingatku/presentation/widgets/option_button.dart';
+import 'package:inkusense/services/sound_fx.dart';
 import 'package:provider/provider.dart';
 
 import '../support/roboto.dart';
@@ -134,13 +135,21 @@ void main() {
   testWidgets('jawaban salah menampilkan semangat, lalu lanjut', (
     tester,
   ) async {
+    final played = <Sfx>[];
+    SoundFx.recorder = played.add;
+    addTearDown(() => SoundFx.recorder = null);
     await _openQuiz(tester);
+    played.clear();
     final wrong = _Repository.names.firstWhere((n) => n != _answer(tester));
     await tester.tap(find.widgetWithText(ElevatedButton, wrong));
     await tester.pumpAndSettle();
+    expect(played, contains(Sfx.salah));
+    expect(played, isNot(contains(Sfx.benar)));
     await tester.tap(find.text('Lanjut'));
     await tester.pumpAndSettle();
     await _finish(tester);
     expect(find.text('75'), findsOneWidget);
+    expect(played.where((s) => s == Sfx.benar), hasLength(3));
+    expect(played.where((s) => s == Sfx.hore), hasLength(1));
   });
 }
