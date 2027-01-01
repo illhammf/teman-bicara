@@ -6,14 +6,16 @@ import '../constants/app_colors.dart';
 /// memang "diucapkan": kata-kata maskot dan kalimat pengguna.
 class SpeechBubble extends StatelessWidget {
   final Widget child;
-  final Color color;
+
+  /// Bawaannya warna kartu yang mengikuti tema.
+  final Color? color;
   final BubbleTail tail;
   final EdgeInsetsGeometry padding;
 
   const SpeechBubble({
     super.key,
     required this.child,
-    this.color = AppColors.surface,
+    this.color,
     this.tail = BubbleTail.bottomLeft,
     this.padding = const EdgeInsets.all(16),
   });
@@ -21,7 +23,14 @@ class SpeechBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: ShapeDecoration(color: color, shape: BubbleBorder(tail: tail)),
+      decoration: ShapeDecoration(
+        color: color ?? context.colors.surface,
+        shape: BubbleBorder(
+          tail: tail,
+          // Balon berwarna cerah memakai garis gelap di kedua tema.
+          color: color == null ? context.colors.textPrimary : AppColors.ink,
+        ),
+      ),
       // Ekornya digambar di luar isi.
       child: Padding(
         padding: switch (tail) {
@@ -43,8 +52,14 @@ class BubbleBorder extends ShapeBorder {
   final BubbleTail tail;
   final double radius;
   final double width;
+  final Color color;
 
-  const BubbleBorder({required this.tail, this.radius = 24, this.width = 3});
+  const BubbleBorder({
+    required this.tail,
+    required this.color,
+    this.radius = 24,
+    this.width = 3,
+  });
 
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.all(width);
@@ -92,7 +107,7 @@ class BubbleBorder extends ShapeBorder {
     canvas.drawPath(
       getOuterPath(rect),
       Paint()
-        ..color = AppColors.textPrimary
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = width
         ..strokeJoin = StrokeJoin.round,
@@ -101,5 +116,5 @@ class BubbleBorder extends ShapeBorder {
 
   @override
   ShapeBorder scale(double t) =>
-      BubbleBorder(tail: tail, radius: radius * t, width: width * t);
+      BubbleBorder(tail: tail, color: color, radius: radius * t, width: width * t);
 }

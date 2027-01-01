@@ -23,9 +23,9 @@ class TemanNavBar extends StatelessWidget {
         ? Duration.zero
         : const Duration(milliseconds: 320);
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.line, width: 2)),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        border: Border(top: BorderSide(color: context.colors.line, width: 2)),
       ),
       child: SafeArea(
         top: false,
@@ -57,7 +57,7 @@ class TemanNavBar extends StatelessWidget {
                   Row(
                     children: [
                       for (final (i, (icon, label)) in _items.indexed)
-                        Expanded(child: _item(i, icon, label, duration)),
+                        Expanded(child: _item(context, i, icon, label, duration)),
                     ],
                   ),
                 ],
@@ -69,9 +69,15 @@ class TemanNavBar extends StatelessWidget {
     );
   }
 
-  Widget _item(int i, IconData icon, String label, Duration duration) {
+  Widget _item(
+    BuildContext context,
+    int i,
+    IconData icon,
+    String label,
+    Duration duration,
+  ) {
     final selected = i == index;
-    final color = selected ? Colors.white : AppColors.textSecondary;
+    final color = selected ? Colors.white : context.colors.textSecondary;
     return Semantics(
       selected: selected,
       child: Bouncy(

@@ -48,6 +48,8 @@ class SimbolCard extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
+          // Bunyinya dari SoundFx, bukan bunyi klik bawaan HP.
+          enableFeedback: false,
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(_padding),

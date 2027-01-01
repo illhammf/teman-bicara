@@ -3,17 +3,20 @@ import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 
 /// Kartu Teman Bicara: tepi lembut dengan alas tebal, bukan bayangan buram.
-BoxDecoration stickerBox({
-  Color color = AppColors.surface,
+BoxDecoration stickerBox(
+  BuildContext context, {
+  Color? color,
   double radius = 24,
-  Color edge = AppColors.line,
-}) =>
-    BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: edge, width: 2),
-      boxShadow: [BoxShadow(color: edge, offset: const Offset(0, 4))],
-    );
+  Color? edge,
+}) {
+  final edgeColor = edge ?? context.colors.line;
+  return BoxDecoration(
+    color: color ?? context.colors.surface,
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: edgeColor, width: 2),
+    boxShadow: [BoxShadow(color: edgeColor, offset: const Offset(0, 4))],
+  );
+}
 
 /// Alas lebih gelap untuk kartu berwarna.
 Color edgeOf(Color color) =>
@@ -24,6 +27,7 @@ class PictureTile extends StatelessWidget {
   final Color color;
   final double size;
   final String? asset;
+  /// Selalu gelap, jadi [color] harus cerah di kedua tema.
   final IconData? icon;
 
   const PictureTile({
@@ -45,7 +49,7 @@ class PictureTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.32),
       ),
       child: asset == null
-          ? Icon(icon, size: size * 0.52, color: AppColors.textPrimary)
+          ? Icon(icon, size: size * 0.52, color: AppColors.ink)
           : Image.asset(asset!, excludeFromSemantics: true),
     );
   }

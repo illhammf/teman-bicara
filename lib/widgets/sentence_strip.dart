@@ -42,9 +42,9 @@ class SentenceStrip extends StatelessWidget {
           height: _pictureSize + FitLabel.heightFor(context, _fontSize, 1) + 14,
           padding: const EdgeInsets.only(left: 4),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.outline, width: 2),
+            border: Border.all(color: context.colors.outline, width: 2),
           ),
           child: Row(
             children: [
@@ -56,7 +56,7 @@ class SentenceStrip extends StatelessWidget {
                           'Pilih kartu',
                           fontSize: _fontSize,
                           fontWeight: FontWeight.w500,
-                          color: colors.label,
+                          color: context.colors.textPrimary,
                         ),
                       )
                     : Align(
@@ -82,13 +82,13 @@ class SentenceStrip extends StatelessWidget {
                 onPressed: onRemoveLast,
                 tooltip: 'Hapus kartu terakhir',
                 icon: const Icon(Icons.backspace_outlined),
-                color: colors.label,
+                color: context.colors.textPrimary,
               ),
               IconButton(
                 onPressed: onClear,
                 tooltip: 'Kosongkan',
                 icon: const Icon(Icons.delete_outline),
-                color: colors.label,
+                color: context.colors.textPrimary,
               ),
             ],
           ),
@@ -105,7 +105,7 @@ class SentenceStrip extends StatelessWidget {
       Container(
         margin: const EdgeInsets.fromLTRB(0, 3, 4, 3),
         decoration: BoxDecoration(
-          color: AppColors.primarySoft,
+          color: context.colors.primarySoft,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -115,7 +115,7 @@ class SentenceStrip extends StatelessWidget {
               onPressed: onRemoveStarter,
               tooltip: 'Hapus pembuka',
               icon: const Icon(Icons.close, size: 20),
-              color: colors.label,
+              color: context.colors.textPrimary,
             ),
           ],
         ),

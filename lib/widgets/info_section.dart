@@ -31,7 +31,7 @@ class InfoSection extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(18),
-        decoration: stickerBox(),
+        decoration: stickerBox(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -45,19 +45,19 @@ class InfoSection extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          color: context.colors.textPrimary,
                         ),
                       ),
                       if (subtitle != null)
                         Text(
                           subtitle!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textSecondary,
+                            color: context.colors.textSecondary,
                           ),
                         ),
                     ],
@@ -78,13 +78,13 @@ class InfoSection extends StatelessWidget {
 class InfoBullet extends StatelessWidget {
   final String text;
   final IconData icon;
-  final Color color;
+  final Color? color;
 
   const InfoBullet(
     this.text, {
     super.key,
     this.icon = Icons.check_circle_rounded,
-    this.color = AppColors.primary,
+    this.color,
   });
 
   @override
@@ -96,16 +96,16 @@ class InfoBullet extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(icon, size: 18, color: color),
+            child: Icon(icon, size: 18, color: color ?? context.colors.brand),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 height: 1.45,
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
               ),
             ),
           ),

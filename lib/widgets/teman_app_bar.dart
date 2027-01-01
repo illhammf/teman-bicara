@@ -72,8 +72,8 @@ class TemanBackButton extends StatelessWidget {
     return IconButton(
       icon: const Icon(Icons.arrow_back_rounded, size: 26),
       style: IconButton.styleFrom(
-        backgroundColor: AppColors.primarySoft,
-        foregroundColor: AppColors.primary,
+        backgroundColor: context.colors.primarySoft,
+        foregroundColor: context.colors.brand,
         fixedSize: const Size(48, 48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),

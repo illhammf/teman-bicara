@@ -8,12 +8,14 @@ import '../constants/app_constants.dart';
 /// Mengecil bila ruangnya sempit, tidak pernah terpotong.
 class AppNameText extends StatelessWidget {
   final double fontSize;
-  final Color color;
+  
+  /// Bawaannya ungu yang mengikuti tema.
+  final Color? color;
 
   const AppNameText({
     super.key,
     this.fontSize = 36,
-    this.color = AppColors.primary,
+    this.color,
   });
 
   @override
@@ -25,7 +27,7 @@ class AppNameText extends StatelessWidget {
         style: TextStyle(
           fontSize: fontSize,
           fontWeight: FontWeight.w800,
-          color: color,
+          color: color ?? context.colors.brand,
         ),
       ),
     );

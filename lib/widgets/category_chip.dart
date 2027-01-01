@@ -27,10 +27,10 @@ class CategoryChip extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: isSelected ? colors.action : AppColors.surface,
+        color: isSelected ? colors.action : context.colors.surface,
         shape: StadiumBorder(
           side: BorderSide(
-            color: isSelected ? colors.action : AppColors.outline,
+            color: isSelected ? colors.action : context.colors.outline,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -46,7 +46,7 @@ class CategoryChip extends StatelessWidget {
                   label,
                   fontSize: 14,
                   maxLines: 1,
-                  color: isSelected ? colors.onAction : colors.label,
+                  color: isSelected ? colors.onAction : context.colors.textPrimary,
                 ),
               ),
             ),

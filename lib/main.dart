@@ -15,10 +15,12 @@ import 'screens/alarm_ring_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'services/notification_service.dart';
 import 'services/jadwal_service.dart';
+import 'services/app_settings.dart';
 import 'services/backend_status.dart';
 import 'services/supabase_service.dart';
 import 'services/auth_local_storage.dart';
 import 'services/auth_session_listener.dart';
+import 'services/sound_fx.dart';
 
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,6 +67,10 @@ void main() async {
 
   // Initialize SharedPreferences
   final sharedPrefs = await SharedPreferences.getInstance();
+  AppSettings.instance.load(sharedPrefs);
+
+  // Tidak ditunggu: aplikasi boleh terbuka sebelum efek suaranya siap.
+  unawaited(SoundFx.init());
 
   // Initialize Ingatku Provider.
   // Jika Supabase tidak tersedia, gunakan cache lokal.
@@ -167,26 +173,34 @@ class _InkuSenseAppState extends State<InkuSenseApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: AppConstants.appName,
-      navigatorKey: navigatorKey,
-      debugShowCheckedModeBanner: false,
-      theme: temanTheme(),
-      builder: (context, child) {
-        // Di layar lebar (tablet), isi tetap selebar HP di tengah.
-        return ColoredBox(
-          color: AppColors.primarySoft,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 450,
+    return ListenableBuilder(
+      listenable: AppSettings.instance,
+      builder: (context, _) => MaterialApp(
+        title: AppConstants.appName,
+        navigatorKey: navigatorKey,
+        debugShowCheckedModeBanner: false,
+        theme: temanTheme(),
+        darkTheme: temanTheme(Brightness.dark),
+        themeMode: AppSettings.instance.themeMode,
+        builder: (context, child) {
+          // Di layar lebar (tablet), isi tetap selebar HP di tengah.
+          return AnnotatedRegion(
+            value: systemBarsFor(Theme.of(context).brightness),
+            child: ColoredBox(
+              color: context.colors.primarySoft,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: 450,
+                  ),
+                  child: child,
+                ),
               ),
-              child: child,
             ),
-          ),
-        );
-      },
-      home: const SplashScreen(),
+          );
+        },
+        home: const SplashScreen(),
+      ),
     );
   }
 }

@@ -27,7 +27,7 @@ class CardRoleColors extends ThemeExtension<CardRoleColors> {
     perasaan: Color(0xFFFFBC66), // oranye
     sosial: Color(0xFF66DAC6), // toska
     benda: Color(0xFFF4E6D8), // krem
-    label: AppColors.textPrimary,
+    label: AppColors.ink,
     action: AppColors.primary,
     onAction: Colors.white,
   );

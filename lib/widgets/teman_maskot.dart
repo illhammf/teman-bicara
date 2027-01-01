@@ -2,10 +2,12 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../services/sound_fx.dart';
+
 /// Maskot Teman Bicara: dua balon yang mengobrol bergantian.
 ///
 /// Saat muncul, kedua balon membal masuk lalu mengobrol sebentar. Bila [onTap]
-/// diisi, ketukan membuat mereka mengobrol lagi. Selama [talking] bernilai
+/// diisi, ketukan membuat mereka mengobrol lagi dengan suara balon. Selama [talking] bernilai
 /// true, obrolannya tidak berhenti.
 class TemanMaskot extends StatefulWidget {
   final double size;
@@ -67,6 +69,7 @@ class _TemanMaskotState extends State<TemanMaskot>
 
   void _onTap() {
     _startChat();
+    SoundFx.play(Sfx.obrol);
     widget.onTap!();
   }
 
