@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon notifikasi dipanggil lewat namanya dari Dart, jadi build rilis
+     mengiranya tidak terpakai dan membuangnya. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notifikasi" />

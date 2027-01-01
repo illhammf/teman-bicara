@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:alarm/alarm.dart';
 import 'package:flutter/foundation.dart';
 
+import '../constants/app_colors.dart';
 import 'jadwal_service.dart';
 
 const String defaultAlarmSound =
@@ -96,7 +97,8 @@ AlarmSettings _settingsFor(
                 'di hari berikutnya.'
             : 'Waktunya untuk melakukan kegiatanmu!',
         stopButton: 'Oke',
-        icon: 'ic_launcher',
+        icon: 'ic_notifikasi',
+        iconColor: AppColors.primary,
       ),
     );
 
