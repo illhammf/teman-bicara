@@ -152,6 +152,16 @@ final screenCases = [
   ),
   const ScreenCase('jadwalku', JadwalkuScreen()),
   ScreenCase(
+    'jadwalku_hapus',
+    const JadwalkuScreen(),
+    _tap(find.text('Hapus jadwal')),
+  ),
+  ScreenCase(
+    'jadwalku_hapus_semua',
+    const JadwalkuScreen(),
+    _tapAll([find.text('Hapus jadwal'), find.text('Semua jadwal')]),
+  ),
+  ScreenCase(
     'jadwalku_tambah',
     const JadwalkuScreen(),
     _tap(find.text('Tambah')),
@@ -223,6 +233,15 @@ Future<FakeBackend> startAllScreens() async {
           'ringtone': 'Hey There',
           'ringtoneType': 'asset',
         },
+      {
+        'id': '1234567899',
+        'title': 'Minum obat',
+        'dateTime': DateUtils.dateOnly(DateTime.now()).toIso8601String(),
+        'repeatOption': 'Tidak',
+        'hiddenDates': <String>[],
+        'ringtone': 'Hey There',
+        'ringtoneType': 'asset',
+      },
     ]),
   );
   answerPlugins();

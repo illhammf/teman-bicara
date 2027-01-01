@@ -196,6 +196,139 @@ void main() {
         DateTime(now.year, now.month, now.day + 1, 23, 59));
   });
 
+  Map<String, dynamic> schedule(
+    String title,
+    DateTime at, {
+    String repeat = 'Tidak',
+    String? sound,
+  }) =>
+      {
+        'id': 'id-$title',
+        'title': title,
+        'dateTime': at,
+        'repeatOption': repeat,
+        'hiddenDates': <String>[],
+        'customPath': sound,
+      };
+
+  /// Hari ini selalu punya satu jadwal yang sudah lewat dan satu yang belum.
+  final passed = now.subtract(const Duration(seconds: 1));
+  final tonight = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+  Future<List<String>> savedTitles() async =>
+      [for (final s in await saved()) s['title'] as String];
+
+  screenTest('tombol hapus di kartu: jadwal dan alarmnya hilang, bisa diurungkan',
+      (tester) async {
+    await store([schedule('Mandi', tonight), schedule('Tidur', tonight)]);
+    await open(tester);
+    await tap(tester, find.byTooltip('Hapus Mandi'));
+    expect(find.text('Mandi'), findsNothing);
+    expect(await savedTitles(), ['Tidur']);
+    expect([for (final a in await plannedAlarms()) a.payload], ['id-Tidur']);
+
+    await tap(tester, find.text('Urungkan'));
+    expect(find.text('Mandi'), findsOneWidget);
+    expect(await savedTitles(), unorderedEquals(['Mandi', 'Tidur']));
+    expect(await plannedAlarms(), hasLength(2));
+  });
+
+  screenTest('jadwal berulang: tombol hapus menawarkan "Hari ini saja"',
+      (tester) async {
+    await store([schedule('Mandi', tonight, repeat: 'Harian')]);
+    await open(tester);
+    await tap(tester, find.byTooltip('Hapus Mandi'));
+    expect(find.text('Hari ini saja'), findsOneWidget);
+    await tap(tester, find.text('Batal'));
+    expect(await savedTitles(), ['Mandi']);
+  });
+
+  screenTest('hapus yang sudah lewat: yang berulang dan yang akan datang tetap',
+      (tester) async {
+    final yesterday = now.subtract(const Duration(days: 1));
+    await store([
+      schedule('Kemarin', yesterday),
+      schedule('Tadi', passed),
+      schedule('Nanti', tonight),
+      schedule('Rutin', yesterday, repeat: 'Harian'),
+    ]);
+    await open(tester);
+    expect(find.text('Sudah lewat'), findsOneWidget);
+    await tap(tester, find.text('Hapus jadwal'));
+    expect(find.textContaining('2 jadwal'), findsOneWidget);
+    await tap(tester, find.text('Yang sudah lewat'));
+    expect(await savedTitles(), ['Nanti', 'Rutin']);
+    expect(find.text('2 jadwal dihapus'), findsOneWidget);
+  });
+
+  screenTest('belum ada yang lewat: pilihannya tidak bisa ditekan',
+      (tester) async {
+    await store([schedule('Nanti', tonight)]);
+    await open(tester);
+    await tap(tester, find.text('Hapus jadwal'));
+    await tap(tester, find.text('Yang sudah lewat'));
+    expect(find.text('Semua jadwal'), findsOneWidget);
+    expect(await savedTitles(), ['Nanti']);
+  });
+
+  screenTest('hapus semua: ditanya dulu, lalu semua alarm ikut hilang',
+      (tester) async {
+    await store([
+      // Hari ini kosong, jadi tombolnya juga harus ada di layar kosong.
+      schedule('Besok', tonight.add(const Duration(days: 1))),
+      schedule('Lusa', tonight.add(const Duration(days: 2)),
+          repeat: 'Mingguan'),
+    ]);
+    await open(tester);
+    await tap(tester, find.text('Hapus jadwal'));
+    await tap(tester, find.text('Semua jadwal'));
+    await tap(tester, find.text('Batal'));
+    expect(await saved(), hasLength(2));
+
+    await tap(tester, find.text('Hapus jadwal'));
+    await tap(tester, find.text('Semua jadwal'));
+    await tap(tester, find.text('Ya, hapus semua'));
+    expect(await saved(), isEmpty);
+    expect(await plannedAlarms(), isEmpty);
+    expect(find.text('Hapus jadwal'), findsNothing);
+  });
+
+  screenTest('rekaman jadwal yang dihapus ikut dibuang, kecuali diurungkan',
+      (tester) async {
+    File recording(String name) =>
+        File('${documents.path}/custom_voice_$name.m4a')..writeAsBytesSync([0]);
+    final shared = recording('1'), own = recording('2');
+    await store([
+      schedule('Satu', tonight, sound: shared.path),
+      schedule('Dua', tonight, sound: shared.path),
+      schedule('Tiga', tonight, sound: own.path),
+    ]);
+    await open(tester);
+
+    await tap(tester, find.byTooltip('Hapus Tiga'));
+    await tap(tester, find.text('Urungkan'));
+    await play(tester, seconds: 8);
+    expect(own.existsSync(), isTrue);
+
+    await tap(tester, find.byTooltip('Hapus Tiga'));
+    await tap(tester, find.byTooltip('Hapus Satu'));
+    await play(tester, seconds: 8);
+    expect(own.existsSync(), isFalse);
+    expect(shared.existsSync(), isTrue, reason: 'masih dipakai jadwal "Dua"');
+  });
+
+  screenTest('urut menurut jam, bukan menurut tanggal dibuat', (tester) async {
+    DateTime at(int daysAgo, int hour) =>
+        DateTime(now.year, now.month, now.day - daysAgo, hour);
+    await store([
+      schedule('Malam', at(5, 19), repeat: 'Harian'),
+      schedule('Pagi', at(1, 6), repeat: 'Harian'),
+    ]);
+    await open(tester);
+    expect(tester.getTopLeft(find.text('Pagi')).dy,
+        lessThan(tester.getTopLeft(find.text('Malam')).dy));
+  });
+
   screenTest('jam yang sudah lewat: diberi tahu bahwa tidak ada alarm',
       (tester) async {
     await open(tester);

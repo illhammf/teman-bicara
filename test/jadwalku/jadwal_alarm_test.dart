@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:alarm/alarm.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:inkusense/constants/app_colors.dart';
 import 'package:inkusense/services/jadwal_alarm.dart';
 import 'package:inkusense/services/jadwal_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -175,6 +176,17 @@ void main() {
       await JadwalAlarm.sync();
       expect(phone.set, isEmpty);
       expect(phone.stopped, isEmpty);
+    });
+
+    test('notifikasi memakai ikon yang ada di aplikasi, juga di build rilis',
+        () async {
+      await save([jadwal('a', day(1, 6))]);
+      final look = (await plannedAlarms()).single.notificationSettings;
+      const res = 'android/app/src/main/res';
+      expect(File('$res/drawable/${look.icon}.xml').existsSync(), isTrue);
+      expect(File('$res/raw/keep.xml').readAsStringSync(),
+          contains('"@drawable/${look.icon}"'));
+      expect(look.iconColor, AppColors.primary);
     });
 
     test('menghapus jadwal massal membatalkan semua alarmnya saja', () async {
