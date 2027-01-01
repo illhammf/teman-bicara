@@ -66,6 +66,7 @@ flutter:
   assets:
     - .env
     - assets/audio/
+    - assets/audio/efek/
     - assets/images/
     - assets/images/kartu/
     - assets/images/fitur/
