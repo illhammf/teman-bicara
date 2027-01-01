@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="7.6 0.8 415.1 415.1">
+<defs><filter id="tepi" x="-40" y="-40" width="480" height="480" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+<feComponentTransfer result="luar"><feFuncA type="linear" slope="26" intercept="-2.6"/></feComponentTransfer>
+<feFlood flood-color="#fff"/><feComposite in2="luar" operator="in" result="putih"/>
+<feMerge><feMergeNode in="putih"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter><clipPath id="kanvas"><rect x="-8" y="-8" width="416" height="408"/></clipPath></defs>
+<g filter="url(#tepi)"><g clip-path="url(#kanvas)">
+    <g transform="rotate(-14 190 210)">
+      <path d="M132 250 L158 340 C162 354 198 352 196 336 L182 244Z" fill="#2A2238" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M58 162 H116 V262 H58 C40 262 32 250 32 234 V190 C32 174 40 162 58 162Z" fill="#FFC83D" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M116 156 C170 150 224 122 262 84 V340 C224 302 170 274 116 268Z" fill="#FF6B57" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M138 182 C172 176 200 164 226 146" fill="none" stroke="#FFB0A3" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="266" cy="212" rx="34" ry="130" fill="#DE4B3A" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="270" cy="212" rx="14" ry="46" fill="#FFC83D" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M326 124 Q352 156 352 196 M356 84 Q394 132 392 196" fill="none" stroke="#2A2238" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M326 124 Q352 156 352 196 M356 84 Q394 132 392 196" fill="none" stroke="#FFC83D" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg>

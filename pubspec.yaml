@@ -68,6 +68,9 @@ flutter:
     - assets/audio/
     - assets/images/
     - assets/images/kartu/
+    - assets/images/fitur/
+    - assets/images/maskot/
+    - assets/images/perkenalan/
     - assets/fonts/OFL.txt
     # Model IsyaratKu didaftarkan per file: entri folder seperti assets/ml/
     # tidak menyertakan isi subfolder. hand_landmarker.task di subfolder ini

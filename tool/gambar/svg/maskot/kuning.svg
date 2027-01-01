@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 32 396 364">
+<defs><filter id="tepi" x="-40" y="-40" width="476" height="444" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+<feComponentTransfer result="luar"><feFuncA type="linear" slope="26" intercept="-2.6"/></feComponentTransfer>
+<feFlood flood-color="#fff"/><feComposite in2="luar" operator="in" result="putih"/>
+<feMerge><feMergeNode in="putih"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter><clipPath id="kanvas"><rect x="4" y="32" width="396" height="364"/></clipPath></defs>
+<g filter="url(#tepi)"><g clip-path="url(#kanvas)">
+  <path d="M276 172 C338 172 380 212 380 264 C380 292 368 316 348 332 C346 350 352 366 364 380 C338 380 318 370 304 354 C295 356 286 357 276 357 C214 357 172 316 172 264 C172 212 214 172 276 172Z" fill="#FFC83D" stroke="#2A2238" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M206 232 Q220 206 248 200" fill="none" stroke="#FFE59A" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  
+  <g transform="translate(276 264) scale(0.92)">
+    
+    <ellipse cx="-32" cy="-6" rx="10" ry="14" fill="#2A2238"/><ellipse cx="32" cy="-6" rx="10" ry="14" fill="#2A2238"/>
+    <circle cx="-28" cy="-12" r="4.5" fill="#fff"/><circle cx="36" cy="-12" r="4.5" fill="#fff"/>
+    <path d="M-20 14 Q0 36 20 14" fill="none" stroke="#2A2238" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="-54" cy="14" rx="12" ry="8" fill="#FF8F7E" opacity=".85"/><ellipse cx="54" cy="14" rx="12" ry="8" fill="#FF8F7E" opacity=".85"/>
+  </g></g></g></svg>

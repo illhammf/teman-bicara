@@ -4,13 +4,13 @@ import { kepala, badan, percik, kepalan } from './tokoh.mjs';
 
 // Beberapa bentuk menjadi satu badan dengan satu garis tepi, tanpa garis di
 // tempat bentuk-bentuk itu bertemu.
-const gabung = (isi, bentuk) => {
+export const gabung = (isi, bentuk) => {
   const d = bentuk.join(' ');
   return `<path d="${d}" ${g(isi, 20)}/><path d="${d}" fill="${isi}"/>`;
 };
 
 // Jari dengan ujung membulat; (x, y) ujung atas, `t` panjang, `a` kemiringan.
-const jari = (x, y, t, a) => {
+export const jari = (x, y, t, a) => {
   const r = 18;
   const s = Math.sin((a * Math.PI) / 180);
   const c = Math.cos((a * Math.PI) / 180);

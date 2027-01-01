@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20.5 -3.1 440.9 440.9">
+<defs><filter id="tepi" x="-40" y="-40" width="480" height="480" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+<feComponentTransfer result="luar"><feFuncA type="linear" slope="26" intercept="-2.6"/></feComponentTransfer>
+<feFlood flood-color="#fff"/><feComposite in2="luar" operator="in" result="putih"/>
+<feMerge><feMergeNode in="putih"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter><clipPath id="kanvas"><rect x="-8" y="-8" width="416" height="408"/></clipPath></defs>
+<g filter="url(#tepi)"><g clip-path="url(#kanvas)">
+    <g transform="rotate(8 200 220)">
+      <path d="M110.2 244.8 L89.6 114.4 A18 18 0 0 1 125.1 108.8 L145.8 239.2Z M154.0 238.9 L145.5 77.2 A18 18 0 0 1 181.5 75.3 L190.0 237.1Z M198.0 241.1 L206.3 83.3 A18 18 0 0 1 242.2 85.2 L234.0 242.9Z M240.3 240.9 L262.5 114.8 A18 18 0 0 1 298.0 121.1 L275.7 247.1Z M112 226 C112 214 282 214 282 226 L284 306 C284 350 252 380 204 380 C160 380 132 356 118 322Z M128 318 L68 254 C50 234 76 208 98 226 L146 268Z" fill="#F6C197" stroke="#2A2238" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M110.2 244.8 L89.6 114.4 A18 18 0 0 1 125.1 108.8 L145.8 239.2Z M154.0 238.9 L145.5 77.2 A18 18 0 0 1 181.5 75.3 L190.0 237.1Z M198.0 241.1 L206.3 83.3 A18 18 0 0 1 242.2 85.2 L234.0 242.9Z M240.3 240.9 L262.5 114.8 A18 18 0 0 1 298.0 121.1 L275.7 247.1Z M112 226 C112 214 282 214 282 226 L284 306 C284 350 252 380 204 380 C160 380 132 356 118 322Z M128 318 L68 254 C50 234 76 208 98 226 L146 268Z" fill="#F6C197"/>
+      <path d="M150 292 Q196 262 246 288 M150 322 Q176 300 204 302" fill="none" stroke="#E9A878" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    
+  <g transform="translate(338 118) rotate(52) scale(1)">
+    <path d="M0 -26 V-54" transform="rotate(-34)" fill="none" stroke="#2A2238" stroke-width="21" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(0)" fill="none" stroke="#2A2238" stroke-width="21" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(34)" fill="none" stroke="#2A2238" stroke-width="21" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M0 -26 V-54" transform="rotate(-34)" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(0)" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(34)" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(62 138) rotate(-56) scale(1)">
+    <path d="M0 -26 V-54" transform="rotate(-34)" fill="none" stroke="#2A2238" stroke-width="21" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(0)" fill="none" stroke="#2A2238" stroke-width="21" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(34)" fill="none" stroke="#2A2238" stroke-width="21" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M0 -26 V-54" transform="rotate(-34)" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(0)" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(34)" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></g></g></svg>

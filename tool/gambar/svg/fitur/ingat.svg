@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4.4 13.7 397.7 397.7">
+<defs><filter id="tepi" x="-40" y="-40" width="480" height="480" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+<feComponentTransfer result="luar"><feFuncA type="linear" slope="26" intercept="-2.6"/></feComponentTransfer>
+<feFlood flood-color="#fff"/><feComposite in2="luar" operator="in" result="putih"/>
+<feMerge><feMergeNode in="putih"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter><clipPath id="kanvas"><rect x="-8" y="-8" width="416" height="408"/></clipPath></defs>
+<g filter="url(#tepi)"><g clip-path="url(#kanvas)">
+    <path d="M112 268 C60 270 28 236 34 196 C14 158 42 112 86 112 C96 66 152 42 196 66 C234 28 304 40 322 88 C368 92 392 138 372 178 C386 224 348 266 300 262 C270 294 220 294 196 272 C172 292 134 290 112 268Z" fill="#FFFFFF" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="106" cy="322" r="25" fill="#FFFFFF" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><circle cx="54" cy="368" r="14" fill="#FFFFFF" stroke="#2A2238" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M204 118 C230 102 282 112 280 170 C278 216 246 244 224 240 C212 236 198 236 186 240 C162 244 130 216 128 170 C126 112 178 102 204 118Z" fill="#FF6B57" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M152 156 Q154 138 170 134" fill="none" stroke="#FFB0A3" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M204 118 Q202 96 212 80" fill="none" stroke="#2A2238" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M216 94 C222 70 250 66 266 74 C260 96 236 104 216 94Z" fill="#5DBB46" stroke="#2A2238" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg>

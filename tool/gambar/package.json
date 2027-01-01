@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "buat": "node buat.mjs ../../assets/images svg"
+    "buat": "node buat.mjs ../../assets/images svg ../../android/app/src/main/res"
   },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2"
