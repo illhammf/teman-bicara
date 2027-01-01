@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sama dengan AppColors.primary: ikon, layar pembuka, dan splash. -->
+    <color name="ungu_teman">#6C4CE0</color>
+</resources>
