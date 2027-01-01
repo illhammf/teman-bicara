@@ -7,13 +7,13 @@ Terakhir diperbarui: 2026-12-31 (tampilan baru SimbolKu). Isi berasal dari pemba
 ```text
 lib/                          (± 15.100 baris Dart)
 ├── main.dart                 inisialisasi + root app + listener alarm
-├── constants/                palet, tema Teman Bicara, warna kartu per peran, variabel env
+├── constants/                palet, tema, warna dan gambar per fitur, warna kartu per peran, variabel env
 ├── models/                   8 file model
 ├── services/                 17 file service (akses Supabase / lokal / notifikasi)
 ├── screens/                  layar utama + auth/
 ├── pages/                    simbolku_page.dart
 ├── utils/                    penyusun kalimat, gambar dan ikon kartu, validasi, UUID
-├── widgets/                  papan bicara (kartu, tab, strip kalimat), logo, nama aplikasi, hasil simpan
+├── widgets/                  papan bicara, maskot, balon bicara, animasi, dan komponen bersama lain
 └── features/
     ├── ingatku/              data / domain / presentation (berlapis)
     └── isyaratku/            providers / services / screens / widgets
@@ -22,7 +22,7 @@ assets/                       audio, fonts (Nunito), images, ml (model TFLite SI
 tool/gambar/                  pembuat logo dan gambar kartu (Node.js, tidak ikut ke aplikasi)
 ```
 
-`test/` berisi test konfigurasi, inisialisasi, mode offline, autentikasi (`test/auth/`), profil anak dan riwayat (`test/services/`, `test/widgets/`), papan bicara (`test/simbolku/`, memakai isi `supabase/seed.sql`), serta aturan sumber kode (`test/app/source_rules_test.dart`). Server palsu: `test/support/fake_auth.dart` dan `fake_backend.dart` (SDK asli, hanya lapisan HTTP yang diganti). Skema database ada di `supabase/` (Tahap 03C-1). Belum ada CI.
+`test/` berisi test konfigurasi, inisialisasi, mode offline, autentikasi (`test/auth/`), profil anak dan riwayat (`test/services/`, `test/widgets/`), papan bicara (`test/simbolku/`, memakai isi `supabase/seed.sql`), kuis (`test/ingatku/`), semua layar di tiga ukuran (`test/app/all_screens_test.dart`), serta aturan sumber kode (`test/app/source_rules_test.dart`). Server palsu: `test/support/fake_auth.dart` dan `fake_backend.dart` (SDK asli, hanya lapisan HTTP yang diganti). Skema database ada di `supabase/` (Tahap 03C-1). Belum ada CI.
 
 ## 2. Pola arsitektur
 

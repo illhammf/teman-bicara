@@ -1,8 +1,8 @@
 # Progress Teman Bicara
 
-Terakhir diperbarui: 2026-12-31. Rincian desain ada di `DESAIN_TEMAN_BICARA.md`, catatan teknis di `DEVELOPMENT_LOG.md`.
+Terakhir diperbarui: 2027-01-01. Rincian desain ada di `DESAIN_TEMAN_BICARA.md`, catatan teknis di `DEVELOPMENT_LOG.md`.
 
-**Posisi sekarang:** Tahap 1, menunggu persetujuan gaya 6 kartu contoh.
+**Posisi sekarang:** semua layar sudah memakai gaya baru di kode (Tahap 2). Berikutnya: dicoba di HP, lalu 30 gambar kartu sisanya.
 
 ## Tahap 1: SimbolKu
 
@@ -18,10 +18,15 @@ Terakhir diperbarui: 2026-12-31. Rincian desain ada di `DESAIN_TEMAN_BICARA.md`,
 
 ## Tahap 2: layar lain
 
-- [ ] Warna dan huruf baru di semua layar
-- [ ] Ikon aplikasi di HP
-- [ ] Ikon menu Home
-- [ ] Splash dan gambar onboarding
+- [x] Warna, huruf, dan bentuk baru di semua layar
+- [x] Ikon aplikasi di HP Android
+- [x] Gambar fitur di Beranda
+- [x] Splash dan gambar perkenalan
+- [x] Maskot dan animasi
+- [ ] Dicoba di HP
+- [ ] Ikon aplikasi di iOS dan web
+
+![Tampilan semua layar](images/tampilan_semua_layar.png)
 
 ## Kartu bergambar: 6 dari 36
 
@@ -67,18 +72,92 @@ git add docs
 git commit -m "docs: tambah desain dan progress Teman Bicara"
 ```
 
-### Perbaikan `flutter run` (2026-12-31)
+### Perbaikan `flutter run` (2026-12-31): sudah di-commit
 
-- [ ] **5. Abaikan cache Gradle**
+- [x] **5. Abaikan cache Gradle**
 
 ```bash
 git add .gitignore
 git commit -m "chore: abaikan folder cache .gradle"
 ```
 
-- [ ] **6. Dokumentasi**
+- [x] **6. Dokumentasi**
 
 ```bash
 git add docs
 git commit -m "docs: catat perbaikan build Gradle"
+```
+
+### Tahap 2: semua layar (2027-01-01)
+
+Urutannya penting: nomor 14 mengambil sisa `lib/screens` yang belum masuk nomor 10, 11, dan 13. Aplikasi baru lengkap setelah nomor 14.
+
+- [ ] **7. Gambar fitur, maskot, dan perkenalan**
+
+```bash
+git add tool/gambar assets/images pubspec.yaml
+git commit -m "feat: tambah gambar fitur, maskot, dan perkenalan"
+```
+
+- [ ] **8. Ikon aplikasi Android**
+
+```bash
+git add android/app/src/main/res
+git commit -m "feat: ganti ikon aplikasi dan layar buka Android"
+```
+
+- [ ] **9. Tema dan komponen bersama**
+
+```bash
+git add lib/constants lib/widgets lib/main.dart
+git commit -m "feat: tambah tema, maskot, balon bicara, dan animasi"
+```
+
+- [ ] **10. Layar awal dan Beranda**
+
+```bash
+git add lib/screens/splash_screen.dart lib/screens/onboarding_screen.dart lib/screens/auth lib/screens/child_gate_screen.dart lib/screens/welcome_profile_screen.dart lib/screens/pilih_anak_screen.dart lib/screens/home_screen.dart
+git commit -m "feat: tampilan baru layar awal, masuk, dan Beranda"
+```
+
+- [ ] **11. SimbolKu, IsyaratKu, EkspresiKu, CaptionKu**
+
+```bash
+git add lib/pages lib/features/isyaratku lib/screens/ekspresiku_screen.dart lib/screens/captionku_screen.dart
+git commit -m "feat: tampilan baru fitur komunikasi"
+```
+
+- [ ] **12. IngatKu**
+
+```bash
+git add lib/features/ingatku
+git commit -m "feat: tampilan baru IngatKu dan perbaiki main lagi di kuis"
+```
+
+- [ ] **13. JadwalKu dan layar alarm**
+
+```bash
+git add lib/screens/jadwalku_screen.dart lib/screens/alarm_ring_screen.dart
+git commit -m "feat: tampilan baru JadwalKu dan layar alarm"
+```
+
+- [ ] **14. Riwayat, BantuanKu, Profil, dan halaman info**
+
+```bash
+git add lib/screens
+git commit -m "feat: tampilan baru Riwayat, BantuanKu, Profil, dan halaman info"
+```
+
+- [ ] **15. Test**
+
+```bash
+git add test
+git commit -m "test: uji semua layar, kuis, dan komponen baru"
+```
+
+- [ ] **16. Dokumentasi**
+
+```bash
+git add docs
+git commit -m "docs: catat tampilan baru semua layar"
 ```

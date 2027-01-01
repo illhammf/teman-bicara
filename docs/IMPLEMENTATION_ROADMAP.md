@@ -1,6 +1,6 @@
 # InkuSense — Roadmap Implementasi
 
-Terakhir diperbarui: 2026-12-31. Status: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETED.
+Terakhir diperbarui: 2027-01-01. Status: NOT STARTED, IN PROGRESS, BLOCKED, COMPLETED.
 
 | Tahap | Nama | Prioritas | Bergantung pada | Status |
 |---|---|---|---|---|
@@ -16,6 +16,8 @@ Terakhir diperbarui: 2026-12-31. Status: NOT STARTED, IN PROGRESS, BLOCKED, COMP
 | 09 | Rekomendasi AI (opsional) | P3 | 08 + data & persetujuan | NOT STARTED |
 | 10 | Kesiapan penelitian | P2 | 03, 05 | NOT STARTED |
 | 11 | Rilis Play Store | P2 | 02, 05, 07 | NOT STARTED |
+
+Catatan 2027-01-01: gaya Teman Bicara sudah diterapkan ke semua layar, termasuk ikon aplikasi Android. Belum diuji di HP.
 
 Catatan 2026-12-31 (Bu Qori): tampilan baru dikerjakan dalam dua tahap, SimbolKu lebih dulu. Status terbarunya di `PROGRESS.md`, desainnya di `DESAIN_TEMAN_BICARA.md`.
 

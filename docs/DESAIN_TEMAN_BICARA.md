@@ -1,6 +1,6 @@
 # Desain Tampilan Teman Bicara
 
-Ditulis: 2026-12-31. Status: disetujui 2026-12-31. Kemajuan pengerjaan ada di `PROGRESS.md`.
+Ditulis: 2026-12-31, diperbarui 2027-01-01. Status: disetujui 2026-12-31. Kemajuan pengerjaan ada di `PROGRESS.md`.
 
 ## 1. Tujuan
 
@@ -39,7 +39,8 @@ Warna kartu ditentukan oleh `color_role` di database, jadi beberapa kartu berbed
 
 ## 4. Logo dan huruf
 
-- Logo: dua balon bicara yang tersenyum dan bersentuhan, ungu dan kuning. Balonnya juga menjadi maskot di layar memuat dan layar kosong.
+- Logo: dua balon bicara yang tersenyum dan bersentuhan, ungu dan kuning. Balonnya juga menjadi maskot di semua layar.
+- Ikon aplikasi Android: logo di atas latar ungu. Ikon iOS dan web belum diganti.
 - Huruf: Nunito (SIL Open Font License 1.1), disertakan di `assets/fonts/` sehingga tidak perlu internet.
 
 ![Logo dan contoh kartu](images/contoh_gambar_baru.png)
@@ -78,7 +79,51 @@ Papan SimbolKu dengan tampilan baru:
 
 Di mockup, BAB dan toilet memakai gambar yang sama, begitu juga beberapa pasangan lain. Di sini setiap kartu dibuat berbeda supaya anak bisa membedakannya.
 
-## 6. Tahap pengerjaan
+## 6. Gaya semua layar
+
+Ciri utamanya balon bicara bergaris tepi tebal: maskot menyapa, menjelaskan layar kosong, dan memberi selamat lewat balon itu.
+
+![Tampilan semua layar](images/tampilan_semua_layar.png)
+
+Setiap fitur punya satu warna dan satu gambar, dipakai di Beranda, judul layar, Riwayat, dan InformasiKu. Semuanya diatur di `lib/constants/feature_style.dart`.
+
+| Fitur | Gambar | Warna |
+|---|---|---|
+| SimbolKu | dua kartu | ungu |
+| IsyaratKu | telapak tangan | toska |
+| CaptionKu | mikrofon dan balon teks | oranye |
+| EkspresiKu | megafon | biru |
+| IngatKu | apel di balon pikiran | hijau |
+| JadwalKu | jam weker | kuning |
+
+Komponen bersama ada di `lib/widgets/`. Layar baru sebaiknya memakai ini, bukan membuat sendiri:
+
+| Komponen | Guna |
+|---|---|
+| `TemanAppBar`, `TemanNavBar` | judul layar dan menu bawah |
+| `TemanMaskot` | maskot hidup yang mengobrol |
+| `SpeechBubble` | balon bicara |
+| `TemanMessage` | layar kosong (maskot tidur) atau gagal (maskot cemas), dengan pesan dan tombol |
+| `StickerBox`, `PictureTile` | kartu dengan alas tebal, kotak gambar |
+| `InfoSection` | bagian di halaman info |
+| `TemanProgressBar` | kemajuan belajar dan kuis |
+
+Warna tidak ditulis langsung di layar; ambil dari `AppColors` atau `FeatureStyle`. `test/app/look_test.dart` gagal bila warna lama InkuSense muncul lagi.
+
+## 7. Animasi
+
+| Animasi | Di mana | Kapan |
+|---|---|---|
+| Dua balon maskot membal masuk lalu mengobrol bergantian | Beranda, masuk, hasil kuis, CaptionKu, EkspresiKu, alarm | saat muncul dan saat maskotnya diketuk; terus-menerus saat memuat, membacakan, atau alarm |
+| `PopIn`: isi layar muncul berurutan | saat layar dibuka | sekali |
+| `Bouncy`: memantul saat ditekan | kartu dan tombol | setiap ketukan |
+| `ConfettiBurst` | jawaban kuis benar, skor 70 ke atas | sekali |
+| Skor menghitung naik | hasil kuis | sekali |
+| Jam weker bergoyang | layar alarm | sampai dimatikan |
+
+Semua animasi berhenti bila "Hapus animasi" dinyalakan di pengaturan aksesibilitas HP, karena sebagian anak terganggu oleh gerakan.
+
+## 8. Tahap pengerjaan
 
 **Tahap 1: SimbolKu**
 1. Logo, 6 kartu contoh, palet, huruf, dan tampilan SimbolKu.
@@ -86,5 +131,5 @@ Di mockup, BAB dan toilet memakai gambar yang sama, begitu juga beberapa pasanga
 3. Tiga puluh kartu sisanya.
 
 **Tahap 2: layar lain**
-1. Warna dan huruf dipindahkan ke tema aplikasi, lalu diterapkan ke layar lain (±30 file).
-2. Ikon aplikasi, ikon menu Home, splash, dan gambar onboarding.
+1. Warna dan huruf dipindahkan ke tema aplikasi, lalu diterapkan ke semua layar. Selesai di kode 2027-01-01.
+2. Ikon aplikasi, ikon menu Home, splash, dan gambar onboarding. Selesai untuk Android 2027-01-01.

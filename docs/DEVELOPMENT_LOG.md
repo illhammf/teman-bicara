@@ -645,3 +645,37 @@ Mengikuti `DESAIN_TEMAN_BICARA.md`. Database, seed, alarm, dan deteksi isyarat t
 - **Perbaikan:** kepemilikan file build di SDK dan proyek dikembalikan ke akun pengguna. Tidak ada file yang dihapus.
 - **`.gitignore`:** aturan `android/.gradle/` diperluas menjadi `.gradle/`, sehingga cache Gradle di `plugins/` tidak lagi muncul sebagai file baru.
 - **Hasil:** build debug berhasil, dan APK-nya memuat 6 gambar kartu, logo, dan font baru. Belum dijalankan di HP.
+
+## 2027-01-01 — Tampilan baru Teman Bicara di semua layar
+
+Permintaan pengguna: gaya baru sebelumnya hanya terasa di SimbolKu, jadi sekarang diterapkan ke seluruh aplikasi, lengkap dengan animasi. Rinciannya di `DESAIN_TEMAN_BICARA.md` bagian 6 dan 7.
+
+Tidak diubah: database, seed, logika alarm, dan logika deteksi isyarat. Tidak ada gambar lama yang dihapus. Tidak ada staging, commit, atau push; perintahnya ada di `PROGRESS.md`.
+
+### Yang dikerjakan
+- **Gambar baru:** enam fitur, Belajar, Latihan, enam bagian maskot, tiga gambar perkenalan, dan ikon aplikasi Android. Semuanya digambar lewat kode di `tool/gambar/`.
+- **Semua layar** memakai tema yang sama: dari splash sampai halaman info, termasuk layar alarm.
+- **Animasi:** maskot mengobrol, isi layar muncul berurutan, tombol memantul, dan konfeti di kuis. Semuanya berhenti bila HP diatur tanpa animasi.
+- **Kuis IngatKu:** jawaban salah sekarang menampilkan jawaban yang benar.
+- **Layar alarm:** tombol "Oke, siap!" selalu terlihat, juga di HP kecil.
+
+### Bug lama yang ikut diperbaiki
+- Kuis: tombol "Ambil Ulang" selalu error karena memakai layar yang sudah ditutup. Sekarang "Main lagi" membuka kuis baru.
+
+### Hasil uji
+- `flutter test`: **425/425 lulus** (sebelumnya 300). `test/app/all_screens_test.dart` membuka 35 layar dan keadaan di HP biasa (412×915), HP kecil (320×568), dan huruf 2×, lalu gagal bila ada error atau isi yang meluber.
+- `flutter analyze`: 6 info `deprecated_member_use` (sebelumnya 47). Tidak ada error atau warning.
+- Build APK debug berhasil, dan semua gambar baru, font, serta model isyarat ada di dalamnya.
+- **Belum diuji di HP.** Yang hanya terbukti di HP: kelancaran animasi, suara, kamera, dan bunyi alarm.
+
+### Langkah uji di HP
+Jalankan `flutter run` dari awal, bukan hot reload, karena gambar dan ikon baru didaftarkan di `pubspec.yaml` dan folder Android.
+1. Ikon di daftar aplikasi: dua balon bicara di latar ungu.
+2. Buka setiap menu di Beranda. Semuanya memakai gaya baru dan animasinya lancar.
+3. IngatKu, Latihan: jawab satu benar dan satu salah, selesaikan, lalu ketuk "Main lagi".
+4. JadwalKu: buat jadwal dua menit lagi, kunci HP, dan tunggu alarmnya. Matikan dengan "Oke, siap!".
+5. IsyaratKu: pastikan kamera dan deteksi tetap bekerja.
+6. Login dan Riwayat baru bisa diuji setelah project Supabase aktif lagi (`KNOWN_ISSUES.md` M-28).
+
+### Berikutnya
+- 30 gambar kartu sisanya.
