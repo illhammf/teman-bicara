@@ -3,11 +3,11 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
-import '../constants/card_role_colors.dart';
 import '../models/simbol_model.dart';
 import '../services/board_speaker.dart';
 import '../services/riwayat_service.dart';
 import '../services/simbolku_service.dart';
+import '../services/sound_fx.dart';
 import '../utils/sentence_composer.dart';
 import '../widgets/category_chip.dart';
 import '../widgets/fit_label.dart';
@@ -16,7 +16,7 @@ import '../widgets/sentence_strip.dart';
 import '../widgets/simbol_card.dart';
 import '../widgets/teman_app_bar.dart';
 import '../widgets/teman_logo.dart';
-import '../widgets/teman_maskot.dart';
+import '../widgets/teman_loading.dart';
 import '../widgets/teman_message.dart';
 
 /// Papan bicara (`docs/PAPAN_BICARA_PLAN.md`). Halaman ini hanya menampilkan
@@ -119,8 +119,12 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
 
   void _onCardTapped(BoardCard card) {
     _editStrip(() => _composer!.add(card));
-    // Ungkapan cepat langsung diucapkan (K2).
-    if (card.type == CardType.phrase) _ucapkan();
+    // Ungkapan cepat langsung diucapkan (K2), jadi tidak perlu bunyi lain.
+    if (card.type == CardType.phrase) {
+      _ucapkan();
+    } else {
+      SoundFx.play(Sfx.ketuk);
+    }
   }
 
   Future<void> _ucapkan() async {
@@ -198,27 +202,7 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
   /// Belum ada papan: memuat, gagal, atau kosong.
   Widget _buildStatus() {
     return switch (_status) {
-      null => const Center(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(24),
-            child: Column(
-              children: [
-                TemanMaskot(size: 150, talking: true),
-                SizedBox(height: 20),
-                CircularProgressIndicator(),
-                SizedBox(height: 16),
-                Text(
-                  'Memuat kartu…',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      null => const TemanLoading(label: 'Memuat kartu…', size: 150),
       BoardRefreshStatus.empty => TemanMessage(
           mood: MaskotMood.tidur,
           title: 'Belum ada kartu.',
@@ -298,7 +282,7 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
             onPressed: _isSaving ? null : _simpanKeHistori,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.textPrimary,
+              foregroundColor: AppColors.ink,
               minimumSize: const Size(0, 48),
               padding: const EdgeInsets.symmetric(horizontal: 12),
             ),
@@ -370,14 +354,14 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
       margin: const EdgeInsets.fromLTRB(_margin, 0, _margin, _gap),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.accentSoft,
+        color: context.colors.accentSoft,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.warning),
+        border: Border.all(color: context.colors.warning),
       ),
       child: Text(
         text,
         style: TextStyle(
-          color: CardRoleColors.of(context).label,
+          color: context.colors.textPrimary,
           fontSize: 14,
         ),
       ),
@@ -424,7 +408,7 @@ class _SimbolkuPageState extends State<SimbolkuPage> {
   /// menjadi dua baris, sehingga semuanya selalu terlihat.
   Widget _buildTabs(SentenceComposer composer) {
     return Container(
-      color: AppColors.background,
+      color: context.colors.background,
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: _margin, vertical: _gap),
       child: LayoutBuilder(

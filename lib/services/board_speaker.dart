@@ -99,9 +99,10 @@ class BoardSpeaker {
   }
 
   Future<void> _prepare() async {
-    // 0,5 = kecepatan normal di Android.
-    await _tts.setSpeechRate(0.5);
-    await _tts.setPitch(1.0);
+    // Ceria seperti teman bermain, tetapi tetap jelas: nadanya lebih tinggi dan
+    // sedikit lebih cepat. Di Android, 0,5 = kecepatan normal.
+    await _tts.setSpeechRate(0.53);
+    await _tts.setPitch(1.3);
     final voices = await _tts.getVoices;
     final voice = voices is List ? pickIndonesianVoice(voices) : null;
     _indonesianReady = voice != null && await _tts.setVoice(voice) == 1 ||
@@ -109,19 +110,34 @@ class BoardSpeaker {
   }
 }
 
-/// Suara Bahasa Indonesia yang terpasang; yang tidak butuh internet
-/// didahulukan. Null bila tidak ada.
+/// Suara Bahasa Indonesia yang terpasang. Yang tidak butuh internet
+/// didahulukan, lalu suara perempuan. Null bila tidak ada.
 Map<String, String>? pickIndonesianVoice(List<dynamic> voices) {
   final indonesian = RegExp(r'^(id|in|ind)([-_]|$)', caseSensitive: false);
-  Map<String, String>? online;
+  Map<String, String>? best;
+  var bestRank = 0;
   for (final voice in voices.whereType<Map<dynamic, dynamic>>()) {
     final name = voice['name'], locale = voice['locale'];
     if (name is! String || locale is! String) continue;
     if (!indonesian.hasMatch(locale)) continue;
     if ('${voice['features']}'.split('\t').contains('notInstalled')) continue;
-    final picked = {'name': name, 'locale': locale};
-    if (voice['network_required'] != '1') return picked;
-    online ??= picked;
+    final rank = (voice['network_required'] == '1' ? 3 : 0) + _voiceRank(name);
+    if (best == null || rank < bestRank) {
+      best = {'name': name, 'locale': locale};
+      bestRank = rank;
+    }
   }
-  return online;
+  return best;
+}
+
+/// Perempuan 0, tidak diketahui 1, laki-laki 2.
+///
+/// Android tidak memberi tahu jenis suara, jadi dikenali dari namanya. Suara
+/// Google: daftar `id.json` di github.com/readium/speech. Suara Samsung:
+/// akhiran `SMTf` dan `SMTm`.
+int _voiceRank(String name) {
+  final id = name.toLowerCase();
+  if (RegExp(r'x-id[cd](-|$)|-language$|smtf|female').hasMatch(id)) return 0;
+  if (RegExp(r'x-(ide|dfz)(-|$)|smtm|male').hasMatch(id)) return 2;
+  return 1;
 }
