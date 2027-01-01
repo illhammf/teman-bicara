@@ -5,6 +5,12 @@ import '../services/active_child_store.dart';
 import '../services/child_profile_service.dart';
 import '../services/supabase_service.dart';
 import 'welcome_profile_screen.dart';
+import '../constants/app_colors.dart';
+import '../constants/feature_style.dart';
+import '../widgets/bouncy.dart';
+import '../widgets/pop_in.dart';
+import '../widgets/sticker_box.dart';
+import '../widgets/teman_app_bar.dart';
 
 /// Memilih, mengganti, atau menambah profil anak.
 ///
@@ -118,22 +124,7 @@ class _PilihAnakScreenState extends State<PilihAnakScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF9F9F9),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        automaticallyImplyLeading: !widget.fromGate,
-        title: const Text(
-          'Profil Anak',
-          style: TextStyle(
-            color: Color(0xFF333333),
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
+      appBar: TemanAppBar(title: 'Profil Anak', showBack: !widget.fromGate),
       body: SafeArea(child: _buildBody()),
     );
   }
@@ -141,7 +132,7 @@ class _PilihAnakScreenState extends State<PilihAnakScreen> {
   Widget _buildBody() {
     if (_loading && _children == null) {
       return const Center(
-        child: CircularProgressIndicator(color: Color(0xFF2C74E3)),
+        child: CircularProgressIndicator(),
       );
     }
 
@@ -153,7 +144,7 @@ class _PilihAnakScreenState extends State<PilihAnakScreen> {
           widget.fromGate
               ? 'Pilih profil anak yang akan memakai aplikasi ini.'
               : 'Riwayat disimpan untuk profil anak yang aktif.',
-          style: const TextStyle(fontSize: 14, color: Color(0xFF555555)),
+          style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 16),
         if (_error != null) ...[
@@ -162,23 +153,36 @@ class _PilihAnakScreenState extends State<PilihAnakScreen> {
             const SizedBox(height: 12),
             Text(
               'Anak aktif tersimpan di perangkat ini: ${_active!.displayName}',
-              style: const TextStyle(fontSize: 13, color: Color(0xFF555555)),
+              style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
             ),
           ],
           const SizedBox(height: 16),
         ],
         if (children != null && children.isEmpty && _error == null)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text(
-              'Belum ada profil anak.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: Color(0xFF555555)),
-            ),
+          Column(
+            children: [
+              Image.asset(
+                'assets/images/maskot/tidur.png',
+                height: 130,
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Belum ada profil anak.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
           ),
         if (children != null)
-          for (final child in children) ...[
+          for (final (i, child) in children.indexed) ...[
             _ChildTile(
+              order: i,
               child: child,
               active: child.id == _active?.id,
               onTap: () => _select(child),
@@ -193,12 +197,7 @@ class _PilihAnakScreenState extends State<PilihAnakScreen> {
             icon: const Icon(Icons.add),
             label: Text(children.isEmpty ? 'Buat profil anak' : 'Tambah anak'),
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-              foregroundColor: const Color(0xFF2C74E3),
-              side: const BorderSide(color: Color(0xFF2C74E3), width: 1.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
+              minimumSize: const Size.fromHeight(56),
             ),
           ),
         ],
@@ -216,11 +215,13 @@ class _PilihAnakScreenState extends State<PilihAnakScreen> {
 }
 
 class _ChildTile extends StatelessWidget {
+  final int order;
   final ChildProfile child;
   final bool active;
   final VoidCallback onTap;
 
   const _ChildTile({
+    required this.order,
     required this.child,
     required this.active,
     required this.onTap,
@@ -228,49 +229,57 @@ class _ChildTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+    final colors = FeatureStyle.values;
+    return PopIn(
+      order: order,
+      child: Bouncy(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: active ? const Color(0xFF2C74E3) : Colors.grey.shade300,
-              width: 1.5,
-            ),
+          padding: const EdgeInsets.all(14),
+          decoration: stickerBox(
+            edge: active ? AppColors.primary : AppColors.line,
           ),
           child: Row(
             children: [
-              const CircleAvatar(
-                backgroundColor: Color(0xFFF0F5FF),
-                child: Icon(Icons.child_care, color: Color(0xFF2C74E3)),
+              PictureTile(
+                color: colors[order % colors.length].color,
+                icon: Icons.face_rounded,
+                size: 56,
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   child.displayName,
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF333333),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
               if (active)
-                const Text(
-                  'Aktif',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2C74E3),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'Aktif',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
                   ),
                 )
               else
-                const Icon(Icons.chevron_right, color: Colors.grey),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 28,
+                  color: AppColors.textSecondary,
+                ),
             ],
           ),
         ),
@@ -290,13 +299,13 @@ class _ErrorBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFEBEE),
+        color: AppColors.dangerSoft,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(message, style: const TextStyle(color: Color(0xFFC62828))),
+          Text(message, style: const TextStyle(color: AppColors.danger)),
           const SizedBox(height: 8),
           TextButton(onPressed: onRetry, child: const Text('Coba lagi')),
         ],

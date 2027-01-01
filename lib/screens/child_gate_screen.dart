@@ -5,7 +5,8 @@ import '../services/child_gate.dart';
 import 'home_screen.dart';
 import 'pilih_anak_screen.dart';
 import 'welcome_profile_screen.dart';
-import '../widgets/app_name_text.dart';
+import '../constants/app_colors.dart';
+import '../widgets/teman_maskot.dart';
 
 /// Layar singkat setelah login: memastikan ada anak aktif, lalu ke Home.
 ///
@@ -98,26 +99,26 @@ class _ChildGateScreenState extends State<ChildGateScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
+    return const Scaffold(
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(32),
+            padding: EdgeInsets.all(32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(
-                  height: 160,
-                  child: Center(child: AppNameText()),
-                ),
-                const SizedBox(height: 24),
-                const CircularProgressIndicator(color: Color(0xFF2C74E3)),
-                const SizedBox(height: 16),
-                const Text(
+                TemanMaskot(size: 170, talking: true),
+                SizedBox(height: 28),
+                CircularProgressIndicator(),
+                SizedBox(height: 16),
+                Text(
                   'Menyiapkan profil anak…',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 15, color: Color(0xFF555555)),
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),

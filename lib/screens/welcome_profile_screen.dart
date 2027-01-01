@@ -5,7 +5,9 @@ import '../models/child_profile.dart';
 import '../services/active_child_store.dart';
 import '../services/child_profile_service.dart';
 import '../services/supabase_service.dart';
-import '../widgets/app_name_text.dart';
+import '../constants/app_colors.dart';
+import '../widgets/speech_bubble.dart';
+import '../widgets/teman_maskot.dart';
 
 /// Layar membuat profil anak. Hanya meminta nama panggilan: tanpa usia atau
 /// diagnosis (`DATABASE_DESIGN.md` 6.1).
@@ -124,7 +126,7 @@ class _WelcomeProfileScreenState extends State<WelcomeProfileScreen> {
       _setBusy(
         false,
         message: 'Koneksi terputus. Belum bisa dipastikan apakah profil sudah '
-            'tersimpan. Periksa koneksi, lalu ketuk PERIKSA ULANG.',
+            'tersimpan. Periksa koneksi, lalu ketuk Periksa ulang.',
       );
     }
   }
@@ -141,16 +143,17 @@ class _WelcomeProfileScreenState extends State<WelcomeProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       // Layar mengecil saat keyboard muncul; isi digulir dari bawah sehingga
       // kolom nama dan tombol tetap terlihat di atas keyboard.
       resizeToAvoidBottomInset: true,
       body: SafeArea(
+        // Panel ungu sampai ke tepi bawah layar.
+        bottom: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-            final logoSize = (constraints.maxHeight * 0.28).clamp(0.0, 200.0);
-            final showLogo = !keyboardOpen && logoSize >= 72;
+            final mascotSize = (constraints.maxHeight * 0.26).clamp(0.0, 190.0);
+            final showMascot = !keyboardOpen && mascotSize >= 72;
 
             return SingleChildScrollView(
               reverse: true,
@@ -169,22 +172,25 @@ class _WelcomeProfileScreenState extends State<WelcomeProfileScreen> {
                         ),
                         child: Column(
                           children: [
-                            const Text(
-                              'Kenalan Dulu Yuk!',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black87,
-                                letterSpacing: 0.5,
+                            const SpeechBubble(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 22,
+                                vertical: 14,
+                              ),
+                              child: Text(
+                                'Kenalan dulu, yuk!',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 26,
+                                  height: 1.15,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
                             ),
-                            if (showLogo) ...[
-                              const SizedBox(height: 16),
-                              SizedBox(
-                                height: logoSize,
-                                child: const Center(child: AppNameText()),
-                              ),
+                            if (showMascot) ...[
+                              const SizedBox(height: 8),
+                              TemanMaskot(size: mascotSize, onTap: () {}),
                             ],
                           ],
                         ),
@@ -245,17 +251,15 @@ class _BottomCard extends StatelessWidget {
     final gap = compact ? 12.0 : 24.0;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(30, compact ? 20 : 40, 30, compact ? 8 : 24),
+      padding: EdgeInsets.fromLTRB(
+        28,
+        compact ? 20 : 32,
+        28,
+        (compact ? 8 : 20) + MediaQuery.paddingOf(context).bottom,
+      ),
       decoration: const BoxDecoration(
-        color: Color(0xFF3B82F6), // Biru Terang InkuSense
-        borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            offset: Offset(0, -5),
-          ),
-        ],
+        color: AppColors.primary,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
       ),
       child: Form(
         key: formKey,
@@ -280,29 +284,20 @@ class _BottomCard extends StatelessWidget {
                 ),
               ],
               validator: ChildProfileService.validateName,
-              style: const TextStyle(color: Colors.white, fontSize: 16),
-              cursorColor: Colors.white,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
               decoration: const InputDecoration(
-                labelText: 'Nama panggilan anak',
-                labelStyle: TextStyle(color: Colors.white70, fontSize: 15),
-                enabledBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.white54),
+                hintText: 'Nama panggilan anak',
+                prefixIcon: Icon(Icons.face_rounded),
+                // Di atas latar ungu, pesan salah isi berwarna putih.
+                errorStyle: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                 ),
-                disabledBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.white38),
-                ),
-                focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.white, width: 2),
-                ),
-                errorBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.orangeAccent),
-                ),
-                focusedErrorBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.orangeAccent, width: 2),
-                ),
-                errorStyle: TextStyle(color: Colors.white, fontSize: 12),
-                errorMaxLines: 3,
-                contentPadding: EdgeInsets.only(bottom: 8),
               ),
             ),
             if (message != null) ...[
@@ -310,7 +305,7 @@ class _BottomCard extends StatelessWidget {
               Text(
                 message!,
                 key: const Key('child_form_message'),
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: const TextStyle(color: Colors.white, fontSize: 15),
               ),
             ],
             SizedBox(height: gap),
@@ -320,14 +315,8 @@ class _BottomCard extends StatelessWidget {
                 key: const Key('child_save_button'),
                 onPressed: busy ? null : (mustCheckAgain ? onCheckAgain : onSimpan),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1A3A8C), // Biru Gelap
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: const Color(0xFF1A3A8C).withValues(alpha: 0.6),
-                  disabledForegroundColor: Colors.white70,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  elevation: 2,
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: AppColors.textPrimary,
                 ),
                 child: busy
                     ? const SizedBox(
@@ -335,17 +324,12 @@ class _BottomCard extends StatelessWidget {
                         height: 24,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.5,
-                          color: Colors.white,
                         ),
                       )
                     : Text(
-                        mustCheckAgain ? 'PERIKSA ULANG' : 'SIMPAN',
+                        mustCheckAgain ? 'Periksa ulang' : 'Simpan',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 2.0,
-                        ),
+                        style: const TextStyle(fontSize: 18),
                       ),
               ),
             ),

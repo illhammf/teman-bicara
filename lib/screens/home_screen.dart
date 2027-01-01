@@ -15,7 +15,15 @@ import '../services/backend_status.dart';
 import '../models/child_profile.dart';
 import '../services/child_gate.dart';
 import 'child_gate_screen.dart';
-import '../widgets/app_name_text.dart';
+import '../constants/app_colors.dart';
+import '../constants/feature_style.dart';
+import '../widgets/bouncy.dart';
+import '../widgets/pop_in.dart';
+import '../widgets/speech_bubble.dart';
+import '../widgets/sticker_box.dart';
+import '../widgets/teman_maskot.dart';
+import '../widgets/teman_nav_bar.dart';
+import '../widgets/user_avatar.dart';
 
 class HomeScreen extends StatefulWidget {
   final String nama;
@@ -58,354 +66,112 @@ class _HomeScreenState extends State<HomeScreen> {
     ));
   }
 
-  @override
-  Widget build(BuildContext context) {
-    // -----------------------------------------------------------
-    // KUMPULAN PATH GAMBAR - Ganti nama file di sini sesuai asetmu
-    // -----------------------------------------------------------
-    // Path Icon Menu (Jika ingin menggunakan gambar PNG/SVG sendiri)
-    const String iconEkspresi = 'assets/images/icon_ekspresi.png';
-    const String iconCaption = 'assets/images/icon_caption.png';
-    const String iconIsyarat = 'assets/images/icon_isyarat.png';
-    const String iconIngat = 'assets/images/icon_ingat.png';
-    const String iconSimbol = 'assets/images/icon_simbol.png';
-    const String iconJadwal = 'assets/images/icon_jadwal.png';
-    // -----------------------------------------------------------
-    
-    final Map<String, dynamic> userMeta =
-        BackendStatus.isSupabaseAvailable
-            ? ProfileService().getUserMetadata()
-            : {};
+  void _selectTab(int index) => setState(() => _currentIndex = index);
 
-    final String avatarUrl =
-        userMeta['avatar_url']?.toString() ?? '';
-
-    final String fullName =
-        userMeta['full_name']?.toString().isNotEmpty == true
-            ? userMeta['full_name'].toString()
-            : widget.nama;
-
-    final String finalAvatarPath = avatarUrl.isNotEmpty
-        ? avatarUrl
-        : 'assets/images/avatar_user.png';
-
-    // Menggunakan MediaQuery untuk responsive
-    final screenWidth = MediaQuery.of(context).size.width;
-    final horizontalPadding = screenWidth < 360 ? 16.0 : 24.0;
-
-    // Jika index == 1 (Riwayat), tampilkan RiwayatScreen
-    if (_currentIndex == 1) {
-      return RiwayatScreen(
-        onNavigateHome: () {
-          setState(() {
-            _currentIndex = 0;
-          });
-        },
-        onNavigate: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-      );
-    }
-
-    // Jika index == 2 (BantuanKu), tampilkan BantuankuScreen
-    if (_currentIndex == 2) {
-      return BantuankuScreen(
-        onNavigateHome: () {
-          setState(() {
-            _currentIndex = 0;
-          });
-        },
-        onNavigate: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-      );
-    }
-
-    // Jika index == 3 (Profile), tampilkan ProfileScreen langsung
-    if (_currentIndex == 3) {
-      return ProfileScreen(
-        onNavigateHome: () {
-          setState(() {
-            _currentIndex = 0;
-          });
-        },
-        onNavigate: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-      );
-    }
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9), // Warna background abu-abu sangat terang
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-
-              // 1. TOP BAR
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Flexible(
-                    child: SizedBox(
-                      height: screenWidth < 360 ? 55 : 75,
-                      child: const Align(
-                        alignment: Alignment.centerLeft,
-                        child: AppNameText(fontSize: 28),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () {
-                      SystemNavigator.pop();
-                    },
-                    icon: const Icon(Icons.logout_outlined, size: 28, color: Colors.black87),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              // 2. GREETING SECTION
-              Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(30),
-                    child: Image.asset(
-                      finalAvatarPath,
-                      filterQuality: FilterQuality.high,
-                      width: 50,
-                      height: 50,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const CircleAvatar(
-                        radius: 25,
-                        backgroundColor: Color(0xFFE0E7FF),
-                        child: Icon(Icons.person, color: Color(0xFF3B82F6), size: 30),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Flexible(
-                    child: Text(
-                      'Hi, $fullName!',
-                      style: TextStyle(
-                        fontSize: screenWidth < 360 ? 18 : 22,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF333333),
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Selamat datang di Teman Bicara',
-                style: TextStyle(
-                  color: Color(0xFF4A4A4A), 
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // 3. BANNER UTAMA (HERO)
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(screenWidth < 360 ? 14 : 20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2C74E3), // Warna biru sesuai desain
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 5,
-                      child: SizedBox(
-                        height: screenWidth < 360 ? 90 : 120,
-                        child: const Center(
-                          child: AppNameText(color: Colors.white),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      flex: 6,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Kenali fitur utama\nTeman Bicara untuk\nmemudahkan komunikasi\ndan aktivitas harian.',
-                            style: TextStyle(
-                              color: Colors.white, 
-                              fontSize: screenWidth < 360 ? 10 : 12,
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          ElevatedButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const InformasikuScreen(),
-                                ),
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.black, // Tombol hitam
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                              minimumSize: const Size(0, 36),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                            child: const Text('Lihat Selengkapnya',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 32),
-
-              // 4. GRID FITUR
-              const Text(
-                'Fitur',
-                style: TextStyle(
-                  fontSize: 24, 
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF4A4A4A),
-                ),
-              ),
-              const SizedBox(height: 24),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  // Responsive grid: ukuran icon menyesuaikan lebar layar
-                  final itemWidth = (constraints.maxWidth - 32) / 3;
-                  final itemHeight = itemWidth * 1.25;
-                  return GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 24,
-                    crossAxisSpacing: 16,
-                    childAspectRatio: itemWidth / itemHeight,
-                    children: [
-                      _buildMenuImage('IsyaratKu', iconIsyarat, context),
-                      _buildMenuImage('CaptionKu', iconCaption, context),
-                      _buildMenuImage('Ekspresiku', iconEkspresi, context),
-                      _buildMenuImage('IngatKu', iconIngat, context),
-                      _buildMenuImage('SimbolKu', iconSimbol, context),
-                      _buildMenuImage('JadwalKu', iconJadwal, context),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 32),
-            ],
-          ),
-        ),
-      ),
-      
-      // 5. BOTTOM NAVIGATION BAR
-      bottomNavigationBar: _buildBottomNav(),
-    );
+  void _open(Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
-  Widget _buildBottomNav() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF2B2B36), // Warna gelap abu-abu kehitaman
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
+  void _openFeature(FeatureStyle feature) => _open(switch (feature) {
+        FeatureStyle.simbolKu => const SimbolkuPage(),
+        FeatureStyle.isyaratKu => const IsyaratkuScreen(),
+        FeatureStyle.captionKu => const CaptionkuScreen(),
+        FeatureStyle.ekspresiKu => const EkspresikuScreen(),
+        FeatureStyle.ingatKu => const IngatkuDashboardScreen(),
+        FeatureStyle.jadwalKu => const JadwalkuScreen(),
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: AnimatedSwitcher(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
+        child: KeyedSubtree(
+          key: ValueKey(_currentIndex),
+          child: switch (_currentIndex) {
+            1 => const RiwayatScreen(),
+            2 => const BantuankuScreen(),
+            3 => const ProfileScreen(),
+            _ => _HomeTab(
+                fallbackName: widget.nama,
+                onOpenFeature: _openFeature,
+                onOpenInfo: () => _open(const InformasikuScreen()),
+              ),
+          },
         ),
       ),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
-        ),
-        child: BottomNavigationBar(
-          backgroundColor: Colors.transparent,
-          type: BottomNavigationBarType.fixed,
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-          selectedItemColor: Colors.white,
-          unselectedItemColor: Colors.grey,
-          selectedLabelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, height: 1.5),
-          unselectedLabelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.normal, height: 1.5),
-          elevation: 0,
-          currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
-          items: [
-            BottomNavigationBarItem(
-              icon: Container(
-                padding: const EdgeInsets.all(8),
-                margin: const EdgeInsets.only(bottom: 4),
-                decoration: BoxDecoration(
-                  color: _currentIndex == 0 ? const Color(0xFF2C74E3) : Colors.transparent,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.home_outlined, color: _currentIndex == 0 ? Colors.white : Colors.grey, size: 22),
+      bottomNavigationBar: TemanNavBar(index: _currentIndex, onTap: _selectTab),
+    );
+  }
+}
+
+class _HomeTab extends StatefulWidget {
+  final String fallbackName;
+  final ValueChanged<FeatureStyle> onOpenFeature;
+  final VoidCallback onOpenInfo;
+
+  const _HomeTab({
+    required this.fallbackName,
+    required this.onOpenFeature,
+    required this.onOpenInfo,
+  });
+
+  @override
+  State<_HomeTab> createState() => _HomeTabState();
+}
+
+class _HomeTabState extends State<_HomeTab> {
+  /// Kata-kata maskot, berganti setiap kali diketuk.
+  static const _greetings = [
+    'Mau bicara apa hari ini?',
+    'Ketuk SimbolKu untuk menyusun kalimat!',
+    'Aku siap mendengarkan kamu.',
+    'Hebat, kamu sudah datang!',
+  ];
+  int _greeting = 0;
+
+  void _nextGreeting() =>
+      setState(() => _greeting = (_greeting + 1) % _greetings.length);
+
+  @override
+  Widget build(BuildContext context) {
+    final margin = MediaQuery.sizeOf(context).width < 360 ? 16.0 : 20.0;
+    const gap = 14.0;
+    return SafeArea(
+      bottom: false,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(margin, 14, margin, 28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildTopBar(),
+            const SizedBox(height: 14),
+            _buildGreeting(),
+            const SizedBox(height: 18),
+            PopIn(
+              child: _BoardTile(
+                onTap: () => widget.onOpenFeature(FeatureStyle.simbolKu),
               ),
-              label: 'Beranda',
             ),
-            BottomNavigationBarItem(
-              icon: Container(
-                padding: const EdgeInsets.all(8),
-                margin: const EdgeInsets.only(bottom: 4),
-                decoration: BoxDecoration(
-                  color: _currentIndex == 1 ? const Color(0xFF2C74E3) : Colors.transparent,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.bar_chart_outlined, color: _currentIndex == 1 ? Colors.white : Colors.grey, size: 22),
+            const SizedBox(height: gap + 4),
+            _buildRow(FeatureStyle.isyaratKu, FeatureStyle.captionKu, 1),
+            const SizedBox(height: gap + 4),
+            _buildRow(FeatureStyle.ekspresiKu, FeatureStyle.ingatKu, 3),
+            const SizedBox(height: gap + 4),
+            PopIn(
+              order: 5,
+              child: _WideTile(
+                feature: FeatureStyle.jadwalKu,
+                onTap: () => widget.onOpenFeature(FeatureStyle.jadwalKu),
               ),
-              label: 'Riwayat',
             ),
-            BottomNavigationBarItem(
-              icon: Container(
-                padding: const EdgeInsets.all(8),
-                margin: const EdgeInsets.only(bottom: 4),
-                decoration: BoxDecoration(
-                  color: _currentIndex == 2 ? const Color(0xFF2C74E3) : Colors.transparent,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.help_outline, color: _currentIndex == 2 ? Colors.white : Colors.grey, size: 22),
-              ),
-              label: 'BantuanKu',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                padding: const EdgeInsets.all(8),
-                margin: const EdgeInsets.only(bottom: 4),
-                decoration: BoxDecoration(
-                  color: _currentIndex == 3 ? const Color(0xFF2C74E3) : Colors.transparent,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.person_outline, color: _currentIndex == 3 ? Colors.white : Colors.grey, size: 22),
-              ),
-              label: 'Profil',
+            const SizedBox(height: 16),
+            TextButton.icon(
+              onPressed: widget.onOpenInfo,
+              icon: const Icon(Icons.lightbulb_rounded),
+              label: const Text('Kenali semua fitur'),
             ),
           ],
         ),
@@ -413,89 +179,259 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Widget Helper untuk Menu dengan Gambar Aset
-  Widget _buildMenuImage(String label, String imagePath, BuildContext context) {
-    void onTapAction() {
-      if (label == 'Ekspresiku') {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const EkspresikuScreen()),
-        );
-      } else if (label == 'CaptionKu') {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const CaptionkuScreen()),
-        );
-      } else if (label == 'JadwalKu') {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const JadwalkuScreen()),
-        );
-      } else if (label == 'SimbolKu') {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const SimbolkuPage()),
-        );
-      } else if (label == 'IngatKu') {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const IngatkuDashboardScreen()),
-        );
-      } else if (label == 'IsyaratKu') {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const IsyaratkuScreen()),
-        );
-      } else {
-        // TODO: Navigasi ke halaman fitur lain nanti
-      }
-    }
-
-    return GestureDetector(
-      onTap: onTapAction,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+  Widget _buildRow(FeatureStyle left, FeatureStyle right, int order) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
         children: [
-          Flexible(
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: Ink(
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2C74E3), // Biru sama dengan hero banner
-                  borderRadius: BorderRadius.circular(20),
+          for (final (i, feature) in [left, right].indexed)
+            Expanded(
+              child: PopIn(
+                order: order + i,
+                child: _FeatureTile(
+                  feature: feature,
+                  onTap: () => widget.onOpenFeature(feature),
                 ),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: onTapAction,
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Image.asset(
-                      imagePath,
-                      filterQuality: FilterQuality.high,
-                      fit: BoxFit.scaleDown,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const Icon(Icons.category, color: Colors.white, size: 30),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopBar() {
+    final meta = BackendStatus.isSupabaseAvailable
+        ? ProfileService().getUserMetadata()
+        : const <String, dynamic>{};
+    final avatar = meta['avatar_url']?.toString() ?? '';
+    final fullName = meta['full_name']?.toString() ?? '';
+
+    return Row(
+      children: [
+        UserAvatar(asset: avatar, size: 48),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            'Hai, ${fullName.isEmpty ? widget.fallbackName : fullName}!',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 22,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+        IconButton(
+          onPressed: SystemNavigator.pop,
+          tooltip: 'Tutup aplikasi',
+          icon: const Icon(
+            Icons.power_settings_new_rounded,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildGreeting() {
+    return Row(
+      children: [
+        TemanMaskot(size: 104, onTap: _nextGreeting),
+        const SizedBox(width: 4),
+        Expanded(
+          child: GestureDetector(
+            onTap: _nextGreeting,
+            child: SpeechBubble(
+              tail: BubbleTail.left,
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                alignment: Alignment.centerLeft,
+                child: PopIn(
+                  key: ValueKey(_greeting),
+                  child: Text(
+                    _greetings[_greeting],
+                    style: const TextStyle(
+                      fontSize: 18,
+                      height: 1.25,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12, 
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
+        ),
+      ],
+    );
+  }
+}
+
+/// SimbolKu, fitur utama: paling besar dan satu-satunya yang ungu.
+class _BoardTile extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _BoardTile({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    const feature = FeatureStyle.simbolKu;
+    return Bouncy(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 14, 8, 14),
+        decoration: stickerBox(
+          color: AppColors.primary,
+          radius: 30,
+          edge: edgeOf(AppColors.primary),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _FittedLine(
+                    feature.title,
+                    const TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                  Text(
+                    feature.tagline,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.accent,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const _FittedLine(
+                      'Mulai bicara',
+                      TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-          ),
-        ],
+            Image.asset(feature.picture, width: 148, excludeFromSemantics: true),
+          ],
+        ),
       ),
     );
   }
+}
+
+class _FeatureTile extends StatelessWidget {
+  final FeatureStyle feature;
+  final VoidCallback onTap;
+
+  const _FeatureTile({required this.feature, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Bouncy(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+        decoration: stickerBox(
+          color: feature.color,
+          radius: 28,
+          edge: edgeOf(feature.color),
+        ),
+        child: Column(
+          children: [
+            Image.asset(feature.picture, height: 92, excludeFromSemantics: true),
+            const SizedBox(height: 6),
+            _FittedLine(feature.title, _titleStyle),
+            Text(
+              feature.tagline,
+              textAlign: TextAlign.center,
+              style: _taglineStyle,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WideTile extends StatelessWidget {
+  final FeatureStyle feature;
+  final VoidCallback onTap;
+
+  const _WideTile({required this.feature, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Bouncy(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 10, 18, 10),
+        decoration: stickerBox(
+          color: feature.color,
+          radius: 28,
+          edge: edgeOf(feature.color),
+        ),
+        child: Row(
+          children: [
+            Image.asset(feature.picture, height: 76, excludeFromSemantics: true),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _FittedLine(feature.title, _titleStyle),
+                  Text(feature.tagline, style: _taglineStyle),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+const _titleStyle = TextStyle(
+  fontSize: 20,
+  fontWeight: FontWeight.w800,
+  color: AppColors.textPrimary,
+);
+const _taglineStyle = TextStyle(
+  fontSize: 14,
+  height: 1.2,
+  fontWeight: FontWeight.w700,
+  color: AppColors.textPrimary,
+);
+
+/// Satu baris yang mengecil bila ruangnya sempit, tidak pernah terpotong.
+class _FittedLine extends StatelessWidget {
+  final String text;
+  final TextStyle style;
+
+  const _FittedLine(this.text, this.style);
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(text, style: style, maxLines: 1),
+      );
 }
