@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class JadwalService {
@@ -39,6 +42,22 @@ class JadwalService {
       }).toList();
     } catch (e) {
       return [];
+    }
+  }
+
+  /// Membuang rekaman dan salinan musik milik [removed] yang tidak dipakai
+  /// jadwal lain. Hanya berkas yang dibuat JadwalKu sendiri.
+  Future<void> deleteUnusedSounds(List<Map<String, dynamic>> removed) async {
+    final inUse = {for (final s in await loadSchedules()) s['customPath']};
+    for (final path in {for (final s in removed) s['customPath']}) {
+      if (path is! String || inUse.contains(path)) continue;
+      if (!RegExp(r'/(custom_voice|musik)_\d+[^/]*$').hasMatch(path)) continue;
+      try {
+        final file = File(path);
+        if (file.existsSync()) file.deleteSync();
+      } catch (e) {
+        debugPrint('Suara jadwal tidak bisa dibuang (${e.runtimeType}).');
+      }
     }
   }
 }

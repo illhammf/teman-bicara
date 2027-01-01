@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:alarm/alarm.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
@@ -466,13 +467,161 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     return JadwalAlarm.sync();
   }
 
-  void _deleteSchedule(String id) {
-    setState(() {
-      _schedules.removeWhere((element) => element['id'] == id);
-    });
+  /// Menghapus [removed] beserta alarmnya. Bisa diurungkan selama pesannya
+  /// masih tampil; setelah itu rekaman dan musiknya ikut dibuang.
+  void _deleteSchedules(List<Map<String, dynamic>> removed) {
+    final ids = {for (final s in removed) s['id']};
+    setState(() => _schedules.removeWhere((s) => ids.contains(s['id'])));
     _storeSchedules();
-    _showMessage('Jadwal dihapus');
+
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger
+        .showSnackBar(SnackBar(
+          content: Text(
+            removed.length == 1
+                ? 'Jadwal dihapus'
+                : '${removed.length} jadwal dihapus',
+          ),
+          duration: const Duration(seconds: 5),
+          persist: false,
+          action: SnackBarAction(
+            label: 'Urungkan',
+            textColor: AppColors.accent,
+            onPressed: () => _restoreSchedules(removed),
+          ),
+        ))
+        .closed
+        .then((reason) {
+      if (reason != SnackBarClosedReason.action) {
+        JadwalService().deleteUnusedSounds(removed);
+      }
+    });
   }
+
+  Future<void> _restoreSchedules(List<Map<String, dynamic>> removed) async {
+    if (mounted) {
+      setState(() => _schedules.addAll(removed));
+      await _storeSchedules();
+      return;
+    }
+    // Pesannya masih tampil setelah layar ini ditutup.
+    final service = JadwalService();
+    await service.saveSchedules([...await service.loadSchedules(), ...removed]);
+    await JadwalAlarm.sync();
+  }
+
+  /// Jadwal sekali jalan yang jamnya sudah lewat. Yang berulang tidak pernah
+  /// selesai.
+  static bool _isPassed(Map<String, dynamic> schedule) =>
+      (schedule['repeatOption'] ?? 'Tidak') == 'Tidak' &&
+      !(schedule['dateTime'] as DateTime).isAfter(DateTime.now());
+
+  /// Menghapus satu jadwal. Yang berulang ditanya dulu.
+  Future<void> _askDelete(Map<String, dynamic> schedule) async {
+    if ((schedule['repeatOption'] ?? 'Tidak') == 'Tidak') {
+      _deleteSchedules([schedule]);
+      return;
+    }
+    final onlyToday = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Kegiatan berulang'),
+        content: const Text(
+            'Tandai selesai untuk hari ini saja, atau hapus semua pengulangannya?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hari ini saja'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Hapus semua'),
+          ),
+        ],
+      ),
+    );
+    if (onlyToday == null || !mounted) return;
+    onlyToday ? _finishForSelectedDate(schedule) : _deleteSchedules([schedule]);
+  }
+
+  Future<void> _showDeleteMenu() async {
+    final passed = _schedules.where(_isPassed).toList();
+    final all = [..._schedules];
+    final chosen = await showModalBottomSheet<List<Map<String, dynamic>>>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
+            children: [
+              Text(
+                'Hapus yang mana?',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: context.colors.textPrimary,
+                ),
+              ),
+              _DeleteChoice(
+                icon: Icons.history_rounded,
+                title: 'Yang sudah lewat',
+                body: passed.isEmpty
+                    ? 'Belum ada jadwal yang lewat.'
+                    : '${passed.length} jadwal. Yang berulang tetap ada.',
+                onTap:
+                    passed.isEmpty ? null : () => Navigator.pop(context, passed),
+              ),
+              _DeleteChoice(
+                icon: Icons.delete_forever_rounded,
+                title: 'Semua jadwal',
+                body: '${all.length} jadwal di semua tanggal, '
+                    'termasuk yang berulang.',
+                onTap: () => Navigator.pop(context, all),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    if (identical(chosen, passed) || await _confirmDeleteAll()) {
+      if (mounted) _deleteSchedules(chosen);
+    }
+  }
+
+  Future<bool> _confirmDeleteAll() async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Hapus semua jadwal?'),
+          content: const Text(
+            'Semua jadwal dan alarmnya akan hilang, termasuk yang berulang.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.danger,
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Ya, hapus semua'),
+            ),
+          ],
+        ),
+      ) ??
+      false;
 
   void _finishForSelectedDate(Map<String, dynamic> schedule) {
     final date = DateUtils.dateOnly(_selectedDate).toIso8601String();
@@ -498,8 +647,13 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
             _buildTabs(),
             const SizedBox(height: 16),
             Expanded(
-              child:
-                  _isJadwalTab ? _buildScheduleList() : _buildAddScheduleForm(),
+              child: _isJadwalTab
+                  // Alarm yang baru berbunyi langsung ditandai "Sudah lewat".
+                  ? StreamBuilder(
+                      stream: Alarm.ringing,
+                      builder: (_, __) => _buildScheduleTab(),
+                    )
+                  : _buildAddScheduleForm(),
             ),
           ],
         ),
@@ -622,7 +776,42 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     );
   }
 
-  Widget _buildScheduleList() {
+  Widget _buildScheduleTab() {
+    final daily = _schedulesOnSelectedDate();
+    return Column(
+      children: [
+        if (_schedules.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 12, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    daily.isEmpty ? '' : '${daily.length} kegiatan',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _showDeleteMenu,
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.colors.danger,
+                  ),
+                  icon: const Icon(Icons.delete_sweep_rounded),
+                  label: const Text('Hapus jadwal'),
+                ),
+              ],
+            ),
+          ),
+        Expanded(child: _buildScheduleList(daily)),
+      ],
+    );
+  }
+
+  List<Map<String, dynamic>> _schedulesOnSelectedDate() {
     // Filter jadwal sesuai tanggal yang dipilih di kalender
     final dailySchedules = _schedules.where((s) {
       final DateTime dt = s['dateTime'];
@@ -650,13 +839,16 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
           dt.year == _selectedDate.year;
     }).toList();
 
-    // Urutkan berdasarkan waktu paling awal
-    dailySchedules.sort((a, b) {
-      final DateTime dtA = a['dateTime'];
-      final DateTime dtB = b['dateTime'];
-      return dtA.compareTo(dtB);
-    });
+    // Menurut jam saja: jadwal berulang menyimpan tanggal pertamanya.
+    int minuteOf(Map<String, dynamic> schedule) {
+      final DateTime at = schedule['dateTime'];
+      return at.hour * 60 + at.minute;
+    }
 
+    return dailySchedules..sort((a, b) => minuteOf(a).compareTo(minuteOf(b)));
+  }
+
+  Widget _buildScheduleList(List<Map<String, dynamic>> dailySchedules) {
     if (dailySchedules.isEmpty) {
       return TemanMessage(
         // Tanggal lain yang juga kosong tetap disambut maskot.
@@ -685,6 +877,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
 
   Widget _buildScheduleCard(Map<String, dynamic> schedule) {
     final DateTime dt = schedule['dateTime'];
+    final isPassed = _isPassed(schedule);
     // Format waktu agar 06:00
     final timeString =
         '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
@@ -700,65 +893,36 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
           borderRadius: BorderRadius.circular(24),
         ),
         alignment: Alignment.centerRight,
-        child: const Icon(Icons.check_circle_rounded,
-            color: Colors.white, size: 32),
+        child: const Icon(Icons.delete_rounded, color: Colors.white, size: 32),
       ),
+      // Kartunya hilang karena daftarnya dibangun ulang, sama seperti lewat
+      // tombol hapus.
       confirmDismiss: (direction) async {
-        final repeat = schedule['repeatOption'] ?? 'Tidak';
-        if (repeat != 'Tidak') {
-          return await showDialog<bool>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('Kegiatan berulang'),
-              content: const Text(
-                  'Tandai selesai untuk hari ini saja, atau hapus semua pengulangannya?'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Batal'),
-                ),
-                TextButton(
-                  onPressed: () {
-                    _finishForSelectedDate(schedule);
-                    Navigator.pop(context,
-                        false); // Return false so it doesn't dismiss visually since we rebuilt the list
-                  },
-                  child: const Text('Hari ini saja'),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    _deleteSchedule(schedule['id']);
-                    Navigator.pop(context, false);
-                  },
-                  child: const Text('Hapus semua'),
-                ),
-              ],
-            ),
-          );
-        }
-        return true;
-      },
-      onDismissed: (direction) {
-        _deleteSchedule(schedule['id']);
+        await _askDelete(schedule);
+        return false;
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(14, 14, 4, 14),
         decoration: stickerBox(context),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
               decoration: BoxDecoration(
-                color: FeatureStyle.jadwalKu.color,
+                color: isPassed
+                    ? context.colors.line
+                    : FeatureStyle.jadwalKu.color,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Text(
                 timeString,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.ink,
+                  color: isPassed
+                      ? context.colors.textSecondary
+                      : AppColors.ink,
                 ),
               ),
             ),
@@ -802,7 +966,9 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                   ],
                   const SizedBox(height: 4),
                   Text(
-                    'Nada: ${schedule['ringtone'] ?? 'Default'}',
+                    isPassed
+                        ? 'Sudah lewat'
+                        : 'Nada: ${schedule['ringtone'] ?? 'Default'}',
                     style: TextStyle(
                       fontSize: 14,
                       color: context.colors.textSecondary,
@@ -811,6 +977,12 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                   ),
                 ],
               ),
+            ),
+            IconButton(
+              onPressed: () => _askDelete(schedule),
+              tooltip: 'Hapus ${schedule['title']}',
+              color: context.colors.danger,
+              icon: const Icon(Icons.delete_outline_rounded, size: 26),
             ),
           ],
         ),
@@ -1516,6 +1688,74 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
           ),
           const SizedBox(height: 30),
         ],
+      ),
+    );
+  }
+}
+
+/// Satu pilihan di menu "Hapus jadwal". Tanpa [onTap], pilihannya mati.
+class _DeleteChoice extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String body;
+  final VoidCallback? onTap;
+
+  const _DeleteChoice({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final isOn = onTap != null;
+    return Semantics(
+      button: true,
+      enabled: isOn,
+      child: Bouncy(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: stickerBox(
+            context,
+            color: isOn ? colors.dangerSoft : colors.surface,
+          ),
+          child: Row(
+            spacing: 14,
+            children: [
+              Icon(
+                icon,
+                size: 30,
+                color: isOn ? colors.danger : colors.textSecondary,
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: isOn ? colors.textPrimary : colors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      body,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
