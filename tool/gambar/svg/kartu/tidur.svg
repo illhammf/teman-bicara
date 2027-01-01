@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 428 428">
+<defs><filter id="tepi" x="-40" y="-40" width="480" height="480" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+<feComponentTransfer result="luar"><feFuncA type="linear" slope="26" intercept="-2.6"/></feComponentTransfer>
+<feFlood flood-color="#fff"/><feComposite in2="luar" operator="in" result="putih"/>
+<feMerge><feMergeNode in="putih"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter><clipPath id="kanvas"><rect x="-8" y="-8" width="416" height="408"/></clipPath></defs>
+<g filter="url(#tepi)"><g clip-path="url(#kanvas)">
+    <path d="M44 170 C30 120 60 92 104 102 H296 C340 92 370 120 356 170 C368 236 346 268 300 262 H100 C54 268 32 236 44 170Z" fill="#FFFFFF" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M62 150 Q58 128 80 122 M338 150 Q342 128 320 122" fill="none" stroke="#E9EBF3" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(0 28)">
+  <g>
+    <circle cx="91" cy="184" r="23" fill="#F6C197" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="309" cy="184" r="23" fill="#F6C197" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M94 184 q-10 -4 -12 6" fill="none" stroke="#E9A878" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M306 184 q10 -4 12 6" fill="none" stroke="#E9A878" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M94 168 C94 96 142 64 200 64 C258 64 306 96 306 168 C306 236 260 272 200 272 C140 272 94 236 94 168Z" fill="#F6C197" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="128" cy="216" rx="19" ry="12" fill="#FF8F7E" opacity=".75"/>
+    <ellipse cx="272" cy="216" rx="19" ry="12" fill="#FF8F7E" opacity=".75"/>
+    
+    <path d="M140 180 Q158 200 176 180" fill="none" stroke="#2A2238" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M224 180 Q242 200 260 180" fill="none" stroke="#2A2238" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M170 216 Q200 246 230 216" fill="none" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    
+    <path d="M86 172 C70 88 122 36 192 34 C186 20 196 8 214 8 C208 18 212 26 222 36 C290 44 328 96 314 172
+             C306 160 298 146 292 130 C262 136 232 128 214 108 C192 134 146 142 112 132 C104 146 96 160 86 172Z" fill="#5A3A2E" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M128 84 Q150 58 186 56" fill="none" stroke="#7A5140" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></g>
+    
+  <path d="M26 400 V310 C26 290 40 284 58 284 H342 C360 284 374 290 374 310 V400Z" fill="#4F8DF0" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M26 334 V310 C26 290 40 284 58 284 H342 C360 284 374 290 374 310 V334Z" fill="#FFFFFF" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    
+  <path d="M-20 -22 H20 L-20 22 H20" transform="translate(326 76) scale(1)" fill="none" stroke="#2A2238" stroke-width="27" stroke-linejoin="round" stroke-linecap="round"/><path d="M-20 -22 H20 L-20 22 H20" transform="translate(326 76) scale(1)" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="M-20 -22 H20 L-20 22 H20" transform="translate(366 28) scale(0.72)" fill="none" stroke="#2A2238" stroke-width="27" stroke-linejoin="round" stroke-linecap="round"/><path d="M-20 -22 H20 L-20 22 H20" transform="translate(366 28) scale(0.72)" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.2 -19 426.5 426.5">
+<defs><filter id="tepi" x="-40" y="-40" width="480" height="480" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+<feComponentTransfer result="luar"><feFuncA type="linear" slope="26" intercept="-2.6"/></feComponentTransfer>
+<feFlood flood-color="#fff"/><feComposite in2="luar" operator="in" result="putih"/>
+<feMerge><feMergeNode in="putih"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter><clipPath id="kanvas"><rect x="-8" y="-8" width="416" height="408"/></clipPath></defs>
+<g filter="url(#tepi)"><g clip-path="url(#kanvas)">
+    <path d="M60 40 H210 C262 40 286 70 286 116 V134 H226 V122 C226 106 218 98 202 98 H60Z" fill="#C9CBD8" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M84 60 H202" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="28" y="22" width="40" height="96" rx="14" fill="#C9CBD8" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M118 40 V14 M92 12 H146" fill="none" stroke="#2A2238" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/><path d="M118 40 V14 M92 12 H146" fill="none" stroke="#FF6B57" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M234 138 H278 L286 262 H226Z" fill="#5CC4F5"/>
+    <path d="M234 138 L226 262 M278 138 L286 262" fill="none" stroke="#2A2238" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M250 152 V236" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M28 262 L120 246 C160 238 206 244 250 262 C270 270 272 292 252 294 L190 290 L262 312 C282 320 278 344 256 342 L150 340 C104 346 70 342 28 348Z" fill="#F6C197" stroke="#2A2238" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 262 L120 246 C160 238 206 244 250 262 C270 270 272 292 252 294 L190 290 L262 312 C282 320 278 344 256 342 L150 340 C104 346 70 342 28 348Z" fill="#F6C197"/>
+    <path d="M384 250 L330 246 C296 242 254 250 220 268 C202 280 210 298 228 296 L272 288 L210 320 C194 332 206 350 224 346 L320 334 C346 338 364 338 384 336Z" fill="#F6C197" stroke="#2A2238" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M384 250 L330 246 C296 242 254 250 220 268 C202 280 210 298 228 296 L272 288 L210 320 C194 332 206 350 224 346 L320 334 C346 338 364 338 384 336Z" fill="#F6C197"/>
+    <path d="M222 320 L262 302 M240 334 L286 316" fill="none" stroke="#E9A878" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M14 250 L66 242 L70 352 L14 360Z" fill="#6C4CE0" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 246 L64 350" fill="none" stroke="#FFC83D" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M392 240 L346 238 L342 346 L392 346Z" fill="#6C4CE0" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M352 242 L350 342" fill="none" stroke="#FFC83D" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    
+  <circle cx="170" cy="236" r="24" fill="#EAF7FF" stroke="#2A2238" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M158 234.8 Q159.2 224 170 222.8" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="306" cy="224" r="20" fill="#EAF7FF" stroke="#2A2238" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M296 223 Q297 214 306 213" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="134" cy="208" r="14" fill="#EAF7FF" stroke="#2A2238" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M127 207.3 Q127.7 201 134 200.3" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="210" cy="366" r="20" fill="#EAF7FF" stroke="#2A2238" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M200 365 Q201 356 210 355" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="262" cy="372" r="13" fill="#EAF7FF" stroke="#2A2238" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M255.5 371.35 Q256.15 365.5 262 364.85" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg>

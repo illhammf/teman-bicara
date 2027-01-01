@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.4 0.4 399.3 399.3">
+<defs><filter id="tepi" x="-40" y="-40" width="480" height="480" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+<feComponentTransfer result="luar"><feFuncA type="linear" slope="26" intercept="-2.6"/></feComponentTransfer>
+<feFlood flood-color="#fff"/><feComposite in2="luar" operator="in" result="putih"/>
+<feMerge><feMergeNode in="putih"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter><clipPath id="kanvas"><rect x="-8" y="-8" width="416" height="408"/></clipPath></defs>
+<g filter="url(#tepi)"><g clip-path="url(#kanvas)">
+    <g transform="translate(200 200) rotate(0) scale(0.74) translate(-200 -200)">
+  <path d="M138 70 L58 112 L84 190 L122 174 V344 H278 V174 L316 190 L342 112 L262 70 C250 100 150 100 138 70Z" fill="#6C4CE0" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M138 70 C150 100 250 100 262 70" fill="none" stroke="#FFC83D" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M138 70 C150 100 250 100 262 70" fill="none" stroke="#2A2238" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M200.0 172.0 L212.2 195.2 L238.0 199.6 L219.8 218.4 L223.5 244.4 L200.0 232.8 L176.5 244.4 L180.2 218.4 L162.0 199.6 L187.8 195.2Z" fill="#FFC83D" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="rotate(0 200 200)">
+      <path d="M60 128 C92 66 152 30 222 36 C258 38 290 52 318 76" fill="none" stroke="#2A2238" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M346 34 L350 118 L268 104Z" fill="#FFC83D" stroke="#2A2238" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M60 128 C92 66 152 30 222 36 C258 38 290 52 318 76" fill="none" stroke="#FFC83D" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M346 34 L350 118 L268 104Z" fill="#FFC83D"/>
+    </g><g transform="rotate(180 200 200)">
+      <path d="M60 128 C92 66 152 30 222 36 C258 38 290 52 318 76" fill="none" stroke="#2A2238" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M346 34 L350 118 L268 104Z" fill="#FFC83D" stroke="#2A2238" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M60 128 C92 66 152 30 222 36 C258 38 290 52 318 76" fill="none" stroke="#FFC83D" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M346 34 L350 118 L268 104Z" fill="#FFC83D"/>
+    </g></g></g></svg>

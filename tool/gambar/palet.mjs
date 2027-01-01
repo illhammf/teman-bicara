@@ -5,6 +5,7 @@ export const W = {
   kulitTua: '#E9A878',
   rambut: '#5A3A2E',
   rambutTerang: '#7A5140',
+  rambutTeman: '#3D3350',
   pipi: '#FF8F7E',
   mulut: '#A8323E',
   lidah: '#FF8A8A',
@@ -23,6 +24,8 @@ export const W = {
   hijau: '#5DBB46',
   hijauTua: '#3F9A34',
   cokelat: '#C8793A',
+  biru: '#4F8DF0',
+  biruTua: '#3A6FCB',
 };
 
 export const TEBAL = 10;

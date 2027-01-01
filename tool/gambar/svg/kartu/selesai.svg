@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-11.5 -14 423 423">
+<defs><filter id="tepi" x="-40" y="-40" width="480" height="480" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+<feComponentTransfer result="luar"><feFuncA type="linear" slope="26" intercept="-2.6"/></feComponentTransfer>
+<feFlood flood-color="#fff"/><feComposite in2="luar" operator="in" result="putih"/>
+<feMerge><feMergeNode in="putih"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter><clipPath id="kanvas"><rect x="-8" y="-8" width="416" height="408"/></clipPath></defs>
+<g filter="url(#tepi)"><g clip-path="url(#kanvas)">
+    <g transform="">
+      <path d="M96 376 L292 66" fill="none" stroke="#2A2238" stroke-width="30" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M96 376 L292 66" fill="none" stroke="#C8793A" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+      <g transform="translate(286 60) rotate(32.3)">
+        <path d="M0 0 C30 -22 62 20 104 -4 V128 C62 152 30 110 0 132Z" fill="#FFFFFF" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M2 2 C12 -6 22 -6 35 -2 V41 C22 38 12 38 2 46Z M69 8 C82 8 92 4 102 -1 V42 C92 48 82 52 69 52Z M35 41 C48 46 58 51 69 52 V96 C58 95 48 90 35 85Z M2 90 C12 82 22 82 35 85 V125 C22 121 12 122 2 129Z M69 96 C82 96 92 92 102 86 V126 C92 132 82 135 69 136Z" fill="#2A2238"/>
+        <path d="M0 0 C30 -22 62 20 104 -4 V128 C62 152 30 110 0 132Z" fill="none" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+    </g><g transform="translate(400 0) scale(-1 1)">
+      <path d="M96 376 L292 66" fill="none" stroke="#2A2238" stroke-width="30" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M96 376 L292 66" fill="none" stroke="#C8793A" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+      <g transform="translate(286 60) rotate(32.3)">
+        <path d="M0 0 C30 -22 62 20 104 -4 V128 C62 152 30 110 0 132Z" fill="#FFFFFF" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M2 2 C12 -6 22 -6 35 -2 V41 C22 38 12 38 2 46Z M69 8 C82 8 92 4 102 -1 V42 C92 48 82 52 69 52Z M35 41 C48 46 58 51 69 52 V96 C58 95 48 90 35 85Z M2 90 C12 82 22 82 35 85 V125 C22 121 12 122 2 129Z M69 96 C82 96 92 92 102 86 V126 C92 132 82 135 69 136Z" fill="#2A2238"/>
+        <path d="M0 0 C30 -22 62 20 104 -4 V128 C62 152 30 110 0 132Z" fill="none" stroke="#2A2238" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+    </g>
+    
+  <g transform="translate(200 62) rotate(0) scale(0.9)">
+    <path d="M0 -26 V-54" transform="rotate(-34)" fill="none" stroke="#2A2238" stroke-width="21" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(0)" fill="none" stroke="#2A2238" stroke-width="21" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(34)" fill="none" stroke="#2A2238" stroke-width="21" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M0 -26 V-54" transform="rotate(-34)" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(0)" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -26 V-54" transform="rotate(34)" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+  </g></g></g></svg>
