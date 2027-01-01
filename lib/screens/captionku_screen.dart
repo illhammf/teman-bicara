@@ -1,17 +1,22 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import '../services/riwayat_service.dart';
 import '../widgets/riwayat_save_feedback.dart';
 import '../constants/app_colors.dart';
 import '../constants/feature_style.dart';
+import '../utils/caption_transcript.dart';
 import '../widgets/speech_bubble.dart';
 import '../widgets/teman_app_bar.dart';
 import '../widgets/teman_maskot.dart';
 
 class CaptionkuScreen extends StatefulWidget {
-  const CaptionkuScreen({super.key});
+  /// Jam, supaya tes bisa memajukan waktu.
+  final DateTime Function() now;
+
+  const CaptionkuScreen({super.key, this.now = DateTime.now});
 
   @override
   State<CaptionkuScreen> createState() => _CaptionkuScreenState();
@@ -24,9 +29,15 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
   bool _isListening = false;
   bool _speechAvailable = false;
 
-  // Buffer teks
-  String _partialText = '';
-  String _finalText = '';
+  /// Bertambah setiap mulai dan dikosongkan. Hasil dari rekaman lama diabaikan.
+  int _recording = 0;
+  bool _isRestarting = false;
+
+  /// Gangguan berturut-turut tanpa satu kata pun.
+  int _failures = 0;
+  static const _maxFailures = 3;
+
+  final CaptionTranscript _caption = CaptionTranscript();
   bool _isSaving = false;
 
   // Timer durasi
@@ -57,27 +68,15 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
 
   // ── INIT STT ──
   Future<void> _initSpeech() async {
+    // `SpeechToText` hanya satu untuk seluruh aplikasi dan hanya mencatat
+    // pendengar pertamanya. Tanpa ini, kabar tetap menuju layar yang lama.
+    _speech
+      ..statusListener = _onStatus
+      ..errorListener = _onError;
     try {
       _speechAvailable = await _speech.initialize(
         onStatus: _onStatus,
-        onError: (error) {
-          debugPrint('STT Error: ${error.errorMsg}');
-          // Abaikan error jika user sedang diam atau tidak ada kecocokan
-          if (error.errorMsg == 'error_no_match' || error.errorMsg == 'error_speech_timeout') {
-            return;
-          }
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Suara belum bisa ditangkap. Periksa internet '
-                    'dan mikrofon, lalu coba lagi.'),
-              ),
-            );
-          }
-          if (_isListening && mounted) {
-            _stopListening();
-          }
-        },
+        onError: _onError,
       );
     } catch (e) {
       debugPrint('Gagal init STT: $e');
@@ -85,24 +84,34 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
     if (mounted) setState(() {});
   }
 
-  void _onStatus(String status) {
-    // Auto-restart jika engine berhenti sementara user masih listening
-    if ((status == 'done' || status == 'notListening') &&
-        _isListening &&
-        mounted) {
-      
-      // Amankan teks parsial terakhir ke teks final sebelum sesi baru
-      if (_partialText.isNotEmpty) {
-        setState(() {
-          _finalText += _finalText.isEmpty ? _partialText : ' $_partialText';
-          _partialText = '';
-        });
-      }
-
-      Future.delayed(const Duration(milliseconds: 300), () {
-        if (_isListening && mounted) _listenInternal();
-      });
+  void _onError(SpeechRecognitionError error) {
+    if (!mounted || !_isListening) return;
+    debugPrint('STT Error: ${error.errorMsg}');
+    // Hening bukan gangguan: dengarkan lagi.
+    if (error.errorMsg == 'error_no_match' ||
+        error.errorMsg == 'error_speech_timeout') {
+      _listenAgain();
+      return;
     }
+    if (++_failures <= _maxFailures) {
+      _listenAgain(after: const Duration(milliseconds: 400));
+      return;
+    }
+    _stopListening();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Suara belum bisa ditangkap. Periksa internet '
+            'dan mikrofon, lalu coba lagi.'),
+      ),
+    );
+  }
+
+  void _onStatus(String status) {
+    if (status != stt.SpeechToText.doneStatus || !_isListening) return;
+    // Kabar ini bisa milik sesi sebelumnya; periksa setelah keadaannya tenang.
+    Timer(const Duration(milliseconds: 200), () {
+      if (mounted && _speech.isNotListening) _listenAgain();
+    });
   }
 
   // ── START / STOP ──
@@ -123,54 +132,73 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
     if (!mounted) return;
     setState(() {
       _isListening = true;
-      _partialText = '';
-      _finalText = '';
       _elapsedSeconds = 0;
+      _clearCaption();
     });
+    _failures = 0;
     _pulseController.repeat();
     _startTimer();
-    _listenInternal();
+    _listen();
   }
 
-  void _listenInternal() {
-    if (!_speechAvailable || !_isListening) return;
-    _speech.listen(
-      onResult: _onResult,
-      listenOptions: stt.SpeechListenOptions(
-        listenFor: const Duration(seconds: 60),
-        pauseFor: const Duration(seconds: 10), // Diperpanjang menjadi 10 detik agar tidak mudah terputus saat diam
-        localeId: 'id-ID',
-      ),
-    );
+  Future<void> _listen() async {
+    final recording = _recording;
+    try {
+      await _speech.listen(
+        onResult: (result) => _onResult(result, recording),
+        listenOptions: stt.SpeechListenOptions(
+          // Supaya mesin tidak buru-buru menutup kalimat saat orang berpikir.
+          pauseFor: const Duration(seconds: 10),
+          localeId: 'id-ID',
+        ),
+      );
+    } catch (e) {
+      debugPrint('STT gagal mulai (${e.runtimeType}).');
+      _onError(SpeechRecognitionError('error_client', false));
+    }
   }
 
-  void _onResult(SpeechRecognitionResult result) {
-    if (!mounted) return;
-    
-    // Abaikan result yang datang telat setelah user menekan tombol Berhenti
-    if (!_isListening) return;
+  /// Menyalakan pengenal suara lagi. Android berhenti mendengarkan setelah
+  /// setiap ucapan, tetapi plugin baru mengabarkannya setelah `pauseFor`, dan
+  /// semua yang diucapkan selama itu hilang.
+  Future<void> _listenAgain({Duration after = Duration.zero}) async {
+    if (!_isListening || _isRestarting) return;
+    _isRestarting = true;
+    _caption.endSession();
+    await _speech.cancel();
+    if (after > Duration.zero) await Future<void>.delayed(after);
+    _isRestarting = false;
+    if (mounted && _isListening && _speech.isNotListening) await _listen();
+  }
 
+  void _onResult(SpeechRecognitionResult result, int recording) {
+    if (!mounted || recording != _recording) return;
+    _failures = 0;
     setState(() {
-      // Selalu simpan di partialText selama sesi berjalan.
-      // Kita gabungkan ke _finalText HANYA saat sesi benar-benar selesai
-      // (onStatus 'done' atau saat user menekan Berhenti).
-      // Ini mencegah duplikasi teks (misal: "Halo halo").
-      _partialText = result.recognizedWords;
+      _caption.hear(
+        result.recognizedWords,
+        now: widget.now(),
+        isFinal: result.finalResult,
+      );
+      if (result.resultTypeValue == ResultType.intermediate) {
+        _caption.closePhrase();
+      }
     });
+    if (result.finalResult) _listenAgain();
   }
 
+  /// Kata terakhir bisa datang sedikit setelah ini, dan tetap diterima.
   void _stopListening() {
     _speech.stop();
     _pulseController.stop();
     _pulseController.reset();
     _timer?.cancel();
-    setState(() {
-      _isListening = false;
-      if (_partialText.isNotEmpty) {
-        _finalText += _finalText.isEmpty ? _partialText : ' $_partialText';
-      }
-      _partialText = '';
-    });
+    setState(() => _isListening = false);
+  }
+
+  void _clearCaption() {
+    _recording++;
+    _caption.clear();
   }
 
   void _startTimer() {
@@ -189,11 +217,11 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
   /// Teks lebih dari 5000 karakter tidak dipotong: hasilnya pesan
   /// [SaveStatus.tooLong] yang menyebut panjang teks.
   Future<void> _onSimpan() async {
-    if (_isSaving || _finalText.isEmpty) return;
+    if (_isSaving || _caption.isEmpty) return;
     setState(() => _isSaving = true);
     final result = await RiwayatService().saveEvent(
       kind: RiwayatKind.captionKu,
-      text: _finalText,
+      text: _caption.text,
     );
     if (!mounted) return;
     setState(() => _isSaving = false);
@@ -235,17 +263,9 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
 
   // ── PANEL UTAMA ──
   Widget _buildMainPanel() {
-    final String displayText = _buildDisplayText();
+    final displayText = _caption.text;
     if (displayText.isNotEmpty) return _buildCaptionView(displayText);
     return _isListening ? _buildTimerView() : _buildIdleView();
-  }
-
-  String _buildDisplayText() {
-    String text = _finalText;
-    if (_partialText.isNotEmpty) {
-      text += text.isEmpty ? _partialText : ' $_partialText';
-    }
-    return text;
   }
 
   // ── STATE IDLE (belum mulai) ──
@@ -397,7 +417,7 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
     }
 
     // Ada hasil caption
-    if (_finalText.isNotEmpty) {
+    if (!_caption.isEmpty) {
       return Column(
         children: [
           Row(
@@ -407,8 +427,7 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
                 child: OutlinedButton(
                   onPressed: () {
                     setState(() {
-                      _finalText = '';
-                      _partialText = '';
+                      _clearCaption();
                       _elapsedSeconds = 0;
                     });
                   },
