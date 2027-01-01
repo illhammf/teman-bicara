@@ -157,6 +157,13 @@ ThemeData temanTheme([Brightness brightness = Brightness.light]) {
         fontWeight: FontWeight.w800,
         color: colors.textPrimary,
       ),
+      contentTextStyle: TextStyle(
+        fontFamily: appFontFamily,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+        color: colors.textSecondary,
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
