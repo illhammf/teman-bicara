@@ -152,35 +152,31 @@ class ProfileService {
   // KONTAK PENDAMPING
   // ==========================================
 
-  /// Mendapatkan semua kontak pendamping untuk user saat ini
+  /// Mendapatkan semua kontak pendamping untuk user saat ini.
+  ///
+  /// Gagal memuat dilempar sebagai error, supaya tidak tampak seperti akun
+  /// yang memang belum punya kontak.
   Future<List<KontakPendampingModel>> getKontakPendamping() async {
     final user = currentUser;
     if (user == null) return [];
 
-    try {
-      final response = await _client
-          .from('kontak_pendamping')
-          .select()
-          .eq('user_id', user.id)
-          .order('created_at', ascending: true);
+    final response = await _client
+        .from('kontak_pendamping')
+        .select()
+        .eq('user_id', user.id)
+        .order('created_at', ascending: true);
 
-      return (response as List)
-          .map((json) => KontakPendampingModel.fromJson(json))
-          .toList();
-    } catch (e) {
-      // Tabel belum ada atau error lainnya
-      return [];
-    }
+    return response.map(KontakPendampingModel.fromJson).toList();
   }
 
   /// Menambahkan kontak pendamping baru
-  Future<KontakPendampingModel?> addKontakPendamping({
+  Future<KontakPendampingModel> addKontakPendamping({
     required String nama,
     required String nomorTelepon,
     required String hubungan,
   }) async {
     final user = currentUser;
-    if (user == null) return null;
+    if (user == null) throw Exception('Belum masuk akun');
 
     try {
       final response = await _client

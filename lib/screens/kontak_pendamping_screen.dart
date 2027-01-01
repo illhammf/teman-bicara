@@ -19,7 +19,7 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
   final ProfileService _service = ProfileService();
   List<KontakPendampingModel> _kontakList = [];
   bool _isLoading = true;
-  String? _error;
+  bool _loadFailed = false;
 
   static const _hubunganOptions = ['Orang Tua', 'Wali', 'Guru', 'Saudara', 'Lainnya'];
 
@@ -30,11 +30,13 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
   }
 
   Future<void> _loadKontak() async {
-    setState(() { _isLoading = true; _error = null; });
+    if (!mounted) return;
+    setState(() { _isLoading = true; _loadFailed = false; });
     try {
       _kontakList = await _service.getKontakPendamping();
     } catch (e) {
-      _error = e.toString();
+      debugPrint('Kontak pendamping gagal dimuat (${e.runtimeType}).');
+      _loadFailed = true;
     }
     if (mounted) setState(() => _isLoading = false);
   }
@@ -45,6 +47,7 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
     String hubungan = existing?.hubungan ?? _hubunganOptions.first;
     final formKey = GlobalKey<FormState>();
     bool saving = false;
+    bool saveFailed = false;
 
     showModalBottomSheet(
       context: context,
@@ -98,12 +101,19 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
                   ),
                   const SizedBox(height: 28),
 
+                  // Di dalam lembar ini, karena SnackBar tertutup lembarnya.
+                  if (saveFailed) ...[
+                    Text('Kontak belum tersimpan. Periksa koneksi internet, lalu coba lagi.',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.colors.danger)),
+                    const SizedBox(height: 12),
+                  ],
+
                   SizedBox(
                     width: double.infinity, height: 52,
                     child: ElevatedButton(
                       onPressed: saving ? null : () async {
                         if (!formKey.currentState!.validate()) return;
-                        setSheetState(() => saving = true);
+                        setSheetState(() { saving = true; saveFailed = false; });
                         try {
                           if (existing != null) {
                             await _service.updateKontakPendamping(
@@ -117,12 +127,12 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
                           if (ctx.mounted) Navigator.pop(ctx);
                           _loadKontak();
                         } catch (e) {
+                          debugPrint('Kontak pendamping gagal disimpan (${e.runtimeType}).');
+                          // Lembar bisa saja sudah digeser tutup saat menunggu.
                           if (ctx.mounted) {
-                            ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
-                              content: Text('Error: $e'), backgroundColor: AppColors.danger,));
+                            setSheetState(() { saving = false; saveFailed = true; });
                           }
                         }
-                        setSheetState(() => saving = false);
                       },
                       child: saving
                         ? const TemanDots()
@@ -164,7 +174,8 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
         _loadKontak();
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menghapus: $e')));
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Kontak belum terhapus. Periksa koneksi internet, lalu coba lagi.')));
         }
       }
     }
@@ -187,11 +198,11 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
     if (_isLoading) {
       return const TemanLoading(label: 'Memuat kontak…');
     }
-    if (_error != null) {
+    if (_loadFailed) {
       return TemanMessage(
         mood: MaskotMood.cemas,
         title: 'Kontak belum bisa dimuat',
-        body: _error,
+        body: 'Periksa koneksi internet, lalu coba lagi.',
         actionLabel: 'Coba lagi',
         onAction: _loadKontak,
       );
