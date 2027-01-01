@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/auth_error_message.dart';
 import '../services/profile_service.dart';
+import '../constants/app_colors.dart';
+import '../widgets/bouncy.dart';
+import '../widgets/teman_app_bar.dart';
+import '../widgets/user_avatar.dart';
 
 class EditProfilScreen extends StatefulWidget {
   const EditProfilScreen({super.key});
@@ -72,10 +76,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
               SizedBox(width: 12),
               Text('Profil berhasil diperbarui!'),
             ]),
-            backgroundColor: const Color(0xFF4CAF50),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            margin: const EdgeInsets.all(16),
+            backgroundColor: AppColors.success,
           ),
         );
         Navigator.pop(context, true);
@@ -87,10 +88,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
             content: Text(e is ProfileUpdateException
                 ? e.message
                 : 'Gagal menyimpan. ${authErrorMessage(e)}'),
-            backgroundColor: const Color(0xFFE53935),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            margin: const EdgeInsets.all(16),
+            backgroundColor: AppColors.danger,
           ),
         );
       }
@@ -105,19 +103,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
     final hp = sw < 360 ? 16.0 : 24.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF9F9F9),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text('Edit Profil',
-          style: TextStyle(color: Color(0xFF333333), fontSize: 20, fontWeight: FontWeight.bold)),
-      ),
+      appBar: const TemanAppBar(title: 'Edit Profil'),
       body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: hp, vertical: 16),
         child: Form(
@@ -128,8 +114,8 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
               // Avatar
               const Center(
                 child: Text(
-                  'Pilih Avatar Anda',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF555555)),
+                  'Pilih gambar profilmu',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textSecondary),
                 ),
               ),
               const SizedBox(height: 16),
@@ -142,14 +128,14 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
               ),
               const SizedBox(height: 32),
 
-              const Text('Nama Lengkap', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF555555))),
+              const Text('Nama Lengkap', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
               const SizedBox(height: 8),
               _field(_namaCtrl, 'Masukkan nama lengkap', Icons.person_outline,
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Nama tidak boleh kosong' : null,
                 formatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]'))]),
               const SizedBox(height: 24),
 
-              const Text('Nomor Telepon', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF555555))),
+              const Text('Nomor Telepon', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
               const SizedBox(height: 8),
               _field(_phoneCtrl, 'Masukkan nomor telepon', Icons.phone_outlined,
                 keyboardType: TextInputType.phone,
@@ -160,18 +146,11 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                 width: double.infinity, height: 56,
                 child: ElevatedButton(
                   onPressed: _isSaving ? null : _save,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2C74E3),
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: const Color(0xFF2C74E3).withOpacity(0.5),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
                   child: _isSaving
                     ? const SizedBox(width: 24, height: 24,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-                    : const Text('Simpan Perubahan',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        child: CircularProgressIndicator(strokeWidth: 2.5))
+                    : const Text('Simpan perubahan',
+                        style: TextStyle(fontSize: 17)),
                 ),
               ),
               const SizedBox(height: 24),
@@ -189,53 +168,40 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
     return TextFormField(
       controller: ctrl, keyboardType: keyboardType, validator: validator,
       inputFormatters: formatters,
-      style: const TextStyle(fontSize: 15, color: Color(0xFF333333)),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-        prefixIcon: Icon(icon, color: const Color(0xFF2C74E3), size: 22),
-        filled: true, fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.grey.shade200)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: Colors.grey.shade200)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF2C74E3), width: 2)),
-        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE53935))),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      ),
+      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+      decoration: InputDecoration(hintText: hint, prefixIcon: Icon(icon)),
     );
   }
 
   Widget _buildAvatarOption(String assetPath, String label) {
     final isSelected = _selectedAvatar == assetPath;
     
-    return GestureDetector(
-      onTap: () => setState(() => _selectedAvatar = assetPath),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isSelected ? const Color(0xFF2C74E3) : Colors.transparent,
-                width: 3,
+    return Semantics(
+      selected: isSelected,
+      child: Bouncy(
+        onTap: () => setState(() => _selectedAvatar = assetPath),
+        child: Column(
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isSelected ? AppColors.primary : Colors.transparent,
+              ),
+              child: UserAvatar(asset: assetPath, size: 104),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
               ),
             ),
-            child: CircleAvatar(
-              radius: 40,
-              backgroundColor: Colors.grey[200],
-              backgroundImage: AssetImage(assetPath),
-              onBackgroundImageError: (_, __) {},
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected ? const Color(0xFF2C74E3) : const Color(0xFF555555),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

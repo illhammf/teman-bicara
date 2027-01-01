@@ -12,11 +12,15 @@ import 'pilih_anak_screen.dart';
 import 'privacy_policy_screen.dart';
 import 'tentang_inkusense_screen.dart';
 import 'credits_screen.dart';
+import '../constants/app_colors.dart';
+import '../constants/feature_style.dart';
+import '../widgets/sticker_box.dart';
+import '../widgets/teman_app_bar.dart';
+import '../widgets/user_avatar.dart';
+import '../services/backend_status.dart';
 
 class ProfileScreen extends StatefulWidget {
-  final VoidCallback? onNavigateHome;
-  final ValueChanged<int>? onNavigate;
-  const ProfileScreen({super.key, this.onNavigateHome, this.onNavigate});
+  const ProfileScreen({super.key});
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
@@ -82,7 +86,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Keluar',
-                style: TextStyle(color: Color(0xFFE53935))),
+                style: TextStyle(color: AppColors.danger)),
           ),
         ],
       ),
@@ -97,7 +101,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Gagal logout. ${authErrorMessage(e)}'),
-          backgroundColor: const Color(0xFFE53935),
+          backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -116,24 +120,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         SupabaseService().currentUser?.isAnonymous ?? false;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF9F9F9),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        title: const Text('Profil',
-            style: TextStyle(
-                color: Color(0xFF333333),
-                fontSize: 22,
-                fontWeight: FontWeight.bold)),
-      ),
+      appBar: const TemanAppBar(title: 'Profil', showBack: false),
       body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: hp, vertical: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            _buildHeader(isAnonymous),
+            const SizedBox(height: 24),
+
             // ============================
             // SECTION 1: AKUN SAYA
             // ============================
@@ -143,6 +138,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _menuItem(
                 icon: Icons.person_outline,
                 title: 'Informasi Pribadi',
+                  color: FeatureStyle.ekspresiKu.color,
                 subtitle: 'Lihat data diri Anda',
                 onTap: () async {
                   await Navigator.push(
@@ -158,14 +154,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   icon: Icons.app_registration,
                   title: 'Daftar Akun Permanen',
                   subtitle: 'Simpan data dengan akun',
-                  iconColor: Colors.orange,
-                  textColor: Colors.orange,
+                  color: AppColors.accent,
                   onTap: _logout,
                 )
               else
                 _menuItem(
                   icon: Icons.edit_outlined,
                   title: 'Edit Profil',
+                  color: FeatureStyle.simbolKu.color,
                   subtitle: 'Ubah foto dan data diri',
                   onTap: () async {
                     final changed = await Navigator.push<bool>(
@@ -186,7 +182,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _card([
               _menuItem(
                 key: const ValueKey('profile_child_menu'),
-                icon: Icons.child_care_outlined,
+                icon: Icons.child_care_rounded,
+                color: FeatureStyle.jadwalKu.color,
                 title: isAnonymous
                     ? 'Profil Anak'
                     : (_activeChildName == null
@@ -209,6 +206,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _menuItem(
                 icon: Icons.contact_phone_outlined,
                 title: 'Kelola Kontak Pendamping',
+                  color: FeatureStyle.isyaratKu.color,
                 subtitle: 'Tambah, ubah, atau hapus kontak',
                 onTap: () => Navigator.push(
                     context,
@@ -228,6 +226,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _menuItem(
                   icon: Icons.shield_outlined,
                   title: 'Pengaturan Keamanan',
+                  color: FeatureStyle.captionKu.color,
                   subtitle: 'Password, email & keamanan akun',
                   onTap: () => Navigator.push(
                       context,
@@ -239,6 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _menuItem(
                 icon: Icons.privacy_tip_outlined,
                 title: 'Privasi & Kebijakan',
+                  color: FeatureStyle.ingatKu.color,
                 subtitle: 'Syarat dan ketentuan Teman Bicara',
                 onTap: () => Navigator.push(
                     context,
@@ -249,6 +249,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _menuItem(
                 icon: Icons.info_outline,
                 title: 'Tentang Teman Bicara',
+                  color: FeatureStyle.simbolKu.color,
                 subtitle: 'Informasi aplikasi dan pengembang',
                 onTap: () => Navigator.push(
                     context,
@@ -259,6 +260,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _menuItem(
                 icon: Icons.verified_user_outlined,
                 title: 'Kredit & Lisensi',
+                  color: FeatureStyle.jadwalKu.color,
                 subtitle: 'Daftar lisensi pihak ketiga (Pixabay, dll)',
                 onTap: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => const CreditsScreen())),
@@ -275,6 +277,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _menuItem(
                 icon: Icons.calendar_today_outlined,
                 title: 'Bergabung Sejak',
+                  color: FeatureStyle.isyaratKu.color,
                 subtitle: _bergabungSejak,
                 showArrow: false,
               ),
@@ -282,23 +285,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _menuItem(
                 icon: Icons.phone_android_outlined,
                 title: 'Login Terakhir',
+                  color: FeatureStyle.ekspresiKu.color,
                 subtitle: _lastSignIn,
                 showArrow: false,
                 trailing: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5E9),
+                    color: AppColors.successSoft,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.circle, color: Color(0xFF4CAF50), size: 8),
+                    Icon(Icons.circle, color: AppColors.success, size: 8),
                     SizedBox(width: 6),
                     Text('Akun Aktif',
                         style: TextStyle(
-                            color: Color(0xFF4CAF50),
+                            color: AppColors.success,
                             fontSize: 10,
-                            fontWeight: FontWeight.bold)),
+                            fontWeight: FontWeight.w800)),
                   ]),
                 ),
               ),
@@ -316,21 +320,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(
-                            color: Color(0xFFE53935), strokeWidth: 2))
-                    : const Icon(Icons.logout_rounded,
-                        color: Color(0xFFE53935)),
-                label: const Text('Keluar Akun',
-                    style: TextStyle(
-                        color: Color(0xFFE53935),
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold)),
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.logout_rounded),
+                label: const Text('Keluar Akun'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFFEBEE),
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+                  backgroundColor: AppColors.dangerSoft,
+                  foregroundColor: AppColors.danger,
                 ),
               ),
             ),
@@ -338,72 +333,73 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
         ),
       ),
-
-      // BOTTOM NAVIGATION BAR
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF2B2B36),
-          borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(24), topRight: Radius.circular(24)),
-        ),
-        child: ClipRRect(
-          borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(24), topRight: Radius.circular(24)),
-          child: BottomNavigationBar(
-            backgroundColor: Colors.transparent,
-            type: BottomNavigationBarType.fixed,
-            showSelectedLabels: true,
-            showUnselectedLabels: true,
-            selectedItemColor: Colors.white,
-            unselectedItemColor: Colors.grey,
-            selectedLabelStyle: const TextStyle(
-                fontSize: 11, fontWeight: FontWeight.bold, height: 1.5),
-            unselectedLabelStyle: const TextStyle(
-                fontSize: 11, fontWeight: FontWeight.normal, height: 1.5),
-            elevation: 0,
-            currentIndex: 3,
-            onTap: (index) {
-              if (widget.onNavigate != null) {
-                widget.onNavigate!(index);
-              } else if (index == 0 && widget.onNavigateHome != null) {
-                widget.onNavigateHome!();
-              }
-            },
-            items: [
-              _navItem(Icons.home_outlined, 'Beranda', false),
-              _navItem(Icons.bar_chart_outlined, 'Riwayat', false),
-              _navItem(Icons.help_outline, 'BantuanKu', false),
-              _navItem(Icons.person_outline, 'Profil', true),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
   // ========== Helper Widgets ==========
 
+  Widget _buildHeader(bool isAnonymous) {
+    final meta = BackendStatus.isSupabaseAvailable
+        ? _profileService.getUserMetadata()
+        : const <String, dynamic>{};
+    final name = meta['full_name']?.toString() ?? '';
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: stickerBox(
+        color: AppColors.primary,
+        radius: 28,
+        edge: edgeOf(AppColors.primary),
+      ),
+      child: Row(
+        children: [
+          UserAvatar(asset: meta['avatar_url']?.toString() ?? '', size: 68),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name.isNotEmpty ? name : (isAnonymous ? 'Tamu' : 'Pengguna'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    height: 1.15,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  isAnonymous
+                      ? 'Masuk sebagai tamu'
+                      : 'Akun pendamping Teman Bicara',
+                  style: const TextStyle(fontSize: 15, color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _sectionTitle(String title) => Text(title,
       style: const TextStyle(
-          fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF333333)));
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+          color: AppColors.textPrimary));
 
   Widget _card(List<Widget> children) => Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.grey.withOpacity(0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 4))
-          ],
+        decoration: stickerBox(),
+        clipBehavior: Clip.antiAlias,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(children: children),
         ),
-        child: Column(children: children),
       );
 
-  Widget _divider() => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Divider(color: Colors.grey.withOpacity(0.15), height: 1));
+  Widget _divider() => const Divider(indent: 20, endIndent: 20, height: 1.5);
 
   Widget _menuItem({
     Key? key,
@@ -413,59 +409,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     bool showArrow = true,
     Widget? trailing,
     VoidCallback? onTap,
-    Color? iconColor,
-    Color? textColor,
+    Color color = AppColors.primarySoft,
   }) {
     final sw = MediaQuery.of(context).size.width;
     return ListTile(
       key: key,
       contentPadding:
-          EdgeInsets.symmetric(horizontal: sw < 360 ? 16 : 24, vertical: 8),
-      leading: Container(
-        padding: EdgeInsets.all(sw < 360 ? 8 : 10),
-        decoration: BoxDecoration(
-            color: iconColor != null
-                ? iconColor.withOpacity(0.1)
-                : const Color(0xFFF0F5FF),
-            borderRadius: BorderRadius.circular(12)),
-        child: Icon(icon,
-            color: iconColor ?? const Color(0xFF2C74E3),
-            size: sw < 360 ? 20 : 24),
-      ),
+          EdgeInsets.symmetric(horizontal: sw < 360 ? 12 : 16, vertical: 6),
+      leading: PictureTile(color: color, size: 46, icon: icon),
       title: Text(title,
-          style: TextStyle(
-              fontSize: sw < 360 ? 13 : 15,
-              fontWeight: FontWeight.bold,
-              color: textColor ?? const Color(0xFF333333)),
+          style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary),
+          maxLines: 2,
           overflow: TextOverflow.ellipsis),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Text(subtitle,
-            style: TextStyle(
-                fontSize: sw < 360 ? 10 : 12,
-                color: textColor?.withOpacity(0.7) ?? Colors.grey),
-            overflow: TextOverflow.ellipsis),
-      ),
+      subtitle: Text(subtitle,
+          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis),
       trailing: trailing ??
           (showArrow
-              ? const Icon(Icons.arrow_forward_ios,
-                  size: 16, color: Colors.grey)
+              ? const Icon(Icons.chevron_right_rounded,
+                  size: 26, color: AppColors.outline)
               : null),
       onTap: onTap,
     );
   }
-
-  BottomNavigationBarItem _navItem(IconData icon, String label, bool active) =>
-      BottomNavigationBarItem(
-        icon: Container(
-          padding: const EdgeInsets.all(8),
-          margin: const EdgeInsets.only(bottom: 4),
-          decoration: BoxDecoration(
-              color: active ? const Color(0xFF2C74E3) : Colors.transparent,
-              shape: BoxShape.circle),
-          child:
-              Icon(icon, color: active ? Colors.white : Colors.grey, size: 22),
-        ),
-        label: label,
-      );
 }

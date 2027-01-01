@@ -1,38 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../constants/app_colors.dart';
+import '../widgets/speech_bubble.dart';
+import '../widgets/sticker_box.dart';
+import '../widgets/teman_app_bar.dart';
+import '../widgets/teman_maskot.dart';
 
 class BantuankuScreen extends StatefulWidget {
-  final VoidCallback? onNavigateHome;
-  final ValueChanged<int>? onNavigate;
-
-  const BantuankuScreen({super.key, this.onNavigateHome, this.onNavigate});
+  const BantuankuScreen({super.key});
 
   @override
   State<BantuankuScreen> createState() => _BantuankuScreenState();
 }
 
-class _BantuankuScreenState extends State<BantuankuScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
+class _BantuankuScreenState extends State<BantuankuScreen> {
   final List<ExpansibleController> _tileControllers =
       List.generate(11, (_) => ExpansibleController());
-
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
-    _fadeAnimation =
-        CurvedAnimation(parent: _animationController, curve: Curves.easeInOut);
-    _animationController.forward();
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
 
   Future<void> _openTelegram() async {
     final Uri url = Uri.parse('https://t.me/Valeeearf');
@@ -48,110 +31,48 @@ class _BantuankuScreenState extends State<BantuankuScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF9F9F9),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        title: const Text('BantuanKu',
-            style: TextStyle(
-                color: Color(0xFF333333),
-                fontSize: 22,
-                fontWeight: FontWeight.bold)),
-      ),
+      appBar: const TemanAppBar(title: 'BantuanKu', showBack: false),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header
-            FadeTransition(
-              opacity: _fadeAnimation,
-              child: const Column(
-                children: [
-                  Text('BantuanKu',
+            Row(
+              children: [
+                TemanMaskot(size: 92, onTap: () {}),
+                const SizedBox(width: 4),
+                const Expanded(
+                  child: SpeechBubble(
+                    tail: BubbleTail.left,
+                    child: Text(
+                      'Ada yang bingung? Cari jawabannya di sini, ya.',
                       style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2C74E3))),
-                  SizedBox(height: 12),
-                  Text(
-                    'Selamat datang di Pusat Bantuan Teman Bicara. Aplikasi ini merupakan purwarupa (prototype) tahap awal yang dikembangkan untuk tujuan edukasi dan masih terus disempurnakan. Temukan panduan serta jawaban dari pertanyaan Anda di bawah ini, atau hubungi pengembang via Telegram apabila membutuhkan bantuan lebih lanjut.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 14, color: Colors.black87, height: 1.5),
+                        fontSize: 17,
+                        height: 1.3,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 32),
-
-            // FAQ
-            _buildAnimatedCard(
-              index: 1,
-              child: _buildFaqSection(),
+                ),
+              ],
             ),
             const SizedBox(height: 24),
-
-            // Telegram Card
-            _buildAnimatedCard(
-              index: 2,
-              child: _buildContactCard(),
-            ),
-            const SizedBox(height: 32),
-
-            // Footer
-            FadeTransition(
-              opacity: _fadeAnimation,
-              child: const Text(
-                'Tidak menemukan jawaban yang Anda cari? Jangan ragu untuk menghubungi pengembang melalui Telegram.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey, fontSize: 12, height: 1.5),
+            _buildFaqSection(),
+            const SizedBox(height: 16),
+            _buildContactCard(),
+            const SizedBox(height: 20),
+            const Text(
+              'Teman Bicara adalah purwarupa tahap awal untuk tujuan edukasi '
+              'dan masih terus disempurnakan.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14,
+                height: 1.5,
               ),
             ),
-            const SizedBox(height: 32),
           ],
-        ),
-      ),
-
-      // BOTTOM NAVIGATION BAR
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF2B2B36),
-          borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(24), topRight: Radius.circular(24)),
-        ),
-        child: ClipRRect(
-          borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(24), topRight: Radius.circular(24)),
-          child: BottomNavigationBar(
-            backgroundColor: Colors.transparent,
-            type: BottomNavigationBarType.fixed,
-            showSelectedLabels: true,
-            showUnselectedLabels: true,
-            selectedItemColor: Colors.white,
-            unselectedItemColor: Colors.grey,
-            selectedLabelStyle: const TextStyle(
-                fontSize: 11, fontWeight: FontWeight.bold, height: 1.5),
-            unselectedLabelStyle: const TextStyle(
-                fontSize: 11, fontWeight: FontWeight.normal, height: 1.5),
-            elevation: 0,
-            currentIndex: 2, // 2 untuk BantuanKu
-            onTap: (index) {
-              if (widget.onNavigate != null) {
-                widget.onNavigate!(index);
-              } else if (index == 0 && widget.onNavigateHome != null) {
-                widget.onNavigateHome!();
-              }
-            },
-            items: [
-              _navItem(Icons.home_outlined, 'Beranda', false),
-              _navItem(Icons.bar_chart_outlined, 'Riwayat', false),
-              _navItem(Icons.help_outline, 'BantuanKu', true),
-              _navItem(Icons.person_outline, 'Profil', false),
-            ],
-          ),
         ),
       ),
     );
@@ -162,11 +83,11 @@ class _BantuankuScreenState extends State<BantuankuScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'FAQ',
+          'Pertanyaan yang sering muncul',
           style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF333333)),
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary),
         ),
         const SizedBox(height: 16),
         _buildExpansionTile(0, 'Bagaimana cara menggunakan IsyaratKu?', [
@@ -180,13 +101,13 @@ class _BantuankuScreenState extends State<BantuankuScreen>
         _buildExpansionTile(1, 'Bagaimana cara menggunakan CaptionKu?', [
           'Masuk ke CaptionKu.',
           'Berikan izin mikrofon.',
-          'Tekan tombol mikrofon.',
+          'Ketuk Mulai.',
           'Mulai berbicara.',
           'Hasil akan muncul sebagai teks.',
         ]),
         _buildExpansionTile(2, 'Bagaimana cara menggunakan EkspresiKu?', [
           'Ketik pesan.',
-          'Tekan tombol Putar.',
+          'Ketuk Bacakan.',
           'Aplikasi akan membacakan teks.',
         ]),
         _buildExpansionTile(3, 'Bagaimana cara menggunakan SimbolKu?', [
@@ -254,31 +175,24 @@ class _BantuankuScreenState extends State<BantuankuScreen>
   Widget _buildExpansionTile(int index, String title, List<String> content,
       {bool isList = true}) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          )
-        ],
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      margin: const EdgeInsets.only(bottom: 14),
+      clipBehavior: Clip.antiAlias,
+      decoration: stickerBox(radius: 20),
+      // Supaya riak ketukan terlihat di atas warna kartu.
+      child: Material(
+        type: MaterialType.transparency,
         child: ExpansionTile(
           controller: _tileControllers[index],
+          shape: const Border(),
           title: Text(
             title,
             style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF333333)),
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary),
           ),
-          iconColor: const Color(0xFF2C74E3),
-          collapsedIconColor: Colors.grey,
+          iconColor: AppColors.primary,
+          collapsedIconColor: AppColors.textSecondary,
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           onExpansionChanged: (expanded) {
@@ -299,7 +213,7 @@ class _BantuankuScreenState extends State<BantuankuScreen>
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(text,
                         style: const TextStyle(
-                            fontSize: 13, color: Colors.black87, height: 1.5)),
+                            fontSize: 15, color: AppColors.textPrimary, height: 1.5)),
                   )),
           ],
         ),
@@ -316,7 +230,7 @@ class _BantuankuScreenState extends State<BantuankuScreen>
           Expanded(
               child: Text(text,
                   style: const TextStyle(
-                      fontSize: 13, color: Colors.black87, height: 1.5))),
+                      fontSize: 15, color: AppColors.textPrimary, height: 1.5))),
         ],
       ),
     );
@@ -324,98 +238,39 @@ class _BantuankuScreenState extends State<BantuankuScreen>
 
   Widget _buildContactCard() {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF2C74E3),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2C74E3).withOpacity(0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          )
-        ],
+      padding: const EdgeInsets.all(20),
+      decoration: stickerBox(
+        color: AppColors.primary,
+        edge: edgeOf(AppColors.primary),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Row(
-            children: [
-              Icon(Icons.support_agent_rounded, size: 28, color: Colors.white),
-              SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Butuh Bantuan Lain?',
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
           const Text(
-            'Jika kendala Anda belum teratasi, silakan hubungi pengembang melalui Telegram.',
-            style: TextStyle(fontSize: 12, color: Colors.white70, height: 1.4),
+            'Masih butuh bantuan?',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Ceritakan kendalanya ke pengembang lewat Telegram.',
+            style: TextStyle(fontSize: 15, color: Colors.white, height: 1.4),
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _openTelegram,
-              icon: const Icon(Icons.telegram, color: Color(0xFF2C74E3), size: 20),
-              label: const Text(
-                'Hubungi via Telegram',
-                style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2C74E3),
-                    fontSize: 13),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
+          ElevatedButton.icon(
+            onPressed: _openTelegram,
+            icon: const Icon(Icons.telegram, size: 24),
+            label: const Text('Hubungi lewat Telegram'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.accent,
+              foregroundColor: AppColors.textPrimary,
             ),
           ),
         ],
       ),
     );
   }
-
-  Widget _buildAnimatedCard({required int index, required Widget child}) {
-    final delay = index * 0.1;
-    final animation = CurvedAnimation(
-      parent: _animationController,
-      curve: Interval(delay.clamp(0.0, 1.0), 1.0, curve: Curves.easeOut),
-    );
-
-    return FadeTransition(
-      opacity: animation,
-      child: SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
-            .animate(animation),
-        child: child,
-      ),
-    );
-  }
-
-  BottomNavigationBarItem _navItem(IconData icon, String label, bool active) =>
-      BottomNavigationBarItem(
-        icon: Container(
-          padding: const EdgeInsets.all(8),
-          margin: const EdgeInsets.only(bottom: 4),
-          decoration: BoxDecoration(
-              color: active ? const Color(0xFF2C74E3) : Colors.transparent,
-              shape: BoxShape.circle),
-          child:
-              Icon(icon, color: active ? Colors.white : Colors.grey, size: 22),
-        ),
-        label: label,
-      );
 }

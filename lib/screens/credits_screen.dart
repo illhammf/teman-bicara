@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
+import '../widgets/info_section.dart';
+import '../widgets/teman_app_bar.dart';
 
 class CreditsScreen extends StatelessWidget {
   const CreditsScreen({super.key});
@@ -6,35 +9,7 @@ class CreditsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF9F9F9),
-        elevation: 0,
-        centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16.0),
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87, size: 16),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ),
-        ),
-        title: const Text(
-          'Kredit & Lisensi',
-          style: TextStyle(
-            color: Color(0xFF333333),
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
+      appBar: const TemanAppBar(title: 'Kredit & Lisensi'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
         child: Column(
@@ -44,127 +19,65 @@ class CreditsScreen extends StatelessWidget {
               'Apresiasi & Aset Pihak Ketiga',
               style: TextStyle(
                 fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF3B82F6),
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
             const Text(
               'Aplikasi Teman Bicara dibangun dan didukung oleh berbagai teknologi serta aset kreatif dari pihak ketiga. Kami mengucapkan terima kasih atas dukungan mereka.',
               style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey,
+                fontSize: 15,
+                color: AppColors.textSecondary,
                 height: 1.5,
               ),
             ),
             const SizedBox(height: 24),
-            
-            _buildCreditCard(
+            InfoSection(
+              order: 1,
               title: 'Pixabay',
               subtitle: 'Audio & Sound Effects',
-              description: 'Seluruh efek suara, notifikasi, dan alarm yang digunakan dalam fitur JadwalKu dan aplikasi disediakan bebas royalti oleh komunitas Pixabay.',
+              content: const Text(
+                  'Seluruh efek suara, notifikasi, dan alarm yang digunakan dalam fitur JadwalKu dan aplikasi disediakan bebas royalti oleh komunitas Pixabay.',
+                  style: TextStyle(
+                      fontSize: 15, height: 1.5, color: AppColors.textPrimary)),
               icon: Icons.music_note_rounded,
             ),
             const SizedBox(height: 16),
-            
-            _buildCreditCard(
+            InfoSection(
+              order: 2,
               title: 'Supabase',
               subtitle: 'Backend & Database Services',
-              description: 'Teman Bicara menggunakan Supabase sebagai infrastruktur backend untuk mengelola autentikasi dan database secara aman.',
+              content: const Text(
+                  'Teman Bicara menggunakan Supabase sebagai infrastruktur backend untuk mengelola autentikasi dan database secara aman.',
+                  style: TextStyle(
+                      fontSize: 15, height: 1.5, color: AppColors.textPrimary)),
               icon: Icons.cloud_done_rounded,
             ),
             const SizedBox(height: 16),
-            
-            _buildCreditCard(
+            InfoSection(
+              order: 3,
               title: 'MediaPipe (Google)',
               subtitle: 'Artificial Intelligence & Machine Learning',
-              description: 'Pengenalan bahasa isyarat SIBI dan BISINDO di aplikasi ini ditenagai oleh model Hand Tracking MediaPipe dari Google.',
+              content: const Text(
+                  'Pengenalan bahasa isyarat SIBI dan BISINDO di aplikasi ini ditenagai oleh model Hand Tracking MediaPipe dari Google.',
+                  style: TextStyle(
+                      fontSize: 15, height: 1.5, color: AppColors.textPrimary)),
               icon: Icons.memory_rounded,
             ),
             const SizedBox(height: 16),
-
-            _buildCreditCard(
+            InfoSection(
+              order: 4,
               title: 'Nunito',
               subtitle: 'Huruf tampilan',
-              description: 'Huruf Nunito dibuat oleh The Nunito Project Authors dan dipakai dengan lisensi SIL Open Font License 1.1.',
+              content: const Text(
+                  'Huruf Nunito dibuat oleh The Nunito Project Authors dan dipakai dengan lisensi SIL Open Font License 1.1.',
+                  style: TextStyle(
+                      fontSize: 15, height: 1.5, color: AppColors.textPrimary)),
               icon: Icons.text_fields_rounded,
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildCreditCard({
-    required String title,
-    required String subtitle,
-    required String description,
-    required IconData icon,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0F5FF),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: const Color(0xFF3B82F6), size: 24),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF333333),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF3B82F6),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            description,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Colors.black54,
-              height: 1.5,
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import '../models/riwayat_model.dart';
 import '../services/riwayat_service.dart';
 import 'pilih_anak_screen.dart';
+import '../constants/app_colors.dart';
+import '../constants/feature_style.dart';
+import '../widgets/bouncy.dart';
+import '../widgets/sticker_box.dart';
+import '../widgets/teman_app_bar.dart';
+import '../widgets/teman_message.dart';
 
 class RiwayatScreen extends StatefulWidget {
-  final VoidCallback? onNavigateHome;
-  final ValueChanged<int>? onNavigate;
-  const RiwayatScreen({super.key, this.onNavigateHome, this.onNavigate});
+  const RiwayatScreen({super.key});
+
   @override
   State<RiwayatScreen> createState() => _RiwayatScreenState();
 }
@@ -22,22 +27,6 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   static const _filters = [
     'Semua', 'EkspresiKu', 'CaptionKu', 'IsyaratKu', 'IngatKu', 'SimbolKu',
   ];
-
-  static const _fiturImages = <String, String>{
-    'EkspresiKu': 'assets/images/icon_ekspresi.png',
-    'CaptionKu': 'assets/images/icon_caption.png',
-    'IsyaratKu': 'assets/images/icon_isyarat.png',
-    'IngatKu': 'assets/images/icon_ingat.png',
-    'SimbolKu': 'assets/images/icon_simbol.png',
-  };
-
-  static const _fiturColors = <String, Color>{
-    'EkspresiKu': Color(0xFFFF9800),
-    'CaptionKu': Color(0xFF4CAF50),
-    'IsyaratKu': Color(0xFF2196F3),
-    'IngatKu': Color(0xFF9C27B0),
-    'SimbolKu': Color(0xFFE91E63),
-  };
 
   @override
   void initState() {
@@ -112,109 +101,67 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF9F9F9),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0, centerTitle: true,
-        automaticallyImplyLeading: false,
-        title: const Text('Riwayat',
-          style: TextStyle(color: Color(0xFF333333), fontSize: 22, fontWeight: FontWeight.bold)),
-      ),
+      appBar: const TemanAppBar(title: 'Riwayat', showBack: false),
       body: Column(
         children: [
-          // Filter chips
           _buildFilterChips(),
           const SizedBox(height: 8),
-          // Content
           Expanded(child: _buildContent()),
         ],
       ),
-
-      // BOTTOM NAVIGATION BAR
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF2B2B36),
-          borderRadius: BorderRadius.only(topLeft: Radius.circular(24), topRight: Radius.circular(24)),
-        ),
-        child: ClipRRect(
-          borderRadius: const BorderRadius.only(topLeft: Radius.circular(24), topRight: Radius.circular(24)),
-          child: BottomNavigationBar(
-            backgroundColor: Colors.transparent,
-            type: BottomNavigationBarType.fixed,
-            showSelectedLabels: true, showUnselectedLabels: true,
-            selectedItemColor: Colors.white, unselectedItemColor: Colors.grey,
-            selectedLabelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, height: 1.5),
-            unselectedLabelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.normal, height: 1.5),
-            elevation: 0, currentIndex: 1,
-            onTap: (index) {
-              if (widget.onNavigate != null) {
-                widget.onNavigate!(index);
-              } else if (index == 0 && widget.onNavigateHome != null) {
-                widget.onNavigateHome!();
-              }
-            },
-            items: [
-              _navItem(Icons.home_outlined, 'Beranda', false),
-              _navItem(Icons.bar_chart_outlined, 'Riwayat', true),
-              _navItem(Icons.help_outline, 'BantuanKu', false),
-              _navItem(Icons.person_outline, 'Profil', false),
-            ],
-          ),
-        ),
-      ),
     );
   }
-
-  BottomNavigationBarItem _navItem(IconData icon, String label, bool active) =>
-    BottomNavigationBarItem(
-      icon: Container(
-        padding: const EdgeInsets.all(8), margin: const EdgeInsets.only(bottom: 4),
-        decoration: BoxDecoration(color: active ? const Color(0xFF2C74E3) : Colors.transparent, shape: BoxShape.circle),
-        child: Icon(icon, color: active ? Colors.white : Colors.grey, size: 22),
-      ),
-      label: label,
-    );
 
   // ==========================================
   // FILTER CHIPS
   // ==========================================
   Widget _buildFilterChips() {
-    return SizedBox(
-      height: 48,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: _filters.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (ctx, i) {
-          final f = _filters[i];
-          final active = _selectedFilter == f;
-          return GestureDetector(
-            onTap: () => _onFilterChanged(f),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: active ? const Color(0xFF2C74E3) : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: active ? const Color(0xFF2C74E3) : Colors.grey.shade300,
-                  width: 1.5,
-                ),
-                boxShadow: active ? [
-                  BoxShadow(color: const Color(0xFF2C74E3).withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 3)),
-                ] : null,
-              ),
-              child: Center(
-                child: Text(f, style: TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w600,
-                  color: active ? Colors.white : const Color(0xFF555555),
-                )),
-              ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        spacing: 8,
+        children: [for (final filter in _filters) _buildFilterChip(filter)],
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String filter) {
+    final active = _selectedFilter == filter;
+    final feature = FeatureStyle.of(filter);
+    return Semantics(
+      selected: active,
+      child: Bouncy(
+        onTap: () => _onFilterChanged(filter),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: EdgeInsets.fromLTRB(feature == null ? 18 : 8, 4, 16, 4),
+          decoration: BoxDecoration(
+            color: active ? AppColors.primary : AppColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: active ? AppColors.primary : AppColors.line,
+              width: 2,
             ),
-          );
-        },
+          ),
+          child: Row(
+            children: [
+              if (feature != null) ...[
+                Image.asset(feature.picture, height: 30, excludeFromSemantics: true),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                filter,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: active ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -225,30 +172,30 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   Widget _buildContent() {
     final result = _result;
     if (_isLoading || result == null) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFF2C74E3)));
+      return const Center(child: CircularProgressIndicator());
     }
     switch (result.status) {
       case RiwayatLoadStatus.failed:
-        return _buildMessage(
+        return TemanMessage(
           key: const ValueKey('riwayat_error'),
-          icon: Icons.cloud_off_outlined,
+          mood: MaskotMood.cemas,
           title: 'Gagal memuat riwayat',
           body: result.message ?? 'Coba lagi beberapa saat lagi.',
           actionLabel: 'Coba lagi',
           onAction: _loadData,
         );
       case RiwayatLoadStatus.guest:
-        return _buildMessage(
-          key: const ValueKey('riwayat_guest'),
-          icon: Icons.person_outline,
+        return const TemanMessage(
+          key: ValueKey('riwayat_guest'),
+          mood: MaskotMood.tidur,
           title: 'Mode tamu',
           body: 'Mode tamu tidak menyimpan riwayat. Masuk dengan akun '
               'terdaftar untuk menyimpan riwayat anak.',
         );
       case RiwayatLoadStatus.noActiveChild:
-        return _buildMessage(
+        return TemanMessage(
           key: const ValueKey('riwayat_no_child'),
-          icon: Icons.child_care_outlined,
+          mood: MaskotMood.tidur,
           title: 'Belum ada profil anak aktif',
           body: 'Riwayat disimpan per anak. Pilih atau buat profil anak '
               'terlebih dahulu.',
@@ -256,16 +203,16 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
           onAction: _openChildProfiles,
         );
       case RiwayatLoadStatus.backendUnavailable:
-        return _buildMessage(
-          key: const ValueKey('riwayat_unavailable'),
-          icon: Icons.cloud_off_outlined,
+        return const TemanMessage(
+          key: ValueKey('riwayat_unavailable'),
+          mood: MaskotMood.cemas,
           title: 'Riwayat tidak tersedia',
           body: 'Aplikasi belum terhubung ke server.',
         );
       case RiwayatLoadStatus.notSignedIn:
-        return _buildMessage(
-          key: const ValueKey('riwayat_signed_out'),
-          icon: Icons.lock_outline,
+        return const TemanMessage(
+          key: ValueKey('riwayat_signed_out'),
+          mood: MaskotMood.tidur,
           title: 'Belum masuk',
           body: 'Masuk dengan akun terdaftar untuk melihat riwayat.',
         );
@@ -274,7 +221,6 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
     }
 
     return RefreshIndicator(
-      color: const Color(0xFF2C74E3),
       onRefresh: _loadData,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -286,7 +232,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
               child: Text(
                 'Riwayat ${result.child!.displayName}',
                 key: const ValueKey('riwayat_child_name'),
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF555555)),
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
               ),
             ),
           if (result.truncated) _buildTruncatedBanner(),
@@ -308,90 +254,31 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F5FF),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.accentSoft,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: const Row(children: [
-        Icon(Icons.info_outline, size: 18, color: Color(0xFF2C74E3)),
+        Icon(Icons.info_rounded, size: 20, color: AppColors.textPrimary),
         SizedBox(width: 8),
         Expanded(
           child: Text(
             'Menampilkan riwayat terbaru',
-            style: TextStyle(fontSize: 13, color: Color(0xFF2C74E3), fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 14, color: AppColors.textPrimary, fontWeight: FontWeight.w700),
           ),
         ),
       ]),
     );
   }
 
-  Widget _buildMessage({
-    required Key key,
-    required IconData icon,
-    required String title,
-    required String body,
-    String? actionLabel,
-    VoidCallback? onAction,
-  }) {
-    return Center(
-      key: key,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 56, color: Colors.grey.shade400),
-          const SizedBox(height: 16),
-          Text(title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF555555))),
-          const SizedBox(height: 8),
-          Text(body,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: Colors.grey, height: 1.5)),
-          if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: onAction,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2C74E3),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-              child: Text(actionLabel),
-            ),
-          ],
-        ]),
-      ),
-    );
-  }
-
-  // ==========================================
-  // EMPTY STATE
-  // ==========================================
   Widget _buildEmptyState() {
-    return Padding(
+    return TemanMessage(
       key: const ValueKey('riwayat_empty'),
-      padding: const EdgeInsets.all(20),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: Color(0xFFF0F5FF),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(Icons.history_outlined, size: 64, color: Colors.grey.shade400),
-        ),
-        const SizedBox(height: 24),
-        const Text('Belum ada riwayat aktivitas',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF555555))),
-        const SizedBox(height: 8),
-        Text(
-          _selectedFilter == 'Semua'
-            ? 'Mulai gunakan fitur Teman Bicara\nuntuk melihat riwayat di sini'
-            : 'Belum ada riwayat untuk fitur $_selectedFilter',
-          style: const TextStyle(fontSize: 13, color: Colors.grey, height: 1.5),
-          textAlign: TextAlign.center,
-        ),
-      ]),
+      mood: MaskotMood.tidur,
+      title: 'Belum ada riwayat aktivitas',
+      body: _selectedFilter == 'Semua'
+          ? 'Simpan kalimat dari SimbolKu atau fitur lain, lalu lihat lagi '
+              'di sini.'
+          : 'Belum ada yang disimpan dari $_selectedFilter.',
     );
   }
 
@@ -399,8 +286,8 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   // CARD RIWAYAT
   // ==========================================
   Widget _buildCard(RiwayatModel item) {
-    final color = _fiturColors[item.fitur] ?? const Color(0xFF2C74E3);
-    final imagePath = _fiturImages[item.fitur];
+    final feature = FeatureStyle.of(item.fitur);
+    final color = feature?.color ?? AppColors.primarySoft;
 
     return Dismissible(
       key: Key('${item.source.table}_${item.id}'),
@@ -409,8 +296,8 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
         padding: const EdgeInsets.only(right: 20),
         alignment: Alignment.centerRight,
         decoration: BoxDecoration(
-          color: Colors.red.shade400,
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.danger,
+          borderRadius: BorderRadius.circular(24),
         ),
         child: const Icon(Icons.delete_outline, color: Colors.white, size: 28),
       ),
@@ -418,8 +305,8 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
         return await showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Hapus Riwayat'),
-            content: const Text('Apakah Anda yakin ingin menghapus riwayat ini?'),
+            title: const Text('Hapus riwayat ini?'),
+            content: const Text('Riwayat yang dihapus tidak bisa dikembalikan.'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
@@ -427,7 +314,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
               ),
               ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
                 child: const Text('Hapus', style: TextStyle(color: Colors.white)),
               ),
             ],
@@ -437,55 +324,50 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
       onDismissed: (direction) {
         _deleteRiwayat(item);
       },
-      child: GestureDetector(
+      child: Bouncy(
         onTap: () => _showDetail(item),
         child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [BoxShadow(color: Colors.grey.withValues(alpha: 0.06), blurRadius: 10, offset: const Offset(0, 4))],
-          ),
+          padding: const EdgeInsets.all(14),
+          decoration: stickerBox(),
           child: Row(
             children: [
-            // Icon
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: imagePath == null
-                  ? Icon(Icons.history, size: 26, color: color)
-                  : Image.asset(imagePath, width: 26, height: 26, color: color),
+            PictureTile(
+              color: color,
+              size: 56,
+              asset: feature?.picture,
+              icon: Icons.history_rounded,
             ),
             const SizedBox(width: 14),
             // Content
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // Fitur badge + waktu
-                Row(children: [
+                // Fitur badge + waktu; waktunya turun baris bila hurufnya besar.
+                SizedBox(width: double.infinity, child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      color: color,
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Text(item.fitur, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color)),
+                    child: Text(item.fitur, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                   ),
-                  const Spacer(),
                   Text(_formatWaktu(item.occurredAt),
-                    style: const TextStyle(fontSize: 10, color: Colors.grey)),
-                ]),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                ])),
                 const SizedBox(height: 8),
                 // Judul
                 Text(item.judul,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF333333)),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                   maxLines: 1, overflow: TextOverflow.ellipsis),
                 if (item.deskripsi != null && item.deskripsi!.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(item.deskripsi!,
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                     maxLines: 2, overflow: TextOverflow.ellipsis),
                 ],
                 // Status badge
@@ -495,8 +377,6 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                 ],
               ]),
             ),
-            const SizedBox(width: 8),
-            const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
           ],
         ),
       ),
@@ -508,13 +388,13 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isSelesai ? const Color(0xFFE8F5E9) : const Color(0xFFFFF3E0),
+        color: isSelesai ? AppColors.successSoft : AppColors.accentSoft,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(status,
         style: TextStyle(
-          fontSize: 11, fontWeight: FontWeight.w600,
-          color: isSelesai ? const Color(0xFF4CAF50) : const Color(0xFFFF9800),
+          fontSize: 12, fontWeight: FontWeight.w800,
+          color: isSelesai ? AppColors.success : AppColors.warning,
         )),
     );
   }
@@ -523,8 +403,8 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   // DETAIL BOTTOM SHEET
   // ==========================================
   void _showDetail(RiwayatModel item) {
-    final color = _fiturColors[item.fitur] ?? const Color(0xFF2C74E3);
-    final imagePath = _fiturImages[item.fitur];
+    final feature = FeatureStyle.of(item.fitur);
+    final color = feature?.color ?? AppColors.primarySoft;
 
     showModalBottomSheet(
       context: context,
@@ -534,44 +414,43 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
         constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.75),
         padding: const EdgeInsets.all(24),
         decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         ),
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // Handle
             Center(child: Container(width: 40, height: 4,
-              decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)))),
+              decoration: BoxDecoration(color: AppColors.line, borderRadius: BorderRadius.circular(2)))),
             const SizedBox(height: 20),
 
             // Header
             Row(children: [
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
-                child: imagePath == null
-                    ? Icon(Icons.history, size: 28, color: color)
-                    : Image.asset(imagePath, width: 28, height: 28, color: color),
+              PictureTile(
+                color: color,
+                size: 64,
+                asset: feature?.picture,
+                icon: Icons.history_rounded,
               ),
               const SizedBox(width: 14),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-                  child: Text(item.fitur, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color)),
+                  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
+                  child: Text(item.fitur, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                 ),
                 const SizedBox(height: 8),
                 Text(item.judul,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF333333))),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
               ])),
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.red),
+                icon: const Icon(Icons.delete_outline, color: AppColors.danger),
                 onPressed: () async {
                   final confirm = await showDialog<bool>(
                     context: context,
                     builder: (context) => AlertDialog(
-                      title: const Text('Hapus Riwayat'),
-                      content: const Text('Apakah Anda yakin ingin menghapus riwayat ini?'),
+                      title: const Text('Hapus riwayat ini?'),
+                      content: const Text('Riwayat yang dihapus tidak bisa dikembalikan.'),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.of(context).pop(false),
@@ -579,7 +458,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                         ),
                         ElevatedButton(
                           onPressed: () => Navigator.of(context).pop(true),
-                          style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                          style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
                           child: const Text('Hapus', style: TextStyle(color: Colors.white)),
                         ),
                       ],
@@ -606,23 +485,23 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
             // Deskripsi
             if (item.deskripsi != null && item.deskripsi!.isNotEmpty) ...[
               const SizedBox(height: 16),
-              const Text('Deskripsi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF555555))),
+              const Text('Deskripsi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
               const SizedBox(height: 8),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9F9F9),
+                  color: AppColors.background,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Text(item.deskripsi!, style: const TextStyle(fontSize: 14, color: Color(0xFF333333), height: 1.5)),
+                child: Text(item.deskripsi!, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary, height: 1.5)),
               ),
             ],
 
             // Detail spesifik fitur
             if (item.detail != null && item.detail!.isNotEmpty) ...[
               const SizedBox(height: 20),
-              const Text('Detail', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF555555))),
+              const Text('Detail', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
               const SizedBox(height: 8),
               _buildDetailSection(item),
             ],
@@ -638,10 +517,10 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(children: [
-        Icon(icon, size: 20, color: Colors.grey),
+        Icon(icon, size: 20, color: AppColors.textSecondary),
         const SizedBox(width: 12),
-        Text('$label: ', style: const TextStyle(fontSize: 13, color: Colors.grey)),
-        Expanded(child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF333333)))),
+        Text('$label: ', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+        Expanded(child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
       ]),
     );
   }
@@ -652,7 +531,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9F9F9),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -664,11 +543,11 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
               SizedBox(
                 width: 120,
                 child: Text(_formatKey(e.key),
-                  style: const TextStyle(fontSize: 13, color: Colors.grey)),
+                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
               ),
               Expanded(
                 child: Text('${e.value}',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF333333))),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
               ),
             ]),
           );
