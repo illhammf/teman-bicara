@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import '../../../../constants/app_colors.dart';
 import '../../../../services/riwayat_service.dart';
 import '../../../../utils/uuid.dart';
+import '../../../../widgets/confetti_burst.dart';
+import '../../../../widgets/pop_in.dart';
 import '../../../../widgets/riwayat_save_feedback.dart';
+import '../../../../widgets/speech_bubble.dart';
+import '../../../../widgets/teman_maskot.dart';
 
 class ResultScreen extends StatelessWidget {
   final int score;
@@ -23,129 +27,125 @@ class ResultScreen extends StatelessWidget {
     final int finalScore = totalQuestions > 0
         ? RiwayatService.quizScore(score, totalQuestions)
         : 0;
-    
-    // Tentukan pesan dan ikon berdasarkan skor
     final bool isPassed = finalScore >= 70;
-    final String titleText = isPassed ? 'Luar Biasa!' : 'Tetap Semangat!';
-    final Color scoreColor = isPassed ? const Color(0xFF2C74E3) : const Color(0xFFFF9EAA);
 
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF0F174A), Color(0xFF2C74E3)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                titleText,
-                style: GoogleFonts.lilitaOne(
-                  fontSize: isPassed ? 56 : 42,
-                  color: Colors.white,
-                  letterSpacing: 2,
-                ),
-                textAlign: TextAlign.center,
-              ).animate().fadeIn(duration: 600.ms).scale(curve: Curves.easeOutBack),
-              
-              if (!isPassed)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0, left: 24, right: 24),
-                  child: const Text(
-                    'Jangan menyerah! Terus berlatih agar ingatanmu semakin tajam ya 😊',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 18, color: Colors.white70),
-                  ).animate(delay: 200.ms).fadeIn(),
-                ),
-
-              const SizedBox(height: 40),
-              
-              // Score Circle
-              Container(
-                padding: const EdgeInsets.all(50),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.white.withOpacity(0.15),
-                      blurRadius: 40,
-                      spreadRadius: 20,
-                    ),
-                  ],
-                ),
+      backgroundColor: AppColors.primary,
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(28),
                 child: Column(
                   children: [
-                    const Text(
-                      'Skor',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
+                    PopIn(
+                      child: SpeechBubble(
+                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 14),
+                        child: _Score(
+                          score: finalScore,
+                          praise: isPassed ? 'Luar biasa!' : 'Tetap semangat!',
+                        ),
+                      ),
                     ),
+                    const SizedBox(height: 8),
+                    TemanMaskot(size: 190, onTap: () {}),
+                    const SizedBox(height: 12),
                     Text(
-                      '$finalScore',
-                      style: TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: scoreColor),
+                      isPassed
+                          ? '$score dari $totalQuestions jawabanmu benar.'
+                          : '$score dari $totalQuestions jawabanmu benar. '
+                              'Yuk, latihan lagi!',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: onPlayAgain,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.accent,
+                          foregroundColor: AppColors.textPrimary,
+                          minimumSize: const Size(0, 60),
+                        ),
+                        child: const Text(
+                          'Main lagi',
+                          style: TextStyle(fontSize: 20),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    QuizSaveButton(
+                      correctAnswers: score,
+                      totalQuestions: totalQuestions,
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text(
+                        'Kembali ke IngatKu',
+                        style: TextStyle(fontSize: 17),
+                      ),
                     ),
                   ],
                 ),
-              ).animate(delay: 400.ms).fadeIn().slideY(begin: 0.2, end: 0, curve: Curves.easeOutBack),
-              
-              const SizedBox(height: 80),
-              
-              // Play Again Button
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40),
-                child: ElevatedButton(
-                  onPressed: onPlayAgain,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFA5F4A5), // Light green
-                    foregroundColor: const Color(0xFF0F174A), // Dark blue text
-                    minimumSize: const Size(double.infinity, 64),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(32),
-                    ),
-                    elevation: 8,
-                  ),
-                  child: const Text(
-                    'Ambil Ulang',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ).animate(delay: 800.ms).fadeIn().scale(),
-              
-              const SizedBox(height: 24),
-              
-              // Save to History Button
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40),
-                child: QuizSaveButton(
-                  correctAnswers: score,
-                  totalQuestions: totalQuestions,
-                ),
-              ).animate(delay: 900.ms).fadeIn().scale(),
-              
-              const SizedBox(height: 24),
-              
-              // Back to Home
-              TextButton(
-                onPressed: () => Navigator.pop(context), // Pop ResultScreen (goes to home)
-                child: const Text(
-                  'Ke Home',
-                  style: TextStyle(
-                    color: Colors.white, 
-                    fontSize: 18, 
-                    decoration: TextDecoration.underline,
-                    decorationColor: Colors.white,
-                  ),
-                ),
-              ).animate(delay: 1000.ms).fadeIn(),
-            ],
+              ),
+            ),
+          ),
+          if (isPassed) const Positioned.fill(child: ConfettiBurst()),
+        ],
+      ),
+    );
+  }
+}
+
+/// Pujian dan skor yang menghitung naik dari nol.
+class _Score extends StatelessWidget {
+  final int score;
+  final String praise;
+
+  const _Score({required this.score, required this.praise});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          praise,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textPrimary,
           ),
         ),
-      ),
+        TweenAnimationBuilder<int>(
+          tween: IntTween(begin: 0, end: score),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 1000),
+          curve: Curves.easeOutCubic,
+          builder: (context, shown, _) => Text(
+            '$shown',
+            semanticsLabel: 'Skor $score',
+            style: const TextStyle(
+              fontSize: 76,
+              height: 1.1,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -193,25 +193,16 @@ class _QuizSaveButtonState extends State<QuizSaveButton> {
   Widget build(BuildContext context) {
     final label = _saved
         ? 'Sudah Tersimpan'
-        : (_saving ? 'Menyimpan…' : 'Simpan ke Histori');
+        : (_saving ? 'Menyimpan…' : 'Simpan ke Riwayat');
     return ElevatedButton(
       key: const ValueKey('quiz_save_button'),
       onPressed: (_saving || _saved) ? null : _save,
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF333333),
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: const Color(0xFF555555),
-        disabledForegroundColor: Colors.white70,
-        minimumSize: const Size(double.infinity, 64),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(32),
-        ),
-        elevation: 8,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.primary,
+        minimumSize: const Size(double.infinity, 60),
       ),
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-      ),
+      child: Text(label, style: const TextStyle(fontSize: 20)),
     );
   }
 }

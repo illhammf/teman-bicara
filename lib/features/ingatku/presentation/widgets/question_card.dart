@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../constants/app_colors.dart';
+import '../../../../widgets/sticker_box.dart';
 import '../../domain/entities/ingatku_entity.dart';
 import 'ingatku_cached_image.dart';
 
@@ -12,42 +15,40 @@ class QuestionCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            offset: Offset(0, 5),
-          ),
-        ],
-      ),
+      decoration: stickerBox(radius: 30),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            question.pertanyaan,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1A1A1A),
+          // Pertanyaan panjang mengecil, supaya gambarnya tetap besar.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.13,
             ),
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: IngatkuCachedImage(
-                    imageUrl: question.gambarUrl,
-                    width: double.infinity,
-                    fit: BoxFit.contain,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 300),
+                child: Text(
+                  question.pertanyaan,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 21,
+                    height: 1.3,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
                   ),
                 ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: IngatkuCachedImage(
+                imageUrl: question.gambarUrl,
+                width: double.infinity,
+                height: double.infinity,
+                fit: BoxFit.contain,
               ),
             ),
           ),

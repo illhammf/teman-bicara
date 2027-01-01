@@ -3,6 +3,12 @@ import 'package:provider/provider.dart';
 import '../providers/ingatku_provider.dart';
 import 'ingatku_kategori_screen.dart';
 import 'ingatku_kuis_screen.dart';
+import '../../../../constants/app_colors.dart';
+import '../../../../constants/feature_style.dart';
+import '../../../../widgets/pop_in.dart';
+import '../../../../widgets/sticker_box.dart';
+import '../../../../widgets/teman_app_bar.dart';
+import '../../../../widgets/teman_message.dart';
 
 class IngatkuDashboardScreen extends StatefulWidget {
   const IngatkuDashboardScreen({super.key});
@@ -23,215 +29,159 @@ class _IngatkuDashboardScreenState extends State<IngatkuDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
-      body: SafeArea(
-        child: Consumer<IngatkuProvider>(
-          builder: (context, provider, child) {
-            return Column(
-              children: [
-                // Top Bar
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF0F174A),
-                    borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(24),
-                      bottomRight: Radius.circular(24),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF333333),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
-                          onPressed: () => Navigator.pop(context),
-                          tooltip: 'Kembali',
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      const Text(
-                        'IngatKu',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 28,
-                          color: Colors.white,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      const Spacer(),
-                      // Indikator loading kecil saat sync background
-                      if (provider.isLoading && provider.semuaData.isNotEmpty)
-                        const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                        )
-                      else
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            icon: const Icon(Icons.refresh, color: Colors.white, size: 20),
-                            onPressed: () => provider.fetchData(forceRefresh: true),
-                            tooltip: 'Perbarui Data',
-                          ),
-                        ),
-                    ],
-                  ),
+    return Consumer<IngatkuProvider>(
+      builder: (context, provider, child) {
+        final syncing = provider.isLoading && provider.semuaData.isNotEmpty;
+        return Scaffold(
+          appBar: TemanAppBar.feature(
+            FeatureStyle.ingatKu,
+            actions: [
+              if (syncing)
+                const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                )
+              else
+                IconButton(
+                  icon: const Icon(Icons.refresh_rounded, size: 28),
+                  color: AppColors.primary,
+                  onPressed: () => provider.fetchData(forceRefresh: true),
+                  tooltip: 'Perbarui data',
                 ),
-                
-                if (provider.isLoading && provider.semuaData.isEmpty)
-                  const Expanded(child: Center(child: CircularProgressIndicator()))
-                else if (provider.errorMessage != null && provider.semuaData.isEmpty)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.wifi_off, size: 64, color: Colors.grey),
-                          const SizedBox(height: 16),
-                          Text(
-                            provider.errorMessage!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 16, color: Colors.grey),
-                          ),
-                          const SizedBox(height: 24),
-                          ElevatedButton(
-                            onPressed: () => provider.fetchData(forceRefresh: true),
-                            child: const Text('Coba Lagi'),
-                          )
-                        ],
-                      ),
-                    ),
-                  )
-                else
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: () => provider.fetchData(forceRefresh: true),
-                      child: ListView(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          const Text(
-                            'Pilih Mode',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 24,
-                              color: Color(0xFF333333),
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 24),
-                          _buildModeCard(
-                            context,
-                            title: '📖 Belajar',
-                            description: 'Pelajari nama dan fungsi berbagai benda sebelum mengerjakan latihan.',
-                            buttonText: 'Mulai Belajar',
-                            color: const Color(0xFF2C74E3),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (context) => const IngatkuKategoriScreen()),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 24),
-                          _buildModeCard(
-                            context,
-                            title: '📝 Latihan',
-                            description: 'Uji pemahaman melalui soal pilihan ganda.',
-                            buttonText: 'Mulai Latihan',
-                            color: const Color(0xFF0F174A),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (context) => const IngatkuKuisScreen()),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
+              SizedBox(width: syncing ? 20 : 8),
+            ],
+          ),
+          body: _buildBody(provider),
+        );
+      },
+    );
+  }
+
+  Widget _buildBody(IngatkuProvider provider) {
+    if (provider.isLoading && provider.semuaData.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (provider.errorMessage != null && provider.semuaData.isEmpty) {
+      return TemanMessage(
+        mood: MaskotMood.cemas,
+        title: 'Gambar belum bisa dimuat',
+        body: provider.errorMessage,
+        actionLabel: 'Coba lagi',
+        onAction: () => provider.fetchData(forceRefresh: true),
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: () => provider.fetchData(forceRefresh: true),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          const Text(
+            'Mau belajar atau main kuis?',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 22,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 18),
+          PopIn(
+            child: _ModeCard(
+              picture: 'belajar',
+              title: 'Belajar',
+              description: 'Kenali nama dan kegunaan benda di sekitarmu.',
+              buttonText: 'Mulai belajar',
+              color: FeatureStyle.simbolKu.color,
+              onTap: () => _open(const IngatkuKategoriScreen()),
+            ),
+          ),
+          const SizedBox(height: 20),
+          PopIn(
+            order: 2,
+            child: _ModeCard(
+              picture: 'latihan',
+              title: 'Latihan',
+              description: 'Lihat gambarnya, lalu pilih jawaban yang benar.',
+              buttonText: 'Mulai latihan',
+              color: FeatureStyle.ingatKu.color,
+              onTap: () => _open(const IngatkuKuisScreen()),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildModeCard(
-    BuildContext context, {
-    required String title,
-    required String description,
-    required String buttonText,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
+  void _open(Widget page) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+}
+
+class _ModeCard extends StatelessWidget {
+  final String picture;
+  final String title;
+  final String description;
+  final String buttonText;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ModeCard({
+    required this.picture,
+    required this.title,
+    required this.description,
+    required this.buttonText,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
+      decoration: stickerBox(color: color, radius: 30, edge: edgeOf(color)),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 24,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            description,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF4A4A4A),
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: onTap,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: color,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+          Row(
+            children: [
+              Image.asset(
+                'assets/images/fitur/$picture.png',
+                height: 112,
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 28,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      description,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        height: 1.35,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Text(
-                buttonText,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+            ],
           ),
+          const SizedBox(height: 16),
+          ElevatedButton(onPressed: onTap, child: Text(buttonText)),
         ],
       ),
     );

@@ -1,9 +1,18 @@
+import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../constants/app_colors.dart';
+import '../../../../constants/feature_style.dart';
+import '../../../../widgets/confetti_burst.dart';
+import '../../../../widgets/pop_in.dart';
+import '../../../../widgets/speech_bubble.dart';
+import '../../../../widgets/teman_app_bar.dart';
+import '../../../../widgets/teman_maskot.dart';
+import '../../../../widgets/teman_message.dart';
+import '../../../../widgets/teman_progress_bar.dart';
 import '../../domain/entities/ingatku_entity.dart';
 import '../providers/ingatku_provider.dart';
 import '../widgets/question_card.dart';
@@ -23,12 +32,22 @@ class _IngatkuKuisScreenState extends State<IngatkuKuisScreen> {
   int _score = 0;
   bool _isLoading = true;
 
+  /// Berisi jawaban benar yang baru dipilih, selama maskot bersorak.
+  String? _celebrated;
+  Timer? _celebration;
+
   final int _totalQuestions = 10; // Jumlah soal tiap sesi main
 
   @override
   void initState() {
     super.initState();
     _loadAndPrepareQuestions();
+  }
+
+  @override
+  void dispose() {
+    _celebration?.cancel();
+    super.dispose();
   }
 
   void _loadAndPrepareQuestions() {
@@ -53,17 +72,18 @@ class _IngatkuKuisScreenState extends State<IngatkuKuisScreen> {
   }
 
   void _checkAnswer(String selectedOption) {
+    // Ketukan kedua saat maskot masih bersorak tidak dihitung lagi.
+    if (_celebrated != null) return;
     final currentQ = _currentQuestions[_currentIndex];
-    
+
     if (selectedOption == currentQ.jawabanBenar) {
-      // Jawaban Benar
       setState(() {
         _score++;
+        _celebrated = selectedOption;
       });
-      _goToNextQuestion();
+      _celebration = Timer(const Duration(milliseconds: 1300), _goToNextQuestion);
     } else {
-      // Jawaban Salah - Tampilkan Dialog Motivasi
-      _showMotivationDialog();
+      _showMotivationDialog(currentQ.jawabanBenar);
     }
   }
 
@@ -72,65 +92,70 @@ class _IngatkuKuisScreenState extends State<IngatkuKuisScreen> {
     if (_currentIndex < takeCount - 1) {
       setState(() {
         _currentIndex++;
+        _celebrated = null;
       });
     } else {
       _navigateToResult();
     }
   }
 
-  void _showMotivationDialog() {
-    final motivations = ["Yakin nih?", "Coba lihat lagi 😊", "Ayo perhatikan gambarnya!"];
-    final randomMotivation = motivations[Random().nextInt(motivations.length)];
+  Future<void> _showMotivationDialog(String answer) async {
+    const motivations = ['Hampir benar!', 'Tidak apa-apa!', 'Ayo coba lagi nanti!'];
 
-    showDialog(
+    await showDialog<void>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          backgroundColor: Colors.white,
-          title: const Icon(Icons.sentiment_dissatisfied_rounded, color: Colors.orangeAccent, size: 80),
-          content: Text(
-            randomMotivation,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1A1A1A)),
-          ),
-          actionsAlignment: MainAxisAlignment.center,
-          actions: [
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-                _goToNextQuestion();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2C74E3),
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: const Center(child: TemanMaskot(size: 130)),
+        content: Column(
+          children: [
+            Text(
+              motivations[Random().nextInt(motivations.length)],
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
               ),
-              child: const Text('Lanjut', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-            )
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Jawabannya: $answer',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSecondary,
+              ),
+            ),
           ],
-        );
-      },
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Lanjut', style: TextStyle(fontSize: 18)),
+          ),
+        ],
+      ),
     );
+    if (mounted) _goToNextQuestion();
   }
 
   void _navigateToResult() {
-    final takeCount = _currentQuestions.length;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) => ResultScreen(
+        // Layar kuis ini sudah tertutup saat hasil tampil, jadi "Main lagi"
+        // membuka kuis baru lewat context milik layar hasil.
+        builder: (resultContext) => ResultScreen(
           score: _score,
-          totalQuestions: takeCount, // dinamis kalau total soal kurang dari 10
-          onPlayAgain: () {
-            Navigator.pop(context);
-            setState(() {
-              _currentIndex = 0;
-              _score = 0;
-              _isLoading = true;
-            });
-            _loadAndPrepareQuestions();
-          },
+          totalQuestions: _currentQuestions.length,
+          onPlayAgain: () => Navigator.pushReplacement(
+            resultContext,
+            MaterialPageRoute(builder: (_) => const IngatkuKuisScreen()),
+          ),
         ),
       ),
     );
@@ -138,137 +163,158 @@ class _IngatkuKuisScreenState extends State<IngatkuKuisScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF0F174A),
-        body: Center(child: CircularProgressIndicator(color: Colors.white)),
-      );
-    }
-
-    if (_currentQuestions.isEmpty) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF0F174A),
-        body: Center(child: Text('Data soal tidak ditemukan', style: TextStyle(color: Colors.white))),
+    if (_isLoading || _currentQuestions.isEmpty) {
+      return Scaffold(
+        appBar: const TemanAppBar(title: 'Latihan'),
+        body: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : TemanMessage(
+                mood: MaskotMood.tidur,
+                title: 'Soalnya belum ada',
+                body: 'Sambungkan internet, lalu perbarui data di IngatKu.',
+                actionLabel: 'Kembali',
+                onAction: () => Navigator.pop(context),
+              ),
       );
     }
 
     final question = _currentQuestions[_currentIndex];
-    // Acak urutan pilihan jawaban untuk soal ini
-    final options = List<String>.from(question.pilihanKuis)..shuffle(Random(question.id + _currentIndex));
-    final takeCount = _currentQuestions.length;
+    // Urutan jawaban diacak, tetapi tetap selama soal ini tampil.
+    final options = List<String>.from(question.pilihanKuis)
+      ..shuffle(Random(question.id + _currentIndex));
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF0F174A), Color(0xFF2C74E3)], // Dark blue to blue
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: Stack(
+      backgroundColor: AppColors.primary,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: Column(
+              _buildHeader(),
+              const SizedBox(height: 20),
+              Expanded(
+                flex: 5,
+                child: Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    const SizedBox(height: 20),
-                    // Header: Back Button & Progress
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF333333),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: IconButton(
-                            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
-                            onPressed: () => Navigator.pop(context),
-                            tooltip: 'Kembali',
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: Colors.transparent,
-                            border: Border.all(color: Colors.white.withOpacity(0.5), width: 1.5),
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: Text(
-                            'Q${_currentIndex + 1}/$takeCount',
-                            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ],
+                    PopIn(
+                      key: ValueKey(_currentIndex),
+                      child: QuestionCard(question: question),
                     ),
-                    const SizedBox(height: 24),
-                    
-                    // Progress Bar
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: LinearProgressIndicator(
-                        value: (_currentIndex + 1) / takeCount,
-                        backgroundColor: Colors.white.withOpacity(0.2),
-                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFA5F4A5)), // Light green
-                        minHeight: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    
-                    // Title
-                    Text(
-                      'IngatKu',
-                      style: GoogleFonts.lilitaOne(
-                        fontSize: 28,
-                        color: Colors.white,
-                        letterSpacing: 2,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    
-                    // Question Card
-                    Expanded(
-                      flex: 5,
-                      child: QuestionCard(question: question)
-                          .animate(key: ValueKey(question.id))
-                          .fadeIn(duration: 400.ms)
-                          .slideY(begin: 0.1, end: 0),
-                    ),
-                    
-                    const SizedBox(height: 24),
-                    
-                    // Options
-                    Expanded(
-                      flex: 4,
-                      child: GridView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
-                          childAspectRatio: 1.8,
-                        ),
-                        itemCount: options.length,
-                        itemBuilder: (context, index) {
-                          return OptionButton(
-                            text: options[index],
-                            onTap: () => _checkAnswer(options[index]),
-                          )
-                          .animate(
-                            key: ValueKey('${question.id}_$index'),
-                            delay: (100 * index).ms,
-                          )
-                          .fadeIn()
-                          .scale(begin: const Offset(0.8, 0.8), end: const Offset(1, 1));
-                        },
-                      ),
-                    ),
+                    if (_celebrated != null) ...const [
+                      Positioned.fill(child: _Cheer()),
+                      Positioned.fill(child: ConfettiBurst()),
+                    ],
                   ],
                 ),
               ),
+              const SizedBox(height: 22),
+              Expanded(flex: 4, child: _buildOptions(options)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
+  Widget _buildHeader() {
+    final total = _currentQuestions.length;
+    return Row(
+      spacing: 14,
+      children: [
+        const TemanBackButton(),
+        Expanded(
+          child: TemanProgressBar(
+            value: (_currentIndex + 1) / total,
+            color: AppColors.accent,
+            background: const Color(0x40FFFFFF),
+          ),
+        ),
+        Text(
+          '${_currentIndex + 1} dari $total',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOptions(List<String> options) {
+    final colors = [
+      FeatureStyle.captionKu.color,
+      FeatureStyle.ekspresiKu.color,
+      FeatureStyle.ingatKu.color,
+      FeatureStyle.jadwalKu.color,
+    ];
+    Widget option(int i) => Expanded(
+          child: PopIn(
+            key: ValueKey('${_currentIndex}_$i'),
+            order: i + 2,
+            child: OptionButton(
+              text: options[i],
+              color: colors[i % colors.length],
+              correct: _celebrated == options[i],
+              onTap: () => _checkAnswer(options[i]),
+            ),
+          ),
+        );
+    return Column(
+      spacing: 14,
+      children: [
+        for (var i = 0; i < options.length; i += 2)
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 14,
+              children: [
+                option(i),
+                if (i + 1 < options.length) option(i + 1),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Maskot bersorak di atas gambar soal.
+class _Cheer extends StatelessWidget {
+  const _Cheer();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            children: [
+              PopIn(
+                child: Semantics(
+                  liveRegion: true,
+                  child: const SpeechBubble(
+                    color: AppColors.accent,
+                    padding: EdgeInsets.symmetric(horizontal: 26, vertical: 10),
+                    child: Text(
+                      'Benar!',
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const TemanMaskot(size: 150),
             ],
           ),
         ),
