@@ -12,6 +12,13 @@ import '../services/notification_service.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
+import '../constants/app_colors.dart';
+import '../constants/feature_style.dart';
+import '../widgets/bouncy.dart';
+import '../widgets/pop_in.dart';
+import '../widgets/sticker_box.dart';
+import '../widgets/teman_app_bar.dart';
+import '../widgets/teman_message.dart';
 
 class JadwalkuScreen extends StatefulWidget {
   const JadwalkuScreen({super.key});
@@ -121,12 +128,11 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.lock_outline, color: Color(0xFF3B82F6)),
+            Icon(Icons.lock_outline, color: AppColors.primary),
             SizedBox(width: 8),
-            Text('Izin Diperlukan'),
+            Text('Izin diperlukan'),
           ],
         ),
         content: const Text(
@@ -137,20 +143,14 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Nanti Saja'),
+            child: const Text('Nanti saja'),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               openAppSettings();
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3B82F6),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-            ),
-            child: const Text('Buka Pengaturan',
-                style: TextStyle(color: Colors.white)),
+            child: const Text('Buka pengaturan'),
           ),
         ],
       ),
@@ -331,7 +331,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('Musik "$fileName" dipilih sebagai nada dering!'),
-                backgroundColor: const Color(0xFF3B82F6),
+                backgroundColor: AppColors.primary,
               ),
             );
           }
@@ -351,9 +351,6 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
       builder: (ctx) => _RingtonePickerSheet(
         assetRingtones: _assetRingtones,
         customRingtones: _customRingtones,
@@ -380,7 +377,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Tamu tidak dapat menyimpan jadwal. Silakan daftar/login.'),
-          backgroundColor: Colors.orange,
+          backgroundColor: AppColors.warning,
         ),
       );
       return;
@@ -457,7 +454,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Jadwal berhasil ditambahkan!'),
-        backgroundColor: Color(0xFF3B82F6),
+        backgroundColor: AppColors.primary,
       ),
     );
   }
@@ -480,16 +477,14 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF), // Latar belakang putih
-      appBar: _buildAppBar(),
+      appBar: TemanAppBar.feature(FeatureStyle.jadwalKu),
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 16),
             _buildCalendarStrip(),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             _buildTabs(),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             Expanded(
               child:
                   _isJadwalTab ? _buildScheduleList() : _buildAddScheduleForm(),
@@ -500,153 +495,118 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     );
   }
 
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      centerTitle: true,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 16),
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF333333),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
-            onPressed: () => Navigator.pop(context),
-            tooltip: 'Kembali',
-          ),
-        ),
-      ),
-      title: const Text(
-        'JadwalKu',
-        style: TextStyle(
-          color: Colors.black,
-          fontWeight: FontWeight.bold,
-          fontSize: 22,
-        ),
+  Widget _buildCalendarStrip() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Row(
+        spacing: 10,
+        children: [for (final date in _weekDays) _buildDay(date)],
       ),
     );
   }
 
-  Widget _buildCalendarStrip() {
-    return SizedBox(
-      height: 80,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: _weekDays.length,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemBuilder: (context, index) {
-          final date = _weekDays[index];
-          final isSelected = date.day == _selectedDate.day &&
-              date.month == _selectedDate.month &&
-              date.year == _selectedDate.year;
-
-          final dayName = _getDayNameIndo(date.weekday);
-
-          return GestureDetector(
-            onTap: () {
-              setState(() {
-                _selectedDate = date;
-              });
-            },
-            child: Container(
-              width: 60,
-              margin: const EdgeInsets.only(right: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isSelected
-                      ? const Color(0xFF3B82F6)
-                      : Colors.grey.shade200,
-                  width: isSelected ? 2 : 1,
+  Widget _buildDay(DateTime date) {
+    final isSelected = DateUtils.isSameDay(date, _selectedDate);
+    final color = isSelected ? Colors.white : AppColors.textPrimary;
+    return Semantics(
+      selected: isSelected,
+      child: Bouncy(
+        onTap: () => setState(() => _selectedDate = date),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          constraints: const BoxConstraints(minWidth: 62),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: isSelected
+              ? stickerBox(
+                  color: AppColors.primary,
+                  radius: 20,
+                  edge: edgeOf(AppColors.primary),
+                )
+              : stickerBox(radius: 20),
+          child: Column(
+            children: [
+              Text(
+                _getDayNameIndo(date.weekday),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: isSelected ? Colors.white : AppColors.textSecondary,
                 ),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '${date.day}',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color:
-                          isSelected ? const Color(0xFF3B82F6) : Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    dayName,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: isSelected
-                          ? const Color(0xFF3B82F6)
-                          : Colors.grey.shade400,
-                    ),
-                  ),
-                ],
+              Text(
+                '${date.day}',
+                style: TextStyle(
+                  fontSize: 24,
+                  height: 1.2,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
               ),
-            ),
-          );
-        },
+            ],
+          ),
+        ),
       ),
     );
   }
 
   // Mengubah ke bahasa indonesia
   String _getDayNameIndo(int weekday) {
-    const days = ['SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB', 'MIN'];
+    const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
     return days[weekday - 1];
   }
 
   Widget _buildTabs() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        GestureDetector(
-          onTap: () => setState(() => _isJadwalTab = true),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-            decoration: BoxDecoration(
-              color: _isJadwalTab
-                  ? const Color(0xFF3B82F6)
-                  : const Color(0xFFEBF5FF),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Text(
-              'Jadwal',
-              style: TextStyle(
-                color: _isJadwalTab ? Colors.white : const Color(0xFF3B82F6),
-                fontWeight: FontWeight.bold,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        spacing: 12,
+        children: [
+          _buildTab('Jadwal', Icons.event_note_rounded, showsList: true),
+          _buildTab('Tambah', Icons.add_rounded, showsList: false),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTab(String label, IconData icon, {required bool showsList}) {
+    final isSelected = _isJadwalTab == showsList;
+    final color = isSelected ? AppColors.textPrimary : AppColors.textSecondary;
+    return Expanded(
+      child: Semantics(
+        selected: isSelected,
+        child: Bouncy(
+          onTap: () => setState(() => _isJadwalTab = showsList),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: isSelected
+                ? stickerBox(
+                    color: AppColors.accent,
+                    radius: 20,
+                    edge: edgeOf(AppColors.accent),
+                  )
+                : stickerBox(radius: 20),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                children: [
+                  Icon(icon, size: 22, color: color),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: color,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
         ),
-        const SizedBox(width: 16),
-        GestureDetector(
-          onTap: () => setState(() => _isJadwalTab = false),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-            decoration: BoxDecoration(
-              color: !_isJadwalTab
-                  ? const Color(0xFF3B82F6)
-                  : const Color(0xFFEBF5FF),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Text(
-              'Tambah',
-              style: TextStyle(
-                color: !_isJadwalTab ? Colors.white : const Color(0xFF3B82F6),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -691,28 +651,27 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     });
 
     if (dailySchedules.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.event_busy, size: 60, color: Colors.grey.shade300),
-            const SizedBox(height: 16),
-            const Text(
-              'Belum ada kegiatan.\nPilih tab "Tambah" untuk membuat jadwal.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey, fontSize: 16, height: 1.5),
-            ),
-          ],
-        ),
+      return TemanMessage(
+        // Tanggal lain yang juga kosong tetap disambut maskot.
+        key: ValueKey(_selectedDate),
+        mood: MaskotMood.tidur,
+        title: 'Belum ada kegiatan hari ini',
+        body: 'Yuk, buat jadwal supaya tidak lupa.',
+        actionLabel: 'Buat jadwal',
+        onAction: () => setState(() => _isJadwalTab = false),
       );
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       itemCount: dailySchedules.length,
       itemBuilder: (context, index) {
         final schedule = dailySchedules[index];
-        return _buildScheduleCard(schedule);
+        return PopIn(
+          key: ValueKey('${schedule['id']}_$_selectedDate'),
+          order: index,
+          child: _buildScheduleCard(schedule),
+        );
       },
     );
   }
@@ -730,12 +689,12 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
-          color: Colors.red.shade400,
-          borderRadius: BorderRadius.circular(16),
+          color: AppColors.danger,
+          borderRadius: BorderRadius.circular(24),
         ),
         alignment: Alignment.centerRight,
-        child: const Icon(Icons.check_circle_outline,
-            color: Colors.white, size: 30),
+        child: const Icon(Icons.check_circle_rounded,
+            color: Colors.white, size: 32),
       ),
       confirmDismiss: (direction) async {
         final repeat = schedule['repeatOption'] ?? 'Tidak';
@@ -743,9 +702,9 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
           return await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text('Kegiatan Berulang'),
+              title: const Text('Kegiatan berulang'),
               content: const Text(
-                  'Apakah Anda ingin menandai selesai untuk HARI INI saja, atau menghapus SELURUH jadwal ini?'),
+                  'Tandai selesai untuk hari ini saja, atau hapus semua pengulangannya?'),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
@@ -769,16 +728,14 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                     Navigator.pop(context,
                         false); // Return false so it doesn't dismiss visually since we rebuilt the list
                   },
-                  child: const Text('Hari Ini Saja'),
+                  child: const Text('Hari ini saja'),
                 ),
                 ElevatedButton(
                   onPressed: () {
                     _deleteSchedule(schedule['id']);
                     Navigator.pop(context, false);
                   },
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                  child: const Text('Hapus Semua',
-                      style: TextStyle(color: Colors.white)),
+                  child: const Text('Hapus semua'),
                 ),
               ],
             ),
@@ -791,105 +748,73 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF4F6FF), // Background biru sangat muda
-          borderRadius: BorderRadius.circular(16),
-        ),
+        padding: const EdgeInsets.all(14),
+        decoration: stickerBox(),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Indikator garis vertikal
             Container(
-              width: 4,
-              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
               decoration: BoxDecoration(
-                color: const Color(0xFF3B82F6), // Garis biru
-                borderRadius: BorderRadius.circular(2),
+                color: FeatureStyle.jadwalKu.color,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Text(
+                timeString,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
-            const SizedBox(width: 16),
-            // Konten Tengah
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        schedule['title'],
+                  Text(
+                    schedule['title'],
+                    style: const TextStyle(
+                      fontSize: 20,
+                      height: 1.25,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  if (schedule['repeatOption'] != 'Tidak' &&
+                      schedule['repeatOption'] != null) ...[
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: schedule['repeatOption'] == 'Harian'
+                            ? FeatureStyle.isyaratKu.color
+                            : FeatureStyle.ekspresiKu.color,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        schedule['repeatOption'] == 'Harian'
+                            ? 'Setiap hari'
+                            : 'Setiap minggu',
                         style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F172A),
+                          fontSize: 14,
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      if (schedule['repeatOption'] != 'Tidak' &&
-                          schedule['repeatOption'] != null) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: schedule['repeatOption'] == 'Harian'
-                                ? const Color(0xFFF87171)
-                                : const Color(0xFF4CAF50),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                              schedule['repeatOption'] == 'Harian'
-                                  ? 'Setiap Hari'
-                                  : 'Setiap Minggu',
-                              style: const TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 8),
+                    ),
+                  ],
+                  const SizedBox(height: 4),
                   Text(
                     'Nada: ${schedule['ringtone'] ?? 'Default'}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: const Color(0xFF3B82F6).withOpacity(0.8),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Waktu',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF64748B),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    timeString,
                     style: const TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF334155),
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
-              ),
-            ),
-            // Tombol Ikon Waktu di kanan
-            Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFF2C74E3),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.access_time_filled,
-                color: Colors.white,
-                size: 24,
               ),
             ),
           ],
@@ -904,9 +829,6 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     TimeOfDay? selectedTime;
     await showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (BuildContext builder) {
         return SizedBox(
           height: 300,
@@ -920,19 +842,19 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                     TextButton(
                         onPressed: () => Navigator.pop(context),
                         child: const Text('Batal',
-                            style: TextStyle(color: Colors.grey))),
-                    const Text('Pilih Waktu',
+                            style: TextStyle(color: AppColors.textSecondary))),
+                    const Text('Pilih waktu',
                         style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1A1A1A))),
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary)),
                     TextButton(
                         onPressed: () =>
                             Navigator.pop(context, selectedTime ?? initialTime),
                         child: const Text('Simpan',
                             style: TextStyle(
-                                color: Color(0xFF3B82F6),
-                                fontWeight: FontWeight.bold))),
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w800))),
                   ],
                 ),
               ),
@@ -984,9 +906,6 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setModalState) {
@@ -1002,15 +921,15 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Buat 5 Jadwal Sekaligus',
+                    const Text('Buat 5 jadwal sekaligus',
                         style: TextStyle(
                             fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1A1A1A))),
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary)),
                     const SizedBox(height: 8),
                     const Text(
                         'Pilih nada dering yang akan digunakan untuk 5 jadwal ini:',
-                        style: TextStyle(color: Colors.grey, fontSize: 13)),
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                     const SizedBox(height: 12),
                     GestureDetector(
                       onTap: () async {
@@ -1022,13 +941,13 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
                           color: _selectedRingtoneMap != null
-                              ? const Color(0xFFEBF5FF)
-                              : const Color(0xFFF9F9F9),
+                              ? AppColors.primarySoft
+                              : AppColors.surface,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: _selectedRingtoneMap != null
-                                ? const Color(0xFF3B82F6)
-                                : Colors.grey.shade300,
+                                ? AppColors.primary
+                                : AppColors.line,
                           ),
                         ),
                         child: Row(
@@ -1038,20 +957,20 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                                   ? (_selectedRingtoneMap!['icon'] as IconData? ?? Icons.music_note)
                                   : Icons.music_note_outlined,
                               color: _selectedRingtoneMap != null
-                                  ? const Color(0xFF3B82F6)
-                                  : Colors.grey,
+                                  ? AppColors.primary
+                                  : AppColors.textSecondary,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 _recordedVoicePath != null
                                     ? 'Instruksi Suara (Kustom)'
-                                    : (_selectedRingtoneMap?['name'] ?? 'Pilih Nada Dering (Default)'),
+                                    : (_selectedRingtoneMap?['name'] ?? 'Pilih nada dering (bawaan)'),
                                 style: TextStyle(
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w800,
                                   color: _selectedRingtoneMap != null
-                                      ? const Color(0xFF3B82F6)
-                                      : Colors.black87,
+                                      ? AppColors.primary
+                                      : AppColors.textPrimary,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -1060,8 +979,8 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                             Icon(
                               Icons.chevron_right_rounded,
                               color: _selectedRingtoneMap != null
-                                  ? const Color(0xFF3B82F6)
-                                  : Colors.grey.shade400,
+                                  ? AppColors.primary
+                                  : AppColors.outline,
                             ),
                           ],
                         ),
@@ -1078,16 +997,8 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                               child: TextField(
                                 controller:
                                     item['titleCtrl'] as TextEditingController,
-                                decoration: InputDecoration(
-                                  labelText: 'Aktivitas',
-                                  filled: true,
-                                  fillColor: const Color(0xFFF9F9F9),
-                                  border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: BorderSide(
-                                          color: Colors.grey.shade300)),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 12),
+                                decoration: const InputDecoration(
+                                  labelText: 'Kegiatan',
                                 ),
                               ),
                             ),
@@ -1106,21 +1017,16 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                                 },
                                 borderRadius: BorderRadius.circular(12),
                                 child: InputDecorator(
-                                  decoration: InputDecoration(
-                                    filled: true,
-                                    fillColor: const Color(0xFFEBF5FF),
-                                    border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: BorderSide.none),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 12),
+                                  decoration: const InputDecoration(
+                                    contentPadding: EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 14),
                                   ),
                                   child: Center(
                                     child: Text(
                                       '${(item['time'] as TimeOfDay).hour.toString().padLeft(2, '0')}:${(item['time'] as TimeOfDay).minute.toString().padLeft(2, '0')}',
                                       style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFF3B82F6)),
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.primary),
                                     ),
                                   ),
                                 ),
@@ -1139,16 +1045,9 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                           Navigator.pop(context);
                           _saveBulkSchedules(bulkItems);
                         },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF3B82F6),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16)),
-                        ),
-                        child: const Text('Simpan 5 Jadwal',
+                        child: const Text('Simpan 5 jadwal',
                             style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white)),
+                                fontSize: 18)),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -1229,7 +1128,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('$savedCount jadwal berhasil ditambahkan!'),
-          backgroundColor: const Color(0xFF4CAF50),
+          backgroundColor: AppColors.success,
         ),
       );
     }
@@ -1244,30 +1143,20 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
           // TOMBOL BUAT 5 JADWAL
           SizedBox(
             width: double.infinity,
-            child: ElevatedButton.icon(
+            child: OutlinedButton.icon(
               onPressed: _showBulkAddBottomSheet,
-              icon: const Icon(Icons.auto_awesome, color: Colors.white),
-              label: const Text('Buat 5 Jadwal Sekaligus',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1A3A8C),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-              ),
+              icon: const Icon(Icons.auto_awesome_rounded),
+              label: const Text('Buat 5 jadwal sekaligus'),
             ),
           ),
-          const SizedBox(height: 24),
-          const Divider(),
-          const SizedBox(height: 16),
+          const SizedBox(height: 22),
 
           const Text(
-            'Tambah Kegiatan Baru (Manual)',
+            'Kegiatan baru',
             style: TextStyle(
               fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1A1A1A),
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 24),
@@ -1275,25 +1164,10 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
           // Field Nama Aktivitas
           TextField(
             controller: _titleController,
-            decoration: InputDecoration(
-              labelText: 'Nama Aktivitas',
-              hintText: 'Misal: Sikat Gigi',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: Colors.grey.shade300),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: Colors.grey.shade300),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide:
-                    const BorderSide(color: Color(0xFF3B82F6), width: 2),
-              ),
-              filled: true,
-              fillColor: const Color(0xFFF9F9F9),
-              prefixIcon: const Icon(Icons.edit_note, color: Colors.grey),
+            decoration: const InputDecoration(
+              labelText: 'Nama kegiatan',
+              hintText: 'Misalnya sikat gigi',
+              prefixIcon: Icon(Icons.edit_note_rounded),
             ),
           ),
           const SizedBox(height: 20),
@@ -1303,6 +1177,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
             children: [
               // Field Tanggal
               Expanded(
+                flex: 4,
                 child: InkWell(
                   onTap: () async {
                     final selected = await showDatePicker(
@@ -1311,19 +1186,6 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                       firstDate:
                           DateTime.now().subtract(const Duration(days: 365)),
                       lastDate: DateTime.now().add(const Duration(days: 365)),
-                      builder: (context, child) {
-                        return Theme(
-                          data: Theme.of(context).copyWith(
-                            colorScheme: const ColorScheme.light(
-                              primary:
-                                  Color(0xFF3B82F6), // Header background color
-                              onPrimary: Colors.white, // Header text color
-                              onSurface: Colors.black, // Body text color
-                            ),
-                          ),
-                          child: child!,
-                        );
-                      },
                     );
                     if (selected != null) {
                       setState(() => _formDate = selected);
@@ -1331,32 +1193,27 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                   },
                   borderRadius: BorderRadius.circular(16),
                   child: InputDecorator(
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       labelText: 'Tanggal',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: Colors.grey.shade300),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: Colors.grey.shade300),
-                      ),
-                      filled: true,
-                      fillColor: const Color(0xFFF9F9F9),
-                      prefixIcon: const Icon(Icons.calendar_today,
-                          color: Colors.grey, size: 20),
+                      prefixIcon: Icon(Icons.calendar_today_rounded),
                     ),
-                    child: Text(
-                      '${_formDate.day}/${_formDate.month}/${_formDate.year}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    // Mengecil sedikit di layar sempit, tidak patah di tengah.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${_formDate.day}/${_formDate.month}/${_formDate.year}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
 
               // Field Waktu
               Expanded(
+                flex: 3,
                 child: InkWell(
                   onTap: () async {
                     final selected =
@@ -1367,24 +1224,18 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                   },
                   borderRadius: BorderRadius.circular(16),
                   child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: 'Waktu',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: Colors.grey.shade300),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(color: Colors.grey.shade300),
-                      ),
-                      filled: true,
-                      fillColor: const Color(0xFFF9F9F9),
-                      prefixIcon: const Icon(Icons.access_time,
-                          color: Colors.grey, size: 20),
+                    decoration: const InputDecoration(
+                      labelText: 'Jam',
+                      prefixIcon: Icon(Icons.access_time_rounded),
                     ),
-                    child: Text(
-                      '${_formTime.hour.toString().padLeft(2, '0')}:${_formTime.minute.toString().padLeft(2, '0')}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    // Mengecil sedikit di layar sempit, tidak patah di tengah.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${_formTime.hour.toString().padLeft(2, '0')}:${_formTime.minute.toString().padLeft(2, '0')}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                 ),
@@ -1397,36 +1248,36 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
           const Text(
             'Pengulangan',
             style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1A1A)),
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary),
           ),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9F9F9),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: AppColors.line),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: _repeatOption,
                 isExpanded: true,
-                icon: const Icon(Icons.repeat, color: Colors.grey),
+                icon: const Icon(Icons.repeat, color: AppColors.textSecondary),
                 items: const [
                   DropdownMenuItem(
                       value: 'Tidak',
                       child: Text('Tidak Berulang',
-                          style: TextStyle(fontWeight: FontWeight.w600))),
+                          style: TextStyle(fontWeight: FontWeight.w700))),
                   DropdownMenuItem(
                       value: 'Harian',
                       child: Text('Ulangi Setiap Hari',
-                          style: TextStyle(fontWeight: FontWeight.w600))),
+                          style: TextStyle(fontWeight: FontWeight.w700))),
                   DropdownMenuItem(
                       value: 'Mingguan',
                       child: Text('Ulangi Setiap Minggu',
-                          style: TextStyle(fontWeight: FontWeight.w600))),
+                          style: TextStyle(fontWeight: FontWeight.w700))),
                 ],
                 onChanged: (val) {
                   if (val != null) {
@@ -1440,11 +1291,11 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
 
           // ===== NADA DERING SECTION =====
           const Text(
-            'Nada Dering',
+            'Nada dering',
             style: TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1A1A1A),
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 10),
@@ -1457,13 +1308,13 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
               decoration: BoxDecoration(
                 color: _selectedRingtoneMap != null
-                    ? const Color(0xFFEBF5FF)
-                    : const Color(0xFFF9F9F9),
+                    ? AppColors.primarySoft
+                    : AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: _selectedRingtoneMap != null
-                      ? const Color(0xFF3B82F6)
-                      : Colors.grey.shade300,
+                      ? AppColors.primary
+                      : AppColors.line,
                   width: _selectedRingtoneMap != null ? 2 : 1,
                 ),
               ),
@@ -1474,8 +1325,8 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                     height: 44,
                     decoration: BoxDecoration(
                       color: _selectedRingtoneMap != null
-                          ? const Color(0xFF3B82F6)
-                          : Colors.grey.shade200,
+                          ? AppColors.primary
+                          : AppColors.line,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -1485,7 +1336,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                           : Icons.music_note_outlined,
                       color: _selectedRingtoneMap != null
                           ? Colors.white
-                          : Colors.grey,
+                          : AppColors.textSecondary,
                       size: 22,
                     ),
                   ),
@@ -1496,13 +1347,13 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                       children: [
                         Text(
                           _selectedRingtoneMap != null
-                              ? 'Nada Dering Dipilih'
+                              ? 'Nada dering dipilih'
                               : 'Belum dipilih',
                           style: TextStyle(
                             fontSize: 12,
                             color: _selectedRingtoneMap != null
-                                ? const Color(0xFF3B82F6)
-                                : Colors.grey,
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -1512,11 +1363,11 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: _selectedRingtoneMap != null
-                                ? FontWeight.bold
-                                : FontWeight.w500,
+                                ? FontWeight.w800
+                                : FontWeight.w700,
                             color: _selectedRingtoneMap != null
-                                ? const Color(0xFF1A1A1A)
-                                : Colors.grey.shade500,
+                                ? AppColors.textPrimary
+                                : AppColors.textSecondary,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1526,8 +1377,8 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                   Icon(
                     Icons.chevron_right_rounded,
                     color: _selectedRingtoneMap != null
-                        ? const Color(0xFF3B82F6)
-                        : Colors.grey.shade400,
+                        ? AppColors.primary
+                        : AppColors.outline,
                   ),
                 ],
               ),
@@ -1537,11 +1388,11 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
 
           // ===== SUARA ORANG TUA SECTION =====
           const Text(
-            'Instruksi Suara (Kustom)',
+            'Instruksi suara sendiri',
             style: TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1A1A1A),
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 10),
@@ -1549,15 +1400,15 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: _isRecording
-                  ? const Color(0xFFF87171).withOpacity(0.1)
-                  : const Color(0xFFF9F9F9),
-              borderRadius: BorderRadius.circular(16),
+                  ? AppColors.dangerSoft
+                  : AppColors.surface,
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: _isRecording
-                    ? const Color(0xFFF87171)
+                    ? AppColors.danger
                     : (_recordedVoicePath != null
-                        ? const Color(0xFF3B82F6)
-                        : Colors.grey.shade300),
+                        ? AppColors.primary
+                        : AppColors.line),
                 width: _isRecording || _recordedVoicePath != null ? 2 : 1,
               ),
             ),
@@ -1573,8 +1424,8 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                           height: 50,
                           decoration: BoxDecoration(
                             color: _isRecording
-                                ? const Color(0xFFF87171)
-                                : const Color(0xFF3B82F6),
+                                ? AppColors.danger
+                                : AppColors.primary,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -1593,24 +1444,24 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                           children: [
                             Text(
                               _isRecording
-                                  ? 'Sedang Merekam...'
-                                  : 'Rekam Instruksi',
+                                  ? 'Sedang merekam…'
+                                  : 'Rekam instruksi',
                               style: TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w800,
                                 color: _isRecording
-                                    ? const Color(0xFFF87171)
-                                    : const Color(0xFF1A1A1A),
+                                    ? AppColors.danger
+                                    : AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               _isRecording
                                   ? 'Ketuk lagi untuk berhenti'
-                                  : 'Gunakan suara Anda sebagai alarm',
+                                  : 'Pakai suaramu sendiri sebagai alarm',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey.shade500,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -1627,7 +1478,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                           width: 50,
                           height: 50,
                           decoration: const BoxDecoration(
-                            color: Color(0xFF3B82F6),
+                            color: AppColors.primary,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -1645,11 +1496,11 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Suara Berhasil Direkam',
+                              'Suara berhasil direkam',
                               style: TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF3B82F6),
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
                               ),
                             ),
                             SizedBox(height: 4),
@@ -1657,7 +1508,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                               'Ini akan membatalkan nada dering biasa',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -1666,7 +1517,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                       IconButton(
                         onPressed: _deleteRecordedVoice,
                         icon:
-                            const Icon(Icons.delete_outline, color: Colors.red),
+                            const Icon(Icons.delete_outline, color: AppColors.danger),
                       ),
                     ],
                   ),
@@ -1681,24 +1532,16 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
             height: 56,
             child: ElevatedButton(
               onPressed: _saveSchedule,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3B82F6), // Warna biru ungu
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                elevation: 4,
-                shadowColor: const Color(0xFF3B82F6).withOpacity(0.5),
-              ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.check_circle_outline, color: Colors.white),
                   SizedBox(width: 8),
                   Text(
-                    'Simpan Jadwal',
+                    'Simpan jadwal',
                     style: TextStyle(
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w800,
                       color: Colors.white,
                     ),
                   ),
@@ -1708,49 +1551,26 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
           ),
           const SizedBox(height: 16),
           Row(
+            spacing: 14,
             children: [
               Expanded(
-                child: SizedBox(
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      setState(() {
-                        _titleController.clear();
-                        _formDate = DateTime.now();
-                        _formTime = TimeOfDay.now();
-                        _repeatOption = 'Tidak';
-                        _selectedRingtoneMap = null;
-                      });
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF3B82F6),
-                      side: const BorderSide(color: Color(0xFF3B82F6), width: 1.5),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
-                    ),
-                    child: const Text('Reset',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
-                  ),
+                child: OutlinedButton(
+                  onPressed: () {
+                    setState(() {
+                      _titleController.clear();
+                      _formDate = DateTime.now();
+                      _formTime = TimeOfDay.now();
+                      _repeatOption = 'Tidak';
+                      _selectedRingtoneMap = null;
+                    });
+                  },
+                  child: const Text('Kosongkan'),
                 ),
               ),
-              const SizedBox(width: 16),
               Expanded(
-                child: SizedBox(
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFEBF5FF),
-                      foregroundColor: const Color(0xFF1A3A8C),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
-                    ),
-                    child: const Text('Ke Home',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
-                  ),
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Ke Beranda'),
                 ),
               ),
             ],
@@ -1814,7 +1634,7 @@ class _RingtonePickerSheetState extends State<_RingtonePickerSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: AppColors.line,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1828,19 +1648,21 @@ class _RingtonePickerSheetState extends State<_RingtonePickerSheet> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF3B82F6).withOpacity(0.1),
+                        color: AppColors.primary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(Icons.library_music,
-                          color: Color(0xFF3B82F6), size: 20),
+                          color: AppColors.primary, size: 20),
                     ),
                     const SizedBox(width: 12),
-                    const Text(
-                      'Pilih Nada Dering',
-                      style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1A1A1A)),
+                    const Expanded(
+                      child: Text(
+                        'Pilih nada dering',
+                        style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary),
+                      ),
                     ),
                   ],
                 ),
@@ -1851,13 +1673,13 @@ class _RingtonePickerSheetState extends State<_RingtonePickerSheet> {
                 child: Container(
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEBF5FF),
+                    color: AppColors.primarySoft,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: Row(
                     children: [
-                      _tabButton('📳 Nada Aplikasi', 0),
-                      _tabButton('🎵 Musik Saya', 1),
+                      _tabButton('Nada aplikasi', 0),
+                      _tabButton('Musik saya', 1),
                     ],
                   ),
                 ),
@@ -1885,16 +1707,20 @@ class _RingtonePickerSheetState extends State<_RingtonePickerSheet> {
           duration: const Duration(milliseconds: 200),
           margin: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: isActive ? const Color(0xFF3B82F6) : Colors.transparent,
+            color: isActive ? AppColors.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(18),
           ),
           alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-              color: isActive ? Colors.white : const Color(0xFF3B82F6),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 14,
+                color: isActive ? Colors.white : AppColors.primary,
+              ),
             ),
           ),
         ),
@@ -1914,23 +1740,23 @@ class _RingtonePickerSheetState extends State<_RingtonePickerSheet> {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withOpacity(0.1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.music_off,
-                    size: 40, color: Color(0xFF3B82F6)),
+                    size: 40, color: AppColors.primary),
               ),
               const SizedBox(height: 20),
               const Text(
-                'Belum Ada Nada Dering',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                'Belum ada nada dering',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
               Text(
                 'Tambahkan file musik Anda ke folder assets/audio/ lalu daftarkan di pubspec.yaml',
                 style: TextStyle(
-                    fontSize: 13, color: Colors.grey.shade600, height: 1.5),
+                    fontSize: 13, color: AppColors.textSecondary, height: 1.5),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -1943,96 +1769,74 @@ class _RingtonePickerSheetState extends State<_RingtonePickerSheet> {
       controller: sc,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       itemCount: widget.assetRingtones.length,
-      itemBuilder: (context, index) {
-        final r = widget.assetRingtones[index];
-        final name = r['name'] as String;
-        final isSelected = widget.selectedMap?['name'] == name;
-        final isPreviewing = widget.previewingName == name;
+      itemBuilder: (context, index) => _ringtoneTile(
+        widget.assetRingtones[index],
+        Icons.music_note_rounded,
+      ),
+    );
+  }
 
-        return Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFFEBF5FF) : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color:
-                  isSelected ? const Color(0xFF3B82F6) : Colors.grey.shade200,
-              width: isSelected ? 2 : 1,
-            ),
+  Widget _ringtoneTile(Map<String, dynamic> r, IconData icon) {
+    final name = r['name'] as String;
+    final isSelected = widget.selectedMap?['name'] == name;
+    final isPreviewing = widget.previewingName == name;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: isSelected ? AppColors.primarySoft : AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isSelected ? AppColors.primary : AppColors.line,
+          width: 2,
+        ),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        leading: PictureTile(
+          color: FeatureStyle.jadwalKu.color,
+          icon: icon,
+          size: 44,
+        ),
+        title: Text(
+          name,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+            fontSize: 16,
           ),
-          child: ListTile(
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-            leading: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color:
-                    isSelected ? const Color(0xFF3B82F6) : Colors.grey.shade100,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.music_note,
-                color: isSelected ? Colors.white : Colors.grey.shade400,
-                size: 20,
-              ),
-            ),
-            title: Text(
-              name,
-              style: TextStyle(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected
-                    ? const Color(0xFF3B82F6)
-                    : const Color(0xFF1A1A1A),
-                fontSize: 14,
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              onPressed: () {
+                if (isPreviewing) {
+                  widget.onStopPreview();
+                } else {
+                  widget.onPreview(r);
+                }
+              },
+              tooltip: isPreviewing ? 'Hentikan' : 'Dengarkan',
+              color: isPreviewing ? AppColors.danger : AppColors.primary,
+              icon: Icon(
+                isPreviewing
+                    ? Icons.stop_circle_rounded
+                    : Icons.play_circle_rounded,
+                size: 30,
               ),
             ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Tombol preview
-                GestureDetector(
-                  onTap: () {
-                    if (isPreviewing) {
-                      widget.onStopPreview();
-                    } else {
-                      widget.onPreview(r);
-                    }
-                  },
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: isPreviewing
-                          ? const Color(0xFFF87171).withOpacity(0.2)
-                          : const Color(0xFF3B82F6).withOpacity(0.08),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      isPreviewing
-                          ? Icons.stop_circle_outlined
-                          : Icons.play_circle_outline,
-                      color: isPreviewing
-                          ? const Color(0xFFF87171)
-                          : const Color(0xFF3B82F6),
-                      size: 20,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                // Checkmark
-                if (isSelected)
-                  const Icon(Icons.check_circle,
-                      color: Color(0xFF3B82F6), size: 22)
-                else
-                  Icon(Icons.circle_outlined,
-                      color: Colors.grey.shade300, size: 22),
-              ],
+            Icon(
+              isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
+              color: isSelected ? AppColors.primary : AppColors.outline,
+              size: 24,
             ),
-            onTap: () => widget.onSelect(r),
-          ),
-        );
-      },
+          ],
+        ),
+        onTap: () => widget.onSelect(r),
+      )),
     );
   }
 
@@ -2041,71 +1845,21 @@ class _RingtonePickerSheetState extends State<_RingtonePickerSheet> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         children: [
-          // Tombol tambah musik
-          GestureDetector(
-            onTap: widget.onPickCustomMusic,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF3B82F6), Color(0xFF7B61FF)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF3B82F6).withOpacity(0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.add_circle, color: Colors.white, size: 22),
-                  SizedBox(width: 10),
-                  Text(
-                    'Pilih Musik dari HP',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15),
-                  ),
-                ],
-              ),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: widget.onPickCustomMusic,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Pilih musik dari HP'),
             ),
           ),
           const SizedBox(height: 16),
           if (widget.customRingtones.isEmpty)
-            Expanded(
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.library_music_outlined,
-                        size: 60, color: Colors.grey.shade300),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Belum ada musik dipilih',
-                      style: TextStyle(
-                          color: Colors.grey.shade500,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Ketuk tombol di atas untuk memilih\nfile musik dari penyimpanan HP',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          color: Colors.grey.shade400,
-                          fontSize: 12,
-                          height: 1.5),
-                    ),
-                  ],
-                ),
+            const Expanded(
+              child: TemanMessage(
+                mood: MaskotMood.tidur,
+                title: 'Belum ada musik dipilih',
+                body: 'Musik dari HP yang kamu pilih akan muncul di sini.',
               ),
             )
           else
@@ -2113,100 +1867,10 @@ class _RingtonePickerSheetState extends State<_RingtonePickerSheet> {
               child: ListView.builder(
                 controller: sc,
                 itemCount: widget.customRingtones.length,
-                itemBuilder: (context, index) {
-                  final r = widget.customRingtones[index];
-                  final name = r['name'] as String;
-                  final isSelected = widget.selectedMap?['name'] == name;
-                  final isPreviewing = widget.previewingName == name;
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    decoration: BoxDecoration(
-                      color:
-                          isSelected ? const Color(0xFFEBF5FF) : Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isSelected
-                            ? const Color(0xFF3B82F6)
-                            : Colors.grey.shade200,
-                        width: isSelected ? 2 : 1,
-                      ),
-                    ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 2),
-                      leading: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? const Color(0xFF3B82F6)
-                              : const Color(0xFF7B61FF).withOpacity(0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.library_music,
-                          color: isSelected
-                              ? Colors.white
-                              : const Color(0xFF7B61FF),
-                          size: 20,
-                        ),
-                      ),
-                      title: Text(
-                        name,
-                        style: TextStyle(
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.w500,
-                          color: isSelected
-                              ? const Color(0xFF3B82F6)
-                              : const Color(0xFF1A1A1A),
-                          fontSize: 14,
-                        ),
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              if (isPreviewing) {
-                                widget.onStopPreview();
-                              } else {
-                                widget.onPreview(r);
-                              }
-                            },
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: isPreviewing
-                                    ? const Color(0xFFF87171).withOpacity(0.2)
-                                    : const Color(0xFF7B61FF).withOpacity(0.1),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                isPreviewing
-                                    ? Icons.stop_circle_outlined
-                                    : Icons.play_circle_outline,
-                                color: isPreviewing
-                                    ? const Color(0xFFF87171)
-                                    : const Color(0xFF7B61FF),
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          if (isSelected)
-                            const Icon(Icons.check_circle,
-                                color: Color(0xFF3B82F6), size: 22)
-                          else
-                            Icon(Icons.circle_outlined,
-                                color: Colors.grey.shade300, size: 22),
-                        ],
-                      ),
-                      onTap: () => widget.onSelect(r),
-                    ),
-                  );
-                },
+                itemBuilder: (context, index) => _ringtoneTile(
+                  widget.customRingtones[index],
+                  Icons.library_music_rounded,
+                ),
               ),
             ),
         ],

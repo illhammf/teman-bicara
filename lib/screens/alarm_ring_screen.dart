@@ -1,10 +1,18 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:alarm/alarm.dart';
 import '../features/isyaratku/services/tts_service.dart';
+import '../constants/app_colors.dart';
+import '../constants/feature_style.dart';
+import '../widgets/pop_in.dart';
+import '../widgets/speech_bubble.dart';
+import '../widgets/sticker_box.dart';
+import '../widgets/teman_maskot.dart';
 
 class AlarmRingScreen extends StatefulWidget {
   final Map<String, dynamic> schedule;
-  
+
   const AlarmRingScreen({super.key, required this.schedule});
 
   @override
@@ -12,23 +20,25 @@ class AlarmRingScreen extends StatefulWidget {
 }
 
 class _AlarmRingScreenState extends State<AlarmRingScreen> {
-
   @override
   void initState() {
     super.initState();
     // Tambahkan Suara Robot Pintar (TTS) untuk membacakan jadwal jika bukan custom record
     // Jika custom record, maka alarm package sudah otomatis memainkan audionya sebagai ringtone.
-    final bool isCustomVoice = widget.schedule['ringtoneType'] == 'custom_voice';
+    final bool isCustomVoice =
+        widget.schedule['ringtoneType'] == 'custom_voice';
     if (!isCustomVoice) {
       Future.delayed(const Duration(seconds: 1), () {
-        TextToSpeechService().speak("Waktunya untuk ${widget.schedule['title']}!");
+        TextToSpeechService()
+            .speak("Waktunya untuk ${widget.schedule['title']}!");
       });
     }
   }
 
   void _stopAlarm() {
     final sid = widget.schedule['id'] as String;
-    final intId = int.tryParse(sid.substring(sid.length > 8 ? sid.length - 8 : 0));
+    final intId =
+        int.tryParse(sid.substring(sid.length > 8 ? sid.length - 8 : 0));
     if (intId != null) {
       Alarm.stop(intId);
     }
@@ -40,79 +50,141 @@ class _AlarmRingScreenState extends State<AlarmRingScreen> {
   Widget build(BuildContext context) {
     final schedule = widget.schedule;
     return Scaffold(
-      backgroundColor: const Color(0xFFFF9EAA), // Pink Ceria
+      backgroundColor: AppColors.primary,
       body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Ikon Lucu
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.8, end: 1.2),
-                duration: const Duration(milliseconds: 800),
-                curve: Curves.easeInOutBack,
-                builder: (context, val, child) {
-                  return Transform.scale(
-                    scale: val,
-                    child: child,
-                  );
-                },
-                child: const Icon(Icons.alarm_on_rounded, size: 140, color: Colors.white),
-              ),
-              const SizedBox(height: 32),
-              const Text(
-                "Hore! Waktunya:",
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
-              ),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Text(
-                  schedule['title'],
-                  style: const TextStyle(
-                    fontSize: 36,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF4C4DDC),
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(28, 28, 28, 8),
+                  child: Column(
+                    children: [
+                      const _RingingPicture(),
+                      const SizedBox(height: 20),
+                      PopIn(
+                        order: 3,
+                        child: SpeechBubble(
+                          color: AppColors.surface,
+                          padding: const EdgeInsets.fromLTRB(24, 16, 24, 18),
+                          child: Column(
+                            children: [
+                              const Text(
+                                'Hore! Waktunya',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              Text(
+                                schedule['title'],
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 36,
+                                  height: 1.2,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const TemanMaskot(size: 150, talking: true),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.music_note,
+                              color: Colors.white, size: 20),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              schedule['ringtoneType'] == 'custom_voice'
+                                  ? 'Instruksi suara'
+                                  : "Nada: ${schedule['ringtone'] ?? 'Default'}",
+                              style: const TextStyle(
+                                fontSize: 16,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.music_note, color: Colors.white, size: 20),
-                    const SizedBox(width: 8),
-                    Text(
-                      schedule['ringtoneType'] == 'custom_voice' 
-                          ? "Instruksi Suara" 
-                          : "Nada: ${schedule['ringtone'] ?? 'Default'}",
-                      style: const TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 60),
-              ElevatedButton(
+            ),
+            // Selalu terlihat, sekecil apa pun layarnya.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 12, 28, 28),
+              child: ElevatedButton(
                 onPressed: _stopAlarm,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF4C4DDC),
-                  padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 18),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  elevation: 8,
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: AppColors.textPrimary,
+                  minimumSize: const Size(240, 68),
                 ),
-                child: const Text("Oke, Siap!", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-              )
-            ],
-          ),
+                child: const Text('Oke, siap!', style: TextStyle(fontSize: 24)),
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+/// Gambar JadwalKu yang bergoyang selama alarm berbunyi.
+class _RingingPicture extends StatefulWidget {
+  const _RingingPicture();
+
+  @override
+  State<_RingingPicture> createState() => _RingingPictureState();
+}
+
+class _RingingPictureState extends State<_RingingPicture>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.reset();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        // Bergoyang cepat, lalu diam sebentar.
+        final shake = (_controller.value / 0.6).clamp(0.0, 1.0);
+        return Transform.rotate(
+          angle: sin(shake * 6 * pi) * 0.16 * (1 - shake),
+          child: child,
+        );
+      },
+      child: PictureTile(
+        color: FeatureStyle.jadwalKu.color,
+        asset: FeatureStyle.jadwalKu.picture,
+        size: 150,
       ),
     );
   }
