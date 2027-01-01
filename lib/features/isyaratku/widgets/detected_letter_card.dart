@@ -17,7 +17,7 @@ class DetectedLetterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: stickerBox(radius: 22),
+      decoration: stickerBox(context, radius: 22),
       child: Row(
         children: [
           Container(
@@ -30,15 +30,15 @@ class DetectedLetterCard extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               letter.length > 2 ? '?' : letter,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.colors.textPrimary,
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
               ),
             ),
           ),
           const SizedBox(width: 16),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -46,7 +46,7 @@ class DetectedLetterCard extends StatelessWidget {
                 Text(
                   'Huruf terdeteksi',
                   style: TextStyle(
-                    color: AppColors.primary,
+                    color: context.colors.brand,
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -66,13 +66,13 @@ class DetectedLetterCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: letter.length > 2 ? 12 : 24, // perkecil font jika panjang
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: context.colors.textPrimary,
                   ),
                 ),
                 Text(
                   'Akurasi: ${(confidence * 100).toStringAsFixed(1)}%',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.colors.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),

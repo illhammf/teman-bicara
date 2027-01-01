@@ -16,9 +16,9 @@ class IsyaratModeToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.line, width: 2),
+        border: Border.all(color: context.colors.line, width: 2),
       ),
       child: Row(
         children: [
@@ -29,7 +29,7 @@ class IsyaratModeToggle extends StatelessWidget {
                 duration: const Duration(milliseconds: 220),
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 decoration: BoxDecoration(
-                  color: isSibi ? AppColors.primary : AppColors.surface,
+                  color: isSibi ? AppColors.primary : context.colors.surface,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Row(
@@ -38,14 +38,14 @@ class IsyaratModeToggle extends StatelessWidget {
                     Icon(
                       Icons.pan_tool_outlined,
                       size: 18,
-                      color: isSibi ? Colors.white : AppColors.textSecondary,
+                      color: isSibi ? Colors.white : context.colors.textSecondary,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'SIBI',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        color: isSibi ? Colors.white : AppColors.textSecondary,
+                        color: isSibi ? Colors.white : context.colors.textSecondary,
                       ),
                     ),
                   ],
@@ -60,7 +60,7 @@ class IsyaratModeToggle extends StatelessWidget {
                 duration: const Duration(milliseconds: 220),
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 decoration: BoxDecoration(
-                  color: !isSibi ? AppColors.primary : AppColors.surface,
+                  color: !isSibi ? AppColors.primary : context.colors.surface,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Row(
@@ -69,14 +69,14 @@ class IsyaratModeToggle extends StatelessWidget {
                     Icon(
                       Icons.back_hand_outlined,
                       size: 18,
-                      color: !isSibi ? Colors.white : AppColors.textSecondary,
+                      color: !isSibi ? Colors.white : context.colors.textSecondary,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'BISINDO',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        color: !isSibi ? Colors.white : AppColors.textSecondary,
+                        color: !isSibi ? Colors.white : context.colors.textSecondary,
                       ),
                     ),
                   ],

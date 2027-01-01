@@ -16,10 +16,10 @@ class SentenceBuilderCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             'Kalimatmu',
             style: TextStyle(
-              color: AppColors.primary,
+              color: context.colors.brand,
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -30,10 +30,10 @@ class SentenceBuilderCard extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 sentence,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: context.colors.textPrimary,
                 ),
               ),
             ),

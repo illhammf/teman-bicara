@@ -18,6 +18,7 @@ import '../widgets/suggestion_chips_list.dart';
 import '../../../constants/app_colors.dart';
 import '../../../constants/feature_style.dart';
 import '../../../widgets/teman_app_bar.dart';
+import '../../../widgets/teman_loading.dart';
 
 class IsyaratkuScreen extends StatelessWidget {
   const IsyaratkuScreen({super.key});
@@ -44,7 +45,7 @@ class _IsyaratkuScreenContent extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.help_rounded, size: 28),
-            color: AppColors.primary,
+            color: context.colors.brand,
             tooltip: 'Panduan gerakan',
             onPressed: () => _showTutorialDialog(context, provider.isSibi),
           ),
@@ -67,106 +68,22 @@ class _IsyaratkuScreenContent extends StatelessWidget {
               const SizedBox(height: 16),
 
               // 2. Camera Preview (selalu tampil, selalu memproses landmark)
-              Stack(
-                children: [
-                  CameraPreviewBox(
-                    onLandmarksDetected: (landmarks) {
-                      provider.processLandmarks(landmarks);
-                    },
+              CameraPreviewBox(
+                onLandmarksDetected: provider.processLandmarks,
+                technicalInfo: ListenableBuilder(
+                  listenable: Listenable.merge([
+                    provider.inferenceTimeNotifier,
+                    provider.endToEndLatencyNotifier,
+                    provider.fpsNotifier,
+                    provider.cameraFpsNotifier,
+                  ]),
+                  builder: (context, _) => Text(
+                    'Model: ${provider.inferenceTimeNotifier.value} µs\n'
+                    'E2E: ${provider.endToEndLatencyNotifier.value} ms\n'
+                    'Deteksi: ${provider.fpsNotifier.value} FPS\n'
+                    'Kamera: ${provider.cameraFpsNotifier.value} FPS',
                   ),
-                  Positioned(
-                    top: 45,
-                    right: 12,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        ValueListenableBuilder<int>(
-                          valueListenable: provider.inferenceTimeNotifier,
-                          builder: (context, inferenceTime, child) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.6),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.speed, color: Colors.greenAccent, size: 14),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '$inferenceTime µs',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 4),
-                        ValueListenableBuilder<int>(
-                          valueListenable: provider.endToEndLatencyNotifier,
-                          builder: (context, latency, child) {
-                            return Container(
-                              margin: const EdgeInsets.only(bottom: 4),
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.6),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.timer_outlined, color: AppColors.accent, size: 14),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'E2E: $latency ms',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                        ValueListenableBuilder<int>(
-                          valueListenable: provider.fpsNotifier,
-                          builder: (context, fps, child) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.6),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.videocam, color: Colors.greenAccent, size: 14),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '$fps FPS',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
 
               // Status model: tanpa ini huruf "-" tampak seperti hasil deteksi.
@@ -255,7 +172,10 @@ class _IsyaratkuScreenContent extends StatelessWidget {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => const Center(child: CircularProgressIndicator(color: Colors.white)),
+      builder: (ctx) => const TemanLoading(
+        label: 'Memuat panduan…',
+        color: Colors.white,
+      ),
     );
 
     // Fetch data
@@ -276,7 +196,7 @@ class _IsyaratkuScreenContent extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Panduan Gerakan $modeName', 
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppColors.textPrimary)),
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: context.colors.textPrimary)),
         contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         content: SizedBox(
           width: double.maxFinite,
@@ -290,16 +210,16 @@ class _IsyaratkuScreenContent extends StatelessWidget {
                 ? CachedNetworkImage(
                     imageUrl: imageUrl,
                     fit: BoxFit.contain,
-                    placeholder: (context, url) => const Center(child: CircularProgressIndicator()),
+                    placeholder: (context, url) => const TemanLoading(label: 'Memuat gambar…'),
                     errorWidget: (context, url, error) => Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.image_not_supported, size: 60, color: AppColors.outline),
+                        Icon(Icons.image_not_supported, size: 60, color: context.colors.outline),
                         const SizedBox(height: 16),
                         Text(
                           'Gagal memuat tutorial $modeName\ndari server.', 
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: AppColors.textSecondary),
+                          style: TextStyle(color: context.colors.textSecondary),
                         ),
                       ],
                     ),
@@ -307,12 +227,12 @@ class _IsyaratkuScreenContent extends StatelessWidget {
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.image_not_supported, size: 60, color: AppColors.outline),
+                      Icon(Icons.image_not_supported, size: 60, color: context.colors.outline),
                       const SizedBox(height: 16),
                       Text(
                         'Gambar tutorial $modeName\nbelum tersedia.', 
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: context.colors.textSecondary),
                       ),
                     ],
                   ),
@@ -321,7 +241,7 @@ class _IsyaratkuScreenContent extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
+            child: Text('Tutup', style: TextStyle(fontWeight: FontWeight.w800, color: context.colors.brand)),
           ),
         ],
       ),

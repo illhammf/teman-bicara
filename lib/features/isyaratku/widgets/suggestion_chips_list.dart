@@ -17,25 +17,25 @@ class SuggestionChipsList extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: stickerBox(radius: 22),
+      decoration: stickerBox(context, radius: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.lightbulb_rounded, size: 20, color: AppColors.primary),
+              Icon(Icons.lightbulb_rounded, size: 20, color: context.colors.brand),
               SizedBox(width: 8),
               Text(
                 'Saran kata',
                 style: TextStyle(
-                  color: AppColors.primary,
+                  color: context.colors.brand,
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          if (suggestions.isNotEmpty) const SizedBox(height: 12),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -47,50 +47,28 @@ class SuggestionChipsList extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           decoration: BoxDecoration(
-                            color: AppColors.primarySoft,
+                            color: context.colors.primarySoft,
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(
                             word,
-                            style: const TextStyle(
-                              color: AppColors.primary,
+                            style: TextStyle(
+                              color: context.colors.brand,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
                       ),
                     )),
-                GestureDetector(
-                  onTap: () {}, // For 'Lainnya'
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: AppColors.line, width: 2),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Row(
-                      children: [
-                        Text(
-                          'Lainnya',
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        SizedBox(width: 4),
-                        Icon(Icons.chevron_right, size: 16, color: AppColors.primary),
-                      ],
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Ketuk satu kata untuk menambahkannya ke kalimat.',
-            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          Text(
+            suggestions.isEmpty
+                ? 'Saran kata muncul setelah ada huruf yang terdeteksi.'
+                : 'Ketuk satu kata untuk menambahkannya ke kalimat.',
+            style: TextStyle(fontSize: 14, color: context.colors.textSecondary),
           ),
         ],
       ),

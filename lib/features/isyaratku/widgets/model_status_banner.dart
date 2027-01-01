@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../providers/isyaratku_provider.dart';
 import '../../../constants/app_colors.dart';
+import '../../../widgets/teman_loading.dart';
 
 /// Memberi tahu pengguna bila model isyarat belum siap, supaya huruf "-"
 /// tidak disangka sebagai hasil deteksi.
@@ -30,15 +31,16 @@ class ModelStatusBanner extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+              const TemanDots(size: 7),
               const SizedBox(width: 10),
-              Text(
-                'Memuat model $modeName…',
-                style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
+              Flexible(
+                child: Text(
+                  'Memuat model $modeName…',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: context.colors.textSecondary,
+                  ),
+                ),
               ),
             ],
           ),
@@ -48,7 +50,7 @@ class ModelStatusBanner extends StatelessWidget {
           margin: const EdgeInsets.only(top: 12),
           padding: const EdgeInsets.fromLTRB(14, 12, 8, 8),
           decoration: BoxDecoration(
-            color: AppColors.dangerSoft,
+            color: context.colors.dangerSoft,
             borderRadius: BorderRadius.circular(18),
             
           ),
@@ -58,14 +60,14 @@ class ModelStatusBanner extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.error_outline, color: AppColors.danger),
+                  Icon(Icons.error_outline, color: context.colors.danger),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       message ?? 'Model $modeName gagal dimuat.',
                       style: TextStyle(
                         fontSize: 15,
-                        color: AppColors.danger,
+                        color: context.colors.danger,
                       ),
                     ),
                   ),

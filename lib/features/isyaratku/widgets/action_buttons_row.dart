@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../constants/app_colors.dart';
 import '../../../widgets/bouncy.dart';
 import '../../../widgets/sticker_box.dart';
+import '../../../widgets/teman_loading.dart';
 
 class ActionButtonsRow extends StatelessWidget {
   final VoidCallback onBackspace;
@@ -28,6 +29,7 @@ class ActionButtonsRow extends StatelessWidget {
           children: [
             Expanded(
               child: _buildButton(
+                context,
                 icon: Icons.backspace_rounded,
                 label: 'Hapus huruf',
                 onTap: onBackspace,
@@ -36,6 +38,7 @@ class ActionButtonsRow extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _buildButton(
+                context,
                 icon: Icons.space_bar_rounded,
                 label: 'Spasi',
                 onTap: onSpace,
@@ -44,6 +47,7 @@ class ActionButtonsRow extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _buildButton(
+                context,
                 icon: Icons.cleaning_services_rounded,
                 label: 'Bersihkan',
                 onTap: onClearAll,
@@ -59,14 +63,10 @@ class ActionButtonsRow extends StatelessWidget {
             onPressed: onSaveHistory,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.textPrimary,
+              foregroundColor: AppColors.ink,
             ),
             icon: isSaving
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const TemanDots(size: 7)
                 : const Icon(Icons.bookmark_rounded, size: 22),
             label: Text(isSaving ? 'Menyimpan…' : 'Simpan ke Riwayat'),
           ),
@@ -75,7 +75,8 @@ class ActionButtonsRow extends StatelessWidget {
     );
   }
 
-  Widget _buildButton({
+  Widget _buildButton(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
@@ -85,18 +86,18 @@ class ActionButtonsRow extends StatelessWidget {
       child: Container(
         height: 68,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: stickerBox(color: AppColors.surface, radius: 18),
+        decoration: stickerBox(context, color: context.colors.surface, radius: 18),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 24, color: AppColors.primary),
+              Icon(icon, size: 24, color: context.colors.brand),
               const SizedBox(height: 2),
               Text(
                 label,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  color: context.colors.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                 ),

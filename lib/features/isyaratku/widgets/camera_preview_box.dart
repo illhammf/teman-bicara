@@ -1,84 +1,153 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'package:provider/provider.dart';
 import '../services/landmark_service.dart';
 import '../providers/isyaratku_provider.dart';
 import '../../../constants/app_colors.dart';
+import '../../../widgets/teman_loading.dart';
+import '../../../widgets/teman_message.dart';
 
 class CameraPreviewBox extends StatefulWidget {
   /// Callback yang dipanggil setiap kali MediaPipe berhasil mengekstrak 63 landmark.
   /// Jika null, frame tidak akan diproses (hanya preview).
   final void Function(List<double> landmarks)? onLandmarksDetected;
 
-  const CameraPreviewBox({super.key, this.onLandmarksDetected});
+  /// Angka teknis tambahan (kecepatan, FPS). Tampil setelah tombol info ditekan.
+  final Widget? technicalInfo;
+
+  const CameraPreviewBox({
+    super.key,
+    this.onLandmarksDetected,
+    this.technicalInfo,
+  });
 
   @override
   State<CameraPreviewBox> createState() => _CameraPreviewBoxState();
 }
 
 class _CameraPreviewBoxState extends State<CameraPreviewBox> {
-  CameraController? _controller;
   final LandmarkService _landmarkService = LandmarkService();
-  bool _isInitialized = false;
+  late final AppLifecycleListener _lifecycle;
+
+  /// Terisi hanya selama kamera menyala.
+  CameraController? _controller;
+  Future<void> _closing = Future.value();
+  bool _isOpening = false;
+  bool _inBackground = false;
+  String? _problem;
+
   bool _isProcessingFrame = false;
   List<double>? _latestLandmarks;
-  bool _isFrontCamera = true;
+  bool _showTechnicalInfo = false;
 
   @override
   void initState() {
     super.initState();
-    _initializeCamera();
+    // Kamera dilepas saat aplikasi ditinggalkan, lalu dinyalakan lagi saat
+    // kembali. Dialog izin tidak memicu `onPause`, jadi tidak mengganggu.
+    _lifecycle = AppLifecycleListener(
+      onPause: () {
+        _inBackground = true;
+        _closeCamera();
+      },
+      onResume: () {
+        if (!_inBackground) return;
+        _inBackground = false;
+        _openCamera();
+      },
+    );
+    _openCamera();
   }
 
-  Future<void> _initializeCamera() async {
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    final controller = _controller;
+    if (controller != null) _release(controller);
+    super.dispose();
+  }
+
+  Future<void> _openCamera() async {
+    if (_isOpening || _controller != null) return;
+    _isOpening = true;
+    if (_problem != null) setState(() => _problem = null);
+
+    CameraController? controller;
+    String? problem;
     try {
+      await _closing;
       final cameras = await availableCameras();
-      if (cameras.isEmpty) return;
-
-      // Gunakan kamera depan jika ada, jika tidak gunakan kamera pertama
-      final frontCamera = cameras.firstWhere(
-        (cam) => cam.lensDirection == CameraLensDirection.front,
-        orElse: () => cameras.first,
-      );
-
-      _controller = CameraController(
-        frontCamera,
-        ResolutionPreset.medium,
-        enableAudio: false,
-        imageFormatGroup: ImageFormatGroup.yuv420,
-      );
-
-      _isFrontCamera = frontCamera.lensDirection == CameraLensDirection.front;
-
-      await _controller!.initialize();
-
-      if (mounted) {
-        setState(() {
-          _isInitialized = true;
-        });
-
-        // Mulai streaming frame ke pipeline MediaPipe → TFLite
-        _startImageStream();
+      if (cameras.isEmpty) {
+        problem = 'Kamera tidak ditemukan di HP ini.';
+      } else {
+        // Gunakan kamera depan jika ada, jika tidak gunakan kamera pertama
+        final camera = cameras.firstWhere(
+          (cam) => cam.lensDirection == CameraLensDirection.front,
+          orElse: () => cameras.first,
+        );
+        controller = CameraController(
+          camera,
+          ResolutionPreset.medium,
+          enableAudio: false,
+          imageFormatGroup: ImageFormatGroup.yuv420,
+        );
+        await controller.initialize();
       }
     } catch (e) {
       debugPrint("Error initializing camera: $e");
+      problem = e is CameraException && e.code.startsWith('CameraAccess')
+          ? 'Izinkan Teman Bicara memakai kamera di pengaturan HP, lalu coba '
+              'lagi.'
+          : 'Tutup aplikasi lain yang memakai kamera, lalu coba lagi.';
+    }
+    _isOpening = false;
+
+    // Layar ditutup atau aplikasi ditinggalkan selagi kamera dibuka.
+    if (!mounted || _inBackground || problem != null) {
+      if (controller != null) _closing = _release(controller);
+      if (mounted) setState(() => _problem = problem);
+      return;
+    }
+    setState(() => _controller = controller);
+    // Mulai streaming frame ke pipeline MediaPipe → TFLite
+    _startImageStream(controller!);
+  }
+
+  void _closeCamera() {
+    final controller = _controller;
+    if (controller == null) return;
+    setState(() {
+      _controller = null;
+      _latestLandmarks = null;
+    });
+    _closing = _release(controller);
+  }
+
+  Future<void> _release(CameraController controller) async {
+    try {
+      if (controller.value.isStreamingImages) {
+        await controller.stopImageStream();
+      }
+    } catch (_) {
+      // Sudah berhenti.
+    }
+    try {
+      await controller.dispose();
+    } catch (e) {
+      debugPrint("Error closing camera: $e");
     }
   }
 
   /// Memulai image stream dari kamera.
   /// Setiap frame akan dikirim ke LandmarkService (MediaPipe Hands)
   /// untuk diekstrak menjadi 63 landmark, lalu diteruskan ke callback.
-  void _startImageStream() {
-    debugPrint("[CameraPreview] 🎬 _startImageStream() dipanggil!");
-    if (_controller == null || !_controller!.value.isInitialized) {
-      debugPrint("[CameraPreview] ❌ Controller belum siap!");
-      return;
-    }
-    debugPrint("[CameraPreview] ✅ Mulai streaming frame dari kamera...");
-
-    _controller!.startImageStream((CameraImage image) async {
+  void _startImageStream(CameraController controller) {
+    controller.startImageStream((CameraImage image) async {
       final startTime = DateTime.now();
-      
+
       // Hitung FPS Kamera Murni (sebelum frame dibuang)
       if (mounted) {
         context.read<IsyaratKuProvider>().incrementCameraFrame();
@@ -92,31 +161,29 @@ class _CameraPreviewBoxState extends State<CameraPreviewBox> {
       try {
         // Kirim frame ke MediaPipe Hands beserta orientasi rotasi kamera HP
         final landmarks = await _landmarkService.processImage(
-          image, 
-          _controller!.description.sensorOrientation,
+          image,
+          controller.description.sensorOrientation,
         );
 
+        // Frame terakhir dari kamera yang sudah dilepas.
+        if (!mounted || _controller != controller) return;
+
         // Update state untuk menggambar kerangka tangan
-        if (mounted) {
-          setState(() {
-            _latestLandmarks = landmarks;
-          });
-        }
+        setState(() {
+          _latestLandmarks = landmarks;
+        });
 
         // Jika landmark berhasil dideteksi (21 titik × 3 = 63 koordinat),
         // kirim hasilnya ke callback agar diproses oleh GestureRecognitionService
         if (landmarks != null && widget.onLandmarksDetected != null) {
-          debugPrint("[CameraPreview] ✅ Landmark diterima! Mengirim ke Provider...");
           widget.onLandmarksDetected!(landmarks);
-          
-          if (mounted) {
-            final endTime = DateTime.now();
-            final latencyMs = endTime.difference(startTime).inMilliseconds;
-            context.read<IsyaratKuProvider>().updateEndToEndLatency(latencyMs);
-            
-            // Print ke Terminal (Opsi 2)
-            debugPrint("[LOG] Proses satu frame memakan waktu: $latencyMs ms");
-          }
+
+          final latencyMs =
+              DateTime.now().difference(startTime).inMilliseconds;
+          context.read<IsyaratKuProvider>().updateEndToEndLatency(latencyMs);
+
+          // Print ke Terminal (Opsi 2)
+          debugPrint("[LOG] Proses satu frame memakan waktu: $latencyMs ms");
         }
       } catch (e) {
         debugPrint("[CameraPreview] ❌ Error processing frame: $e");
@@ -124,142 +191,164 @@ class _CameraPreviewBoxState extends State<CameraPreviewBox> {
         // Lepaskan flag agar frame berikutnya bisa diproses
         _isProcessingFrame = false;
       }
+    }).catchError((Object e) {
+      debugPrint("[CameraPreview] ❌ Stream kamera gagal: $e");
     });
   }
 
   @override
-  void dispose() {
-    // Hentikan image stream terlebih dahulu sebelum dispose controller
-    _controller?.stopImageStream().catchError((_) {});
-    _controller?.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final controller = _controller;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.black,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary, width: 3),
+        color: context.colors.primarySoft,
+        borderRadius: BorderRadius.circular(26),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
-        child: _isInitialized && _controller != null
-            ? Stack(
-                children: [
-                  // Camera Feed dengan Aspect Ratio yang proporsional
-                  SizedBox(
-                    width: double.infinity,
-                    child: AspectRatio(
-                      aspectRatio: _controller!.value.aspectRatio,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          CameraPreview(_controller!),
-                          if (_latestLandmarks != null)
-                            CustomPaint(
-                              painter: HandLandmarkerPainter(
-                                _latestLandmarks!, 
-                                isFrontCamera: _isFrontCamera,
-                              ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: AppColors.primary, width: 4),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: controller == null
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 320),
+              child: _problem == null
+                  ? const TemanLoading(label: 'Menyalakan kamera…')
+                  : TemanMessage(
+                      mood: MaskotMood.cemas,
+                      title: 'Kamera belum menyala',
+                      body: _problem,
+                      actionLabel: 'Coba lagi',
+                      onAction: _openCamera,
+                    ),
+            )
+          : Stack(
+              children: [
+                CameraFrame(
+                  // Sensor melapor dalam posisi mendatar; HP dipegang tegak.
+                  aspectRatio: 1 / controller.value.aspectRatio,
+                  child: CameraPreview(
+                    controller,
+                    // Digambar tepat di atas gambar kamera, jadi kerangkanya
+                    // tetap menempel di tangan saat tepinya terpotong.
+                    child: _latestLandmarks == null
+                        ? null
+                        : CustomPaint(
+                            painter: HandLandmarkerPainter(
+                              _latestLandmarks!,
+                              isFrontCamera: controller.description
+                                      .lensDirection ==
+                                  CameraLensDirection.front,
                             ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // === Overlay Badges ===
-
-                  // Status Badge (kiri atas) — menampilkan status MediaPipe langsung di layar
-                  Positioned(
-                    top: 12,
-                    left: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      constraints: const BoxConstraints(maxWidth: 250),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        _landmarkService.statusText,
-                        style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-
-                  // Frame Counter Badge (kanan atas)
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            _landmarkService.isMediaPipeReady ? Icons.check_circle : Icons.warning,
-                            color: _landmarkService.isMediaPipeReady ? Colors.greenAccent : Colors.orangeAccent,
-                            size: 12,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'F:${_landmarkService.frameCount}',
-                            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
-
-                  // Frame Markers (Bottom Left)
-                  Positioned(
-                    bottom: 16,
-                    left: 16,
-                    child: Container(
-                      width: 20,
-                      height: 20,
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          left: BorderSide(color: AppColors.accent, width: 4),
-                          bottom: BorderSide(color: AppColors.accent, width: 4),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Frame Markers (Bottom Right)
-                  Positioned(
-                    bottom: 16,
-                    right: 16,
-                    child: Container(
-                      width: 20,
-                      height: 20,
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          right: BorderSide(color: AppColors.accent, width: 4),
-                          bottom: BorderSide(color: AppColors.accent, width: 4),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            : const SizedBox(
-                height: 280,
-                child: Center(
-                  child: CircularProgressIndicator(color: Colors.white),
                 ),
-              ),
-      ),
+                if (!_landmarkService.isMediaPipeReady)
+                  Positioned(
+                    left: 16,
+                    right: 72,
+                    top: 16,
+                    child: _badge(const Text(
+                      'Pendeteksi tangan belum jalan. Tutup aplikasi, lalu '
+                      'buka lagi.',
+                    )),
+                  )
+                else if (_showTechnicalInfo)
+                  Positioned(
+                    left: 16,
+                    right: 72,
+                    top: 16,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 6,
+                      children: [
+                        _badge(Text(_landmarkService.statusText)),
+                        if (widget.technicalInfo != null)
+                          _badge(widget.technicalInfo!),
+                      ],
+                    ),
+                  ),
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: IconButton(
+                    tooltip: _showTechnicalInfo
+                        ? 'Sembunyikan info teknis'
+                        : 'Info teknis',
+                    style: IconButton.styleFrom(
+                      backgroundColor: const Color(0x8C2A2238),
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: () => setState(
+                      () => _showTechnicalInfo = !_showTechnicalInfo,
+                    ),
+                    icon: Icon(
+                      _showTechnicalInfo
+                          ? Icons.close_rounded
+                          : Icons.speed_rounded,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _badge(Widget child) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: const Color(0xCC2A2238),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+          child: child,
+        ),
+      );
+}
+
+/// Bingkai kamera selebar layar yang tidak pernah menggepengkan gambar.
+///
+/// Tingginya mengikuti [aspectRatio] (lebar : tinggi) gambar. Bila melebihi
+/// [maxHeightFactor] tinggi layar, tepi atas dan bawahnya dipotong supaya huruf
+/// yang terdeteksi tetap dekat.
+class CameraFrame extends StatelessWidget {
+  final double aspectRatio;
+  final Widget child;
+
+  const CameraFrame({
+    super.key,
+    required this.aspectRatio,
+    required this.child,
+  });
+
+  static const maxHeightFactor = 0.6;
+
+  @override
+  Widget build(BuildContext context) {
+    final limit = MediaQuery.sizeOf(context).height * maxHeightFactor;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = width / aspectRatio;
+        return SizedBox(
+          width: width,
+          height: min(height, limit),
+          child: ClipRect(
+            child: OverflowBox(
+              minHeight: height,
+              maxHeight: height,
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
 }
