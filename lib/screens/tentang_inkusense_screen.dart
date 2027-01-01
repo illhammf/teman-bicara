@@ -20,13 +20,13 @@ class TentangInkusenseScreen extends StatelessWidget {
             const SizedBox(height: 4),
             const AppNameText(),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Teman Bicara merupakan aplikasi mobile berbasis Artificial Intelligence (AI) yang dikembangkan untuk membantu komunikasi dan aktivitas mandiri penyandang tunarungu, tunawicara, dan tunagrahita. Aplikasi ini menghadirkan berbagai solusi berbasis teknologi untuk mendukung komunikasi yang lebih mudah, mandiri, dan inklusif melalui antarmuka yang sederhana serta mudah digunakan.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
                 height: 1.5,
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
               ),
             ),
             const SizedBox(height: 28),
@@ -36,10 +36,10 @@ class TentangInkusenseScreen extends StatelessWidget {
               order: 1,
               title: 'Tentang Aplikasi',
               icon: Icons.info_outline,
-              content: const Text(
+              content: Text(
                 'Teman Bicara adalah aplikasi edukasi dan aksesibilitas sederhana yang dilengkapi dengan 6 fitur interaktif (IsyaratKu, EkspresiKu, CaptionKu, SimbolKu, IngatKu, dan JadwalKu). Aplikasi ini dibangun menggunakan framework Flutter dan ditenagai oleh model Machine Learning TensorFlow Lite untuk mendeteksi gestur tangan secara waktu nyata (real-time).',
                 style: TextStyle(
-                    fontSize: 15, color: AppColors.textPrimary, height: 1.5),
+                    fontSize: 15, color: context.colors.textPrimary, height: 1.5),
               ),
             ),
             const SizedBox(height: 16),
@@ -51,11 +51,11 @@ class TentangInkusenseScreen extends StatelessWidget {
               icon: Icons.app_settings_alt_outlined,
               content: Column(
                 children: [
-                  _buildInfoRow('Nama Aplikasi', 'Teman Bicara'),
-                  _buildInfoRow('Versi', 'v1.0.0'),
-                  _buildInfoRow('Platform', 'Android'),
-                  _buildInfoRow('Kategori', 'Pendidikan & Teknologi Asistif'),
-                  _buildInfoRow('Bahasa', 'Indonesia', isLast: true),
+                  _buildInfoRow(context, 'Nama Aplikasi', 'Teman Bicara'),
+                  _buildInfoRow(context, 'Versi', 'v1.0.0'),
+                  _buildInfoRow(context, 'Platform', 'Android'),
+                  _buildInfoRow(context, 'Kategori', 'Pendidikan & Teknologi Asistif'),
+                  _buildInfoRow(context, 'Bahasa', 'Indonesia', isLast: true),
                 ],
               ),
             ),
@@ -69,16 +69,16 @@ class TentangInkusenseScreen extends StatelessWidget {
               content: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildInfoRow('Tim Pengembang', 'Teman Bicara Project'),
-                  _buildInfoRow('Tahun Rilis', '2026'),
-                  _buildInfoRow('Hak Cipta', '© Teman Bicara Project',
+                  _buildInfoRow(context, 'Tim Pengembang', 'Teman Bicara Project'),
+                  _buildInfoRow(context, 'Tahun Rilis', '2026'),
+                  _buildInfoRow(context, 'Hak Cipta', '© Teman Bicara Project',
                       isLast: true),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Aplikasi ini dikembangkan sebagai bagian dari penelitian akademik untuk mendukung pemanfaatan teknologi Artificial Intelligence dalam menciptakan solusi yang lebih inklusif bagi penyandang disabilitas.',
                     style: TextStyle(
                         fontSize: 15,
-                        color: AppColors.textPrimary,
+                        color: context.colors.textPrimary,
                         height: 1.5),
                   ),
                 ],
@@ -95,12 +95,12 @@ class TentangInkusenseScreen extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _buildChip('Flutter'),
-                  _buildChip('Dart'),
-                  _buildChip('TensorFlow Lite'),
-                  _buildChip('MediaPipe Hands'),
-                  _buildChip('Artificial Intelligence (AI)'),
-                  _buildChip('Android SDK'),
+                  _buildChip(context, 'Flutter'),
+                  _buildChip(context, 'Dart'),
+                  _buildChip(context, 'TensorFlow Lite'),
+                  _buildChip(context, 'MediaPipe Hands'),
+                  _buildChip(context, 'Artificial Intelligence (AI)'),
+                  _buildChip(context, 'Android SDK'),
                 ],
               ),
             ),
@@ -108,11 +108,11 @@ class TentangInkusenseScreen extends StatelessWidget {
             const SizedBox(height: 32),
 
             // Footer
-            const Text(
+            Text(
               'Teman Bicara v1.0.0\n© 2026 Teman Bicara. Seluruh hak cipta dilindungi.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 fontSize: 13,
                 height: 1.5,
               ),
@@ -124,7 +124,7 @@ class TentangInkusenseScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(String label, String value, {bool isLast = false}) {
+  Widget _buildInfoRow(BuildContext context, String label, String value, {bool isLast = false}) {
     return Padding(
       padding: EdgeInsets.only(bottom: isLast ? 0 : 8),
       child: Row(
@@ -133,37 +133,37 @@ class TentangInkusenseScreen extends StatelessWidget {
           SizedBox(
             width: 130,
             child: Text(label,
-                style: const TextStyle(
-                    fontSize: 15, color: AppColors.textSecondary)),
+                style: TextStyle(
+                    fontSize: 15, color: context.colors.textSecondary)),
           ),
-          const Text(':',
-              style: TextStyle(fontSize: 15, color: AppColors.textSecondary)),
+          Text(':',
+              style: TextStyle(fontSize: 15, color: context.colors.textSecondary)),
           const SizedBox(width: 8),
           Expanded(
             child: Text(value,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary)),
+                    color: context.colors.textPrimary)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildChip(String label) {
+  Widget _buildChip(BuildContext context, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.primarySoft,
+        color: context.colors.primarySoft,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+        border: Border.all(color: context.colors.brand.withValues(alpha: 0.2)),
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
-          color: AppColors.primary,
+          color: context.colors.brand,
           fontWeight: FontWeight.w800,
         ),
       ),

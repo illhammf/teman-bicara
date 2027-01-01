@@ -15,20 +15,20 @@ class CreditsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Apresiasi & Aset Pihak Ketiga',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Aplikasi Teman Bicara dibangun dan didukung oleh berbagai teknologi serta aset kreatif dari pihak ketiga. Kami mengucapkan terima kasih atas dukungan mereka.',
               style: TextStyle(
                 fontSize: 15,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 height: 1.5,
               ),
             ),
@@ -37,10 +37,10 @@ class CreditsScreen extends StatelessWidget {
               order: 1,
               title: 'Pixabay',
               subtitle: 'Audio & Sound Effects',
-              content: const Text(
+              content: Text(
                   'Seluruh efek suara, notifikasi, dan alarm yang digunakan dalam fitur JadwalKu dan aplikasi disediakan bebas royalti oleh komunitas Pixabay.',
                   style: TextStyle(
-                      fontSize: 15, height: 1.5, color: AppColors.textPrimary)),
+                      fontSize: 15, height: 1.5, color: context.colors.textPrimary)),
               icon: Icons.music_note_rounded,
             ),
             const SizedBox(height: 16),
@@ -48,10 +48,10 @@ class CreditsScreen extends StatelessWidget {
               order: 2,
               title: 'Supabase',
               subtitle: 'Backend & Database Services',
-              content: const Text(
+              content: Text(
                   'Teman Bicara menggunakan Supabase sebagai infrastruktur backend untuk mengelola autentikasi dan database secara aman.',
                   style: TextStyle(
-                      fontSize: 15, height: 1.5, color: AppColors.textPrimary)),
+                      fontSize: 15, height: 1.5, color: context.colors.textPrimary)),
               icon: Icons.cloud_done_rounded,
             ),
             const SizedBox(height: 16),
@@ -59,10 +59,10 @@ class CreditsScreen extends StatelessWidget {
               order: 3,
               title: 'MediaPipe (Google)',
               subtitle: 'Artificial Intelligence & Machine Learning',
-              content: const Text(
+              content: Text(
                   'Pengenalan bahasa isyarat SIBI dan BISINDO di aplikasi ini ditenagai oleh model Hand Tracking MediaPipe dari Google.',
                   style: TextStyle(
-                      fontSize: 15, height: 1.5, color: AppColors.textPrimary)),
+                      fontSize: 15, height: 1.5, color: context.colors.textPrimary)),
               icon: Icons.memory_rounded,
             ),
             const SizedBox(height: 16),
@@ -70,10 +70,10 @@ class CreditsScreen extends StatelessWidget {
               order: 4,
               title: 'Nunito',
               subtitle: 'Huruf tampilan',
-              content: const Text(
+              content: Text(
                   'Huruf Nunito dibuat oleh The Nunito Project Authors dan dipakai dengan lisensi SIL Open Font License 1.1.',
                   style: TextStyle(
-                      fontSize: 15, height: 1.5, color: AppColors.textPrimary)),
+                      fontSize: 15, height: 1.5, color: context.colors.textPrimary)),
               icon: Icons.text_fields_rounded,
             ),
           ],

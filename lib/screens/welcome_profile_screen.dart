@@ -8,6 +8,7 @@ import '../services/supabase_service.dart';
 import '../constants/app_colors.dart';
 import '../widgets/speech_bubble.dart';
 import '../widgets/teman_maskot.dart';
+import '../widgets/teman_loading.dart';
 
 /// Layar membuat profil anak. Hanya meminta nama panggilan: tanpa usia atau
 /// diagnosis (`DATABASE_DESIGN.md` 6.1).
@@ -172,7 +173,7 @@ class _WelcomeProfileScreenState extends State<WelcomeProfileScreen> {
                         ),
                         child: Column(
                           children: [
-                            const SpeechBubble(
+                            SpeechBubble(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 22,
                                 vertical: 14,
@@ -184,7 +185,7 @@ class _WelcomeProfileScreenState extends State<WelcomeProfileScreen> {
                                   fontSize: 26,
                                   height: 1.15,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
+                                  color: context.colors.textPrimary,
                                 ),
                               ),
                             ),
@@ -284,10 +285,10 @@ class _BottomCard extends StatelessWidget {
                 ),
               ],
               validator: ChildProfileService.validateName,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
               ),
               decoration: const InputDecoration(
                 hintText: 'Nama panggilan anak',
@@ -316,16 +317,10 @@ class _BottomCard extends StatelessWidget {
                 onPressed: busy ? null : (mustCheckAgain ? onCheckAgain : onSimpan),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.accent,
-                  foregroundColor: AppColors.textPrimary,
+                  foregroundColor: AppColors.ink,
                 ),
                 child: busy
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                        ),
-                      )
+                    ? const TemanDots()
                     : Text(
                         mustCheckAgain ? 'Periksa ulang' : 'Simpan',
                         textAlign: TextAlign.center,

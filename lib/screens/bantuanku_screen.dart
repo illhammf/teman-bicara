@@ -41,7 +41,7 @@ class _BantuankuScreenState extends State<BantuankuScreen> {
               children: [
                 TemanMaskot(size: 92, onTap: () {}),
                 const SizedBox(width: 4),
-                const Expanded(
+                Expanded(
                   child: SpeechBubble(
                     tail: BubbleTail.left,
                     child: Text(
@@ -50,7 +50,7 @@ class _BantuankuScreenState extends State<BantuankuScreen> {
                         fontSize: 17,
                         height: 1.3,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: context.colors.textPrimary,
                       ),
                     ),
                   ),
@@ -62,12 +62,12 @@ class _BantuankuScreenState extends State<BantuankuScreen> {
             const SizedBox(height: 16),
             _buildContactCard(),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Teman Bicara adalah purwarupa tahap awal untuk tujuan edukasi '
               'dan masih terus disempurnakan.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 fontSize: 14,
                 height: 1.5,
               ),
@@ -82,12 +82,12 @@ class _BantuankuScreenState extends State<BantuankuScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Pertanyaan yang sering muncul',
           style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary),
+              color: context.colors.textPrimary),
         ),
         const SizedBox(height: 16),
         _buildExpansionTile(0, 'Bagaimana cara menggunakan IsyaratKu?', [
@@ -151,7 +151,8 @@ class _BantuankuScreenState extends State<BantuankuScreen> {
             8,
             'Bagaimana jika saya lupa password?',
             [
-              'Gunakan menu Lupa Password pada halaman Login untuk melakukan reset password melalui email.',
+              'Kalau masih masuk di HP ini, ganti lewat Profil, lalu Pengaturan Keamanan, lalu ubah password.',
+              'Kalau sudah keluar, aplikasi ini belum bisa mengirim email reset password.',
             ],
             isList: false),
         _buildExpansionTile(
@@ -177,7 +178,7 @@ class _BantuankuScreenState extends State<BantuankuScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       clipBehavior: Clip.antiAlias,
-      decoration: stickerBox(radius: 20),
+      decoration: stickerBox(context, radius: 20),
       // Supaya riak ketukan terlihat di atas warna kartu.
       child: Material(
         type: MaterialType.transparency,
@@ -186,13 +187,13 @@ class _BantuankuScreenState extends State<BantuankuScreen> {
           shape: const Border(),
           title: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary),
+                color: context.colors.textPrimary),
           ),
-          iconColor: AppColors.primary,
-          collapsedIconColor: AppColors.textSecondary,
+          iconColor: context.colors.brand,
+          collapsedIconColor: context.colors.textSecondary,
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           onExpansionChanged: (expanded) {
@@ -212,8 +213,8 @@ class _BantuankuScreenState extends State<BantuankuScreen> {
               ...content.map((text) => Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(text,
-                        style: const TextStyle(
-                            fontSize: 15, color: AppColors.textPrimary, height: 1.5)),
+                        style: TextStyle(
+                            fontSize: 15, color: context.colors.textPrimary, height: 1.5)),
                   )),
           ],
         ),
@@ -229,8 +230,8 @@ class _BantuankuScreenState extends State<BantuankuScreen> {
         children: [
           Expanded(
               child: Text(text,
-                  style: const TextStyle(
-                      fontSize: 15, color: AppColors.textPrimary, height: 1.5))),
+                  style: TextStyle(
+                      fontSize: 15, color: context.colors.textPrimary, height: 1.5))),
         ],
       ),
     );
@@ -239,7 +240,7 @@ class _BantuankuScreenState extends State<BantuankuScreen> {
   Widget _buildContactCard() {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: stickerBox(
+      decoration: stickerBox(context, 
         color: AppColors.primary,
         edge: edgeOf(AppColors.primary),
       ),
@@ -266,7 +267,7 @@ class _BantuankuScreenState extends State<BantuankuScreen> {
             label: const Text('Hubungi lewat Telegram'),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.textPrimary,
+              foregroundColor: AppColors.ink,
             ),
           ),
         ],

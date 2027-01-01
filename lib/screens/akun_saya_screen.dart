@@ -6,6 +6,7 @@ import '../widgets/pop_in.dart';
 import '../widgets/sticker_box.dart';
 import '../widgets/teman_app_bar.dart';
 import '../widgets/user_avatar.dart';
+import '../widgets/teman_loading.dart';
 
 /// Screen Informasi Pribadi - menampilkan data dari Supabase Auth
 /// Data bersifat read-only, untuk edit gunakan EditProfilScreen
@@ -59,7 +60,7 @@ class _InformasiPribadiScreenState extends State<InformasiPribadiScreen> {
     return Scaffold(
       appBar: const TemanAppBar(title: 'Informasi Pribadi'),
       body: _isLoading
-        ? const Center(child: CircularProgressIndicator())
+        ? const TemanLoading(label: 'Memuat data…')
         : RefreshIndicator(
             onRefresh: _loadData,
             child: SingleChildScrollView(
@@ -77,7 +78,7 @@ class _InformasiPribadiScreenState extends State<InformasiPribadiScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(_data['full_name']?.toString().isNotEmpty == true ? _data['full_name'].toString() : 'Pengguna Teman Bicara',
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: context.colors.textPrimary)),
 
                   ]),
                 ),
@@ -86,7 +87,7 @@ class _InformasiPribadiScreenState extends State<InformasiPribadiScreen> {
                 // Info card
                 Container(
                   padding: EdgeInsets.all(sw < 360 ? 14 : 20),
-                  decoration: stickerBox(),
+                  decoration: stickerBox(context),
                   child: Column(children: [
                     _infoRow(FeatureStyle.simbolKu.color, Icons.person_outline, 'Nama Lengkap',
                       _data['full_name']?.toString().isNotEmpty == true ? _data['full_name'].toString() : '-'),
@@ -116,9 +117,9 @@ class _InformasiPribadiScreenState extends State<InformasiPribadiScreen> {
         PictureTile(color: color, icon: icon, size: sw < 360 ? 42 : 48),
         SizedBox(width: sw < 360 ? 12 : 16),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(fontSize: 13, color: context.colors.textSecondary)),
           const SizedBox(height: 4),
-          Text(value, style: TextStyle(fontSize: sw < 360 ? 15 : 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+          Text(value, style: TextStyle(fontSize: sw < 360 ? 15 : 16, fontWeight: FontWeight.w800, color: context.colors.textPrimary),
             overflow: TextOverflow.ellipsis),
         ])),
       ]),
@@ -127,5 +128,5 @@ class _InformasiPribadiScreenState extends State<InformasiPribadiScreen> {
 
   Widget _div() => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16),
-    child: Divider(color: AppColors.line, height: 24));
+    child: Divider(color: context.colors.line, height: 24));
 }

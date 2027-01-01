@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import '../../widgets/teman_app_bar.dart';
 import '../../widgets/teman_maskot.dart';
+import '../../widgets/teman_loading.dart';
 
 /// Kerangka layar masuk dan daftar: maskot menyapa, lalu formulir.
 class AuthLayout extends StatelessWidget {
@@ -40,20 +41,20 @@ class AuthLayout extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   height: 1.15,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: context.colors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                 ),
               ),
               const SizedBox(height: 26),
@@ -135,7 +136,7 @@ class AuthSubmitButton extends StatelessWidget {
     if (loading) {
       return const SizedBox(
         height: 58,
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: TemanDots(size: 12)),
       );
     }
     return ElevatedButton(
@@ -151,7 +152,7 @@ class AuthOrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.symmetric(vertical: 14),
       child: Row(
         children: [
@@ -160,7 +161,7 @@ class AuthOrDivider extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 12),
             child: Text(
               'atau',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 15),
+              style: TextStyle(color: context.colors.textSecondary, fontSize: 15),
             ),
           ),
           Expanded(child: Divider()),
@@ -181,8 +182,8 @@ class GoogleButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.textPrimary,
-        side: const BorderSide(color: AppColors.outline, width: 2),
+        foregroundColor: context.colors.textPrimary,
+        side: BorderSide(color: context.colors.outline, width: 2),
         minimumSize: const Size(0, 56),
         padding: const EdgeInsets.symmetric(horizontal: 16),
       ),
@@ -190,7 +191,7 @@ class GoogleButton extends StatelessWidget {
         fit: BoxFit.scaleDown,
         child: Row(
           children: [
-            const Icon(Icons.g_mobiledata, size: 34, color: AppColors.primary),
+            Icon(Icons.g_mobiledata, size: 34, color: context.colors.brand),
             const SizedBox(width: 4),
             Text(label),
           ],

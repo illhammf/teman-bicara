@@ -15,7 +15,7 @@ class QuestionCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: stickerBox(radius: 30),
+      decoration: stickerBox(context, radius: 30),
       child: Column(
         children: [
           // Pertanyaan panjang mengecil, supaya gambarnya tetap besar.
@@ -30,11 +30,11 @@ class QuestionCard extends StatelessWidget {
                 child: Text(
                   question.pertanyaan,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 21,
                     height: 1.3,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: context.colors.textPrimary,
                   ),
                 ),
               ),

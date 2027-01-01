@@ -216,20 +216,20 @@ class _HomeTabState extends State<_HomeTab> {
             'Hai, ${fullName.isEmpty ? widget.fallbackName : fullName}!',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               height: 1.2,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
             ),
           ),
         ),
         IconButton(
           onPressed: SystemNavigator.pop,
           tooltip: 'Tutup aplikasi',
-          icon: const Icon(
+          icon: Icon(
             Icons.power_settings_new_rounded,
-            color: AppColors.textSecondary,
+            color: context.colors.textSecondary,
           ),
         ),
       ],
@@ -254,11 +254,11 @@ class _HomeTabState extends State<_HomeTab> {
                   key: ValueKey(_greeting),
                   child: Text(
                     _greetings[_greeting],
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       height: 1.25,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: context.colors.textPrimary,
                     ),
                   ),
                 ),
@@ -284,7 +284,7 @@ class _BoardTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 14, 8, 14),
-        decoration: stickerBox(
+        decoration: stickerBox(context, 
           color: AppColors.primary,
           radius: 30,
           edge: edgeOf(AppColors.primary),
@@ -324,7 +324,7 @@ class _BoardTile extends StatelessWidget {
                       TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: AppColors.ink,
                       ),
                     ),
                   ),
@@ -351,7 +351,7 @@ class _FeatureTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
-        decoration: stickerBox(
+        decoration: stickerBox(context, 
           color: feature.color,
           radius: 28,
           edge: edgeOf(feature.color),
@@ -385,7 +385,7 @@ class _WideTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 10, 18, 10),
-        decoration: stickerBox(
+        decoration: stickerBox(context, 
           color: feature.color,
           radius: 28,
           edge: edgeOf(feature.color),
@@ -413,13 +413,13 @@ class _WideTile extends StatelessWidget {
 const _titleStyle = TextStyle(
   fontSize: 20,
   fontWeight: FontWeight.w800,
-  color: AppColors.textPrimary,
+  color: AppColors.ink,
 );
 const _taglineStyle = TextStyle(
   fontSize: 14,
   height: 1.2,
   fontWeight: FontWeight.w700,
-  color: AppColors.textPrimary,
+  color: AppColors.ink,
 );
 
 /// Satu baris yang mengecil bila ruangnya sempit, tidak pernah terpotong.

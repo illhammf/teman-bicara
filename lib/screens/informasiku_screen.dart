@@ -120,13 +120,13 @@ class InformasikuScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          const Text(
+          Text(
             'Ketuk fitur yang ingin kamu kenali.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
           ),
           const SizedBox(height: 16),
@@ -177,7 +177,7 @@ class _InfoCardState extends State<_InfoCard> {
         ? Duration.zero
         : const Duration(milliseconds: 260);
     return Container(
-      decoration: stickerBox(),
+      decoration: stickerBox(context),
       child: Column(
         children: [
           Semantics(
@@ -203,19 +203,19 @@ class _InfoCardState extends State<_InfoCard> {
                         children: [
                           Text(
                             info.title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
+                              color: context.colors.textPrimary,
                             ),
                           ),
                           if (info.subtitle != null)
                             Text(
                               info.subtitle!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textSecondary,
+                                color: context.colors.textSecondary,
                               ),
                             ),
                         ],
@@ -224,10 +224,10 @@ class _InfoCardState extends State<_InfoCard> {
                     AnimatedRotation(
                       turns: _open ? 0.5 : 0,
                       duration: duration,
-                      child: const Icon(
+                      child: Icon(
                         Icons.expand_more_rounded,
                         size: 32,
-                        color: AppColors.primary,
+                        color: context.colors.brand,
                       ),
                     ),
                   ],
@@ -248,10 +248,10 @@ class _InfoCardState extends State<_InfoCard> {
   }
 
   Widget _details(_Info info) {
-    const heading = TextStyle(
+    final heading = TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w800,
-      color: AppColors.textPrimary,
+      color: context.colors.textPrimary,
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
@@ -260,28 +260,28 @@ class _InfoCardState extends State<_InfoCard> {
         children: [
           Text(
             info.description,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               height: 1.5,
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
             ),
           ),
           if (info.benefits.isNotEmpty) ...[
             const SizedBox(height: 16),
-            const Text('Manfaatnya', style: heading),
+            Text('Manfaatnya', style: heading),
             const SizedBox(height: 8),
             for (final benefit in info.benefits)
-              InfoBullet(benefit, color: AppColors.success),
+              InfoBullet(benefit, color: context.colors.success),
           ],
           if (info.notes.isNotEmpty) ...[
             const SizedBox(height: 10),
-            const Text('Yang perlu diketahui', style: heading),
+            Text('Yang perlu diketahui', style: heading),
             const SizedBox(height: 8),
             for (final note in info.notes)
               InfoBullet(
                 note,
                 icon: Icons.info_rounded,
-                color: AppColors.warning,
+                color: context.colors.warning,
               ),
           ],
         ],

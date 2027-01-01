@@ -9,6 +9,7 @@ import '../../../../widgets/pop_in.dart';
 import '../../../../widgets/sticker_box.dart';
 import '../../../../widgets/teman_app_bar.dart';
 import '../../../../widgets/teman_message.dart';
+import '../../../../widgets/teman_loading.dart';
 
 class IngatkuDashboardScreen extends StatefulWidget {
   const IngatkuDashboardScreen({super.key});
@@ -37,15 +38,11 @@ class _IngatkuDashboardScreenState extends State<IngatkuDashboardScreen> {
             FeatureStyle.ingatKu,
             actions: [
               if (syncing)
-                const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                )
+                const TemanDots(size: 7)
               else
                 IconButton(
                   icon: const Icon(Icons.refresh_rounded, size: 28),
-                  color: AppColors.primary,
+                  color: context.colors.brand,
                   onPressed: () => provider.fetchData(forceRefresh: true),
                   tooltip: 'Perbarui data',
                 ),
@@ -60,7 +57,7 @@ class _IngatkuDashboardScreenState extends State<IngatkuDashboardScreen> {
 
   Widget _buildBody(IngatkuProvider provider) {
     if (provider.isLoading && provider.semuaData.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const TemanLoading(label: 'Memuat gambar…');
     }
     if (provider.errorMessage != null && provider.semuaData.isEmpty) {
       return TemanMessage(
@@ -77,13 +74,13 @@ class _IngatkuDashboardScreenState extends State<IngatkuDashboardScreen> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          const Text(
+          Text(
             'Mau belajar atau main kuis?',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 22,
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
             ),
           ),
           const SizedBox(height: 18),
@@ -139,7 +136,7 @@ class _ModeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: stickerBox(color: color, radius: 30, edge: edgeOf(color)),
+      decoration: stickerBox(context, color: color, radius: 30, edge: edgeOf(color)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -162,7 +159,7 @@ class _ModeCard extends StatelessWidget {
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 28,
-                          color: AppColors.textPrimary,
+                          color: AppColors.ink,
                         ),
                       ),
                     ),
@@ -172,7 +169,7 @@ class _ModeCard extends StatelessWidget {
                         fontSize: 16,
                         height: 1.35,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: AppColors.ink,
                       ),
                     ),
                   ],

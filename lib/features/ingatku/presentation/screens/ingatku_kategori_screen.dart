@@ -9,6 +9,7 @@ import '../../../../widgets/pop_in.dart';
 import '../../../../widgets/sticker_box.dart';
 import '../../../../widgets/teman_app_bar.dart';
 import '../../../../widgets/teman_message.dart';
+import '../../../../widgets/teman_loading.dart';
 import '../../domain/entities/ingatku_entity.dart';
 
 class IngatkuKategoriScreen extends StatelessWidget {
@@ -39,7 +40,7 @@ class IngatkuKategoriScreen extends StatelessWidget {
           final kategoriList = provider.kategoriList;
 
           if (kategoriList.isEmpty && provider.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const TemanLoading(label: 'Memuat kategori…');
           }
           if (kategoriList.isEmpty) {
             return const TemanMessage(
@@ -89,11 +90,11 @@ class IngatkuKategoriScreen extends StatelessWidget {
       ),
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: stickerBox(color: color, radius: 28, edge: edgeOf(color)),
+        decoration: stickerBox(context, color: color, radius: 28, edge: edgeOf(color)),
         child: Row(
           children: [
             PictureTile(
-              color: AppColors.surface,
+              color: Colors.white,
               size: 72,
               icon: _getIconForKategori(kategori),
             ),
@@ -108,14 +109,14 @@ class IngatkuKategoriScreen extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                       fontSize: 21,
                       height: 1.2,
-                      color: AppColors.textPrimary,
+                      color: AppColors.ink,
                     ),
                   ),
                   Text(
                     '${items.length} benda',
                     style: const TextStyle(
                       fontSize: 16,
-                      color: AppColors.textPrimary,
+                      color: AppColors.ink,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -125,7 +126,7 @@ class IngatkuKategoriScreen extends StatelessWidget {
             const Icon(
               Icons.play_circle_fill_rounded,
               size: 44,
-              color: AppColors.textPrimary,
+              color: AppColors.ink,
             ),
           ],
         ),

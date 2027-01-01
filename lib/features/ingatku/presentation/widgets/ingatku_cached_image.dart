@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../constants/app_colors.dart';
+import '../../../../widgets/teman_loading.dart';
 
 class IngatkuCachedImage extends StatelessWidget {
   final String imageUrl;
@@ -19,33 +20,36 @@ class IngatkuCachedImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Jika URL kosong atau masih pakai format assets lama (belum diedit di DB)
-    if (imageUrl.isEmpty || imageUrl.startsWith('assets/')) return _missing();
+    if (imageUrl.isEmpty || imageUrl.startsWith('assets/')) {
+      return _missing(context);
+    }
 
     return CachedNetworkImage(
       imageUrl: imageUrl,
       width: width,
       height: height,
       fit: fit,
-      placeholder: (context, url) => _box(const CircularProgressIndicator()),
-      errorWidget: (context, url, error) => _missing(),
+      placeholder: (context, url) => _box(context, const TemanDots()),
+      errorWidget: (context, url, error) => _missing(context),
     );
   }
 
-  Widget _missing() => _box(
-        const Icon(
+  Widget _missing(BuildContext context) => _box(
+        context,
+        Icon(
           Icons.image_rounded,
-          color: AppColors.outline,
+          color: context.colors.outline,
           size: 56,
           semanticLabel: 'Gambar belum bisa dimuat',
         ),
       );
 
-  Widget _box(Widget child) => Container(
+  Widget _box(BuildContext context, Widget child) => Container(
         width: width,
         height: height,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppColors.primarySoft,
+          color: context.colors.primarySoft,
           borderRadius: BorderRadius.circular(18),
         ),
         child: child,

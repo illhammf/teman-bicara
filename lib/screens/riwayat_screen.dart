@@ -8,6 +8,7 @@ import '../widgets/bouncy.dart';
 import '../widgets/sticker_box.dart';
 import '../widgets/teman_app_bar.dart';
 import '../widgets/teman_message.dart';
+import '../widgets/teman_loading.dart';
 
 class RiwayatScreen extends StatefulWidget {
   const RiwayatScreen({super.key});
@@ -138,10 +139,10 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
           constraints: const BoxConstraints(minHeight: 48),
           padding: EdgeInsets.fromLTRB(feature == null ? 18 : 8, 4, 16, 4),
           decoration: BoxDecoration(
-            color: active ? AppColors.primary : AppColors.surface,
+            color: active ? AppColors.primary : context.colors.surface,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: active ? AppColors.primary : AppColors.line,
+              color: active ? context.colors.brand : context.colors.line,
               width: 2,
             ),
           ),
@@ -156,7 +157,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
-                  color: active ? Colors.white : AppColors.textPrimary,
+                  color: active ? Colors.white : context.colors.textPrimary,
                 ),
               ),
             ],
@@ -172,7 +173,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   Widget _buildContent() {
     final result = _result;
     if (_isLoading || result == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const TemanLoading(label: 'Membuka riwayat…');
     }
     switch (result.status) {
       case RiwayatLoadStatus.failed:
@@ -232,7 +233,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
               child: Text(
                 'Riwayat ${result.child!.displayName}',
                 key: const ValueKey('riwayat_child_name'),
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: context.colors.textPrimary),
               ),
             ),
           if (result.truncated) _buildTruncatedBanner(),
@@ -254,16 +255,16 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.accentSoft,
+        color: context.colors.accentSoft,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: const Row(children: [
-        Icon(Icons.info_rounded, size: 20, color: AppColors.textPrimary),
+      child: Row(children: [
+        Icon(Icons.info_rounded, size: 20, color: context.colors.textPrimary),
         SizedBox(width: 8),
         Expanded(
           child: Text(
             'Menampilkan riwayat terbaru',
-            style: TextStyle(fontSize: 14, color: AppColors.textPrimary, fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 14, color: context.colors.textPrimary, fontWeight: FontWeight.w700),
           ),
         ),
       ]),
@@ -287,7 +288,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   // ==========================================
   Widget _buildCard(RiwayatModel item) {
     final feature = FeatureStyle.of(item.fitur);
-    final color = feature?.color ?? AppColors.primarySoft;
+    final color = feature?.color ?? TemanColors.light.primarySoft;
 
     return Dismissible(
       key: Key('${item.source.table}_${item.id}'),
@@ -328,7 +329,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
         onTap: () => _showDetail(item),
         child: Container(
           padding: const EdgeInsets.all(14),
-          decoration: stickerBox(),
+          decoration: stickerBox(context),
           child: Row(
             children: [
             PictureTile(
@@ -354,20 +355,20 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                       color: color,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Text(item.fitur, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                    child: Text(item.fitur, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.ink)),
                   ),
                   Text(_formatWaktu(item.occurredAt),
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 12, color: context.colors.textSecondary)),
                 ])),
                 const SizedBox(height: 8),
                 // Judul
                 Text(item.judul,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: context.colors.textPrimary),
                   maxLines: 1, overflow: TextOverflow.ellipsis),
                 if (item.deskripsi != null && item.deskripsi!.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(item.deskripsi!,
-                    style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 14, color: context.colors.textSecondary),
                     maxLines: 2, overflow: TextOverflow.ellipsis),
                 ],
                 // Status badge
@@ -388,13 +389,13 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isSelesai ? AppColors.successSoft : AppColors.accentSoft,
+        color: isSelesai ? context.colors.successSoft : context.colors.accentSoft,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(status,
         style: TextStyle(
           fontSize: 12, fontWeight: FontWeight.w800,
-          color: isSelesai ? AppColors.success : AppColors.warning,
+          color: isSelesai ? context.colors.success : context.colors.warning,
         )),
     );
   }
@@ -404,7 +405,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   // ==========================================
   void _showDetail(RiwayatModel item) {
     final feature = FeatureStyle.of(item.fitur);
-    final color = feature?.color ?? AppColors.primarySoft;
+    final color = feature?.color ?? TemanColors.light.primarySoft;
 
     showModalBottomSheet(
       context: context,
@@ -413,15 +414,15 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
       builder: (ctx) => Container(
         constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.75),
         padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
+        decoration: BoxDecoration(
+          color: context.colors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         ),
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // Handle
             Center(child: Container(width: 40, height: 4,
-              decoration: BoxDecoration(color: AppColors.line, borderRadius: BorderRadius.circular(2)))),
+              decoration: BoxDecoration(color: context.colors.line, borderRadius: BorderRadius.circular(2)))),
             const SizedBox(height: 20),
 
             // Header
@@ -437,14 +438,14 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
-                  child: Text(item.fitur, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                  child: Text(item.fitur, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.ink)),
                 ),
                 const SizedBox(height: 8),
                 Text(item.judul,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: context.colors.textPrimary)),
               ])),
               IconButton(
-                icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+                icon: Icon(Icons.delete_outline, color: context.colors.danger),
                 onPressed: () async {
                   final confirm = await showDialog<bool>(
                     context: context,
@@ -485,23 +486,23 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
             // Deskripsi
             if (item.deskripsi != null && item.deskripsi!.isNotEmpty) ...[
               const SizedBox(height: 16),
-              const Text('Deskripsi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+              Text('Deskripsi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.colors.textSecondary)),
               const SizedBox(height: 8),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.background,
+                  color: context.colors.background,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Text(item.deskripsi!, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary, height: 1.5)),
+                child: Text(item.deskripsi!, style: TextStyle(fontSize: 14, color: context.colors.textPrimary, height: 1.5)),
               ),
             ],
 
             // Detail spesifik fitur
             if (item.detail != null && item.detail!.isNotEmpty) ...[
               const SizedBox(height: 20),
-              const Text('Detail', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+              Text('Detail', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.colors.textSecondary)),
               const SizedBox(height: 8),
               _buildDetailSection(item),
             ],
@@ -517,10 +518,10 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(children: [
-        Icon(icon, size: 20, color: AppColors.textSecondary),
+        Icon(icon, size: 20, color: context.colors.textSecondary),
         const SizedBox(width: 12),
-        Text('$label: ', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-        Expanded(child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
+        Text('$label: ', style: TextStyle(fontSize: 13, color: context.colors.textSecondary)),
+        Expanded(child: Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.textPrimary))),
       ]),
     );
   }
@@ -531,7 +532,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: context.colors.background,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -543,11 +544,11 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
               SizedBox(
                 width: 120,
                 child: Text(_formatKey(e.key),
-                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: 13, color: context.colors.textSecondary)),
               ),
               Expanded(
                 child: Text('${e.value}',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.textPrimary)),
               ),
             ]),
           );

@@ -7,6 +7,7 @@ import '../constants/feature_style.dart';
 import '../widgets/sticker_box.dart';
 import '../widgets/teman_app_bar.dart';
 import '../widgets/teman_message.dart';
+import '../widgets/teman_loading.dart';
 
 class KontakPendampingScreen extends StatefulWidget {
   const KontakPendampingScreen({super.key});
@@ -61,11 +62,11 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
               child: SingleChildScrollView(
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(existing != null ? 'Edit Kontak Pendamping' : 'Tambah Kontak Pendamping',
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: context.colors.textPrimary)),
                   const SizedBox(height: 24),
 
                   // Nama
-                  const Text('Nama Pendamping', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                  Text('Nama Pendamping', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.textSecondary)),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: namaCtrl,
@@ -75,7 +76,7 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
                   const SizedBox(height: 16),
 
                   // Telepon
-                  const Text('Nomor Telepon', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                  Text('Nomor Telepon', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.textSecondary)),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: teleponCtrl,
@@ -87,7 +88,7 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
                   const SizedBox(height: 16),
 
                   // Hubungan
-                  const Text('Hubungan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                  Text('Hubungan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.textSecondary)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: hubungan,
@@ -124,7 +125,7 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
                         setSheetState(() => saving = false);
                       },
                       child: saving
-                        ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
+                        ? const TemanDots()
                         : Text(existing != null ? 'Simpan' : 'Tambah',
                             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                     ),
@@ -152,7 +153,7 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Hapus', style: TextStyle(color: AppColors.danger)),
+            child: Text('Hapus', style: TextStyle(color: context.colors.danger)),
           ),
         ],
       ),
@@ -184,7 +185,7 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const TemanLoading(label: 'Memuat kontak…');
     }
     if (_error != null) {
       return TemanMessage(
@@ -211,7 +212,7 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
         final k = _kontakList[i];
         return Container(
           padding: const EdgeInsets.all(16),
-          decoration: stickerBox(),
+          decoration: stickerBox(context),
           child: Row(children: [
             PictureTile(
               color: FeatureStyle.values[i % FeatureStyle.values.length].color,
@@ -220,14 +221,14 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
             ),
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(k.nama, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+              Text(k.nama, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: context.colors.textPrimary)),
               const SizedBox(height: 4),
-              Text(k.nomorTelepon, style: const TextStyle(fontSize: 15, color: AppColors.textSecondary)),
+              Text(k.nomorTelepon, style: TextStyle(fontSize: 15, color: context.colors.textSecondary)),
               const SizedBox(height: 4),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(8)),
-                child: Text(k.hubungan, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                decoration: BoxDecoration(color: context.colors.primarySoft, borderRadius: BorderRadius.circular(8)),
+                child: Text(k.hubungan, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.brand)),
               ),
             ])),
             PopupMenuButton<String>(
@@ -236,11 +237,11 @@ class _KontakPendampingScreenState extends State<KontakPendampingScreen> {
                 if (v == 'delete') _deleteKontak(k);
               },
               itemBuilder: (_) => [
-                const PopupMenuItem(value: 'edit', child: Row(children: [
-                  Icon(Icons.edit, size: 18, color: AppColors.primary), SizedBox(width: 8), Text('Edit')])),
-                const PopupMenuItem(value: 'delete', child: Row(children: [
-                  Icon(Icons.delete, size: 18, color: AppColors.danger), SizedBox(width: 8),
-                  Text('Hapus', style: TextStyle(color: AppColors.danger))])),
+                PopupMenuItem(value: 'edit', child: Row(children: [
+                  Icon(Icons.edit, size: 18, color: context.colors.brand), SizedBox(width: 8), Text('Edit')])),
+                PopupMenuItem(value: 'delete', child: Row(children: [
+                  Icon(Icons.delete, size: 18, color: context.colors.danger), SizedBox(width: 8),
+                  Text('Hapus', style: TextStyle(color: context.colors.danger))])),
               ],
             ),
           ]),

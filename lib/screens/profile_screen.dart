@@ -14,9 +14,11 @@ import 'tentang_inkusense_screen.dart';
 import 'credits_screen.dart';
 import '../constants/app_colors.dart';
 import '../constants/feature_style.dart';
+import '../widgets/display_settings.dart';
 import '../widgets/sticker_box.dart';
 import '../widgets/teman_app_bar.dart';
 import '../widgets/user_avatar.dart';
+import '../widgets/teman_loading.dart';
 import '../services/backend_status.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -85,8 +87,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: const Text('Batal')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Keluar',
-                style: TextStyle(color: AppColors.danger)),
+            child: Text('Keluar',
+                style: TextStyle(color: context.colors.danger)),
           ),
         ],
       ),
@@ -198,6 +200,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 28),
 
             // ============================
+            // SECTION: TAMPILAN & SUARA
+            // ============================
+            _sectionTitle('Tampilan & Suara'),
+            const SizedBox(height: 12),
+            _card(const [DisplaySettings()]),
+            const SizedBox(height: 28),
+
+            // ============================
             // SECTION 2: KONTAK PENDAMPING
             // ============================
             _sectionTitle('Kontak Pendamping'),
@@ -292,15 +302,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.successSoft,
+                    color: context.colors.successSoft,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.circle, color: AppColors.success, size: 8),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.circle, color: context.colors.success, size: 8),
                     SizedBox(width: 6),
                     Text('Akun Aktif',
                         style: TextStyle(
-                            color: AppColors.success,
+                            color: context.colors.success,
                             fontSize: 10,
                             fontWeight: FontWeight.w800)),
                   ]),
@@ -317,15 +327,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: ElevatedButton.icon(
                 onPressed: _isLoggingOut ? null : _logout,
                 icon: _isLoggingOut
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const TemanDots(size: 7)
                     : const Icon(Icons.logout_rounded),
                 label: const Text('Keluar Akun'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.dangerSoft,
-                  foregroundColor: AppColors.danger,
+                  backgroundColor: context.colors.dangerSoft,
+                  foregroundColor: context.colors.danger,
                 ),
               ),
             ),
@@ -345,7 +352,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final name = meta['full_name']?.toString() ?? '';
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: stickerBox(
+      decoration: stickerBox(context, 
         color: AppColors.primary,
         radius: 28,
         edge: edgeOf(AppColors.primary),
@@ -385,13 +392,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _sectionTitle(String title) => Text(title,
-      style: const TextStyle(
+      style: TextStyle(
           fontSize: 19,
           fontWeight: FontWeight.w800,
-          color: AppColors.textPrimary));
+          color: context.colors.textPrimary));
 
   Widget _card(List<Widget> children) => Container(
-        decoration: stickerBox(),
+        decoration: stickerBox(context),
         clipBehavior: Clip.antiAlias,
         child: Material(
           type: MaterialType.transparency,
@@ -409,7 +416,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     bool showArrow = true,
     Widget? trailing,
     VoidCallback? onTap,
-    Color color = AppColors.primarySoft,
+    required Color color,
   }) {
     final sw = MediaQuery.of(context).size.width;
     return ListTile(
@@ -418,20 +425,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
           EdgeInsets.symmetric(horizontal: sw < 360 ? 12 : 16, vertical: 6),
       leading: PictureTile(color: color, size: 46, icon: icon),
       title: Text(title,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary),
+              color: context.colors.textPrimary),
           maxLines: 2,
           overflow: TextOverflow.ellipsis),
       subtitle: Text(subtitle,
-          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14, color: context.colors.textSecondary),
           maxLines: 2,
           overflow: TextOverflow.ellipsis),
       trailing: trailing ??
           (showArrow
-              ? const Icon(Icons.chevron_right_rounded,
-                  size: 26, color: AppColors.outline)
+              ? Icon(Icons.chevron_right_rounded,
+                  size: 26, color: context.colors.outline)
               : null),
       onTap: onTap,
     );

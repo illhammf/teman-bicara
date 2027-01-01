@@ -267,8 +267,8 @@ class _EkspresikuScreenState extends State<EkspresikuScreen>
               maxLines: null,
               maxLength: 250,
               textAlignVertical: TextAlignVertical.top,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.colors.textPrimary,
                 fontSize: 22,
                 height: 1.35,
                 fontWeight: FontWeight.w700,
@@ -327,11 +327,11 @@ class _EkspresikuScreenState extends State<EkspresikuScreen>
                         child: Text(
                           _currentText,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 26,
                             height: 1.3,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                            color: context.colors.textPrimary,
                           ),
                         ),
                       ),
@@ -346,13 +346,14 @@ class _EkspresikuScreenState extends State<EkspresikuScreen>
         Row(
           children: [
             Bouncy(
+              sound: null,
               onTap: _isPlaying ? _stop : _play,
               child: Semantics(
                 label: _isPlaying ? 'Hentikan suara' : 'Putar suara',
                 child: Container(
                   width: 84,
                   height: 84,
-                  decoration: stickerBox(
+                  decoration: stickerBox(context, 
                     color: AppColors.primary,
                     radius: 42,
                     edge: edgeOf(AppColors.primary),
@@ -406,7 +407,7 @@ class _EkspresikuScreenState extends State<EkspresikuScreen>
             onPressed: _isSaving ? null : _onSimpan,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.textPrimary,
+              foregroundColor: AppColors.ink,
             ),
             child: _FitText(_isSaving ? 'Menyimpan…' : 'Simpan ke Riwayat'),
           ),
@@ -433,7 +434,7 @@ class _EkspresikuScreenState extends State<EkspresikuScreen>
                           0.5 * _animController.value * (i.isEven ? 1 : 0.5))
                   : 14,
               decoration: BoxDecoration(
-                color: i.isEven ? AppColors.primary : AppColors.textPrimary,
+                color: i.isEven ? AppColors.primary : context.colors.textPrimary,
                 borderRadius: BorderRadius.circular(5),
               ),
             ),

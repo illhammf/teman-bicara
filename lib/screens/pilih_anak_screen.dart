@@ -11,6 +11,7 @@ import '../widgets/bouncy.dart';
 import '../widgets/pop_in.dart';
 import '../widgets/sticker_box.dart';
 import '../widgets/teman_app_bar.dart';
+import '../widgets/teman_loading.dart';
 
 /// Memilih, mengganti, atau menambah profil anak.
 ///
@@ -131,9 +132,7 @@ class _PilihAnakScreenState extends State<PilihAnakScreen> {
 
   Widget _buildBody() {
     if (_loading && _children == null) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const TemanLoading(label: 'Memuat profil anak…');
     }
 
     final children = _children;
@@ -144,7 +143,7 @@ class _PilihAnakScreenState extends State<PilihAnakScreen> {
           widget.fromGate
               ? 'Pilih profil anak yang akan memakai aplikasi ini.'
               : 'Riwayat disimpan untuk profil anak yang aktif.',
-          style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 16, color: context.colors.textSecondary),
         ),
         const SizedBox(height: 16),
         if (_error != null) ...[
@@ -153,7 +152,7 @@ class _PilihAnakScreenState extends State<PilihAnakScreen> {
             const SizedBox(height: 12),
             Text(
               'Anak aktif tersimpan di perangkat ini: ${_active!.displayName}',
-              style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 15, color: context.colors.textSecondary),
             ),
           ],
           const SizedBox(height: 16),
@@ -167,13 +166,13 @@ class _PilihAnakScreenState extends State<PilihAnakScreen> {
                 excludeFromSemantics: true,
               ),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Belum ada profil anak.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: context.colors.textPrimary,
                 ),
               ),
               const SizedBox(height: 20),
@@ -236,8 +235,8 @@ class _ChildTile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(14),
-          decoration: stickerBox(
-            edge: active ? AppColors.primary : AppColors.line,
+          decoration: stickerBox(context, 
+            edge: active ? AppColors.primary : context.colors.line,
           ),
           child: Row(
             children: [
@@ -250,10 +249,10 @@ class _ChildTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   child.displayName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
+                    color: context.colors.textPrimary,
                   ),
                 ),
               ),
@@ -275,10 +274,10 @@ class _ChildTile extends StatelessWidget {
                   ),
                 )
               else
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 28,
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                 ),
             ],
           ),
@@ -299,13 +298,13 @@ class _ErrorBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.dangerSoft,
+        color: context.colors.dangerSoft,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(message, style: const TextStyle(color: AppColors.danger)),
+          Text(message, style: TextStyle(color: context.colors.danger)),
           const SizedBox(height: 8),
           TextButton(onPressed: onRetry, child: const Text('Coba lagi')),
         ],

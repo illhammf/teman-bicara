@@ -5,6 +5,7 @@ import '../utils/auth_validators.dart';
 import '../constants/app_colors.dart';
 import '../widgets/sticker_box.dart';
 import '../widgets/teman_app_bar.dart';
+import '../widgets/teman_loading.dart';
 
 class KeamananAkunScreen extends StatefulWidget {
   const KeamananAkunScreen({super.key});
@@ -30,7 +31,7 @@ class _KeamananAkunScreenState extends State<KeamananAkunScreen> {
         builder: (ctx, set) => Container(
           padding: EdgeInsets.only(left: 24, right: 24, bottom: MediaQuery.of(ctx).viewInsets.bottom + 24),
           child: Form(key: formKey, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Ubah Password', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+            Text('Ubah Password', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: context.colors.textPrimary)),
             const SizedBox(height: 24),
             TextFormField(controller: newPwCtrl, obscureText: true,
               validator: validateNewPassword,
@@ -50,7 +51,7 @@ class _KeamananAkunScreenState extends State<KeamananAkunScreen> {
                 } catch (e) { _showError('Gagal mengubah password. ${authErrorMessage(e)}'); }
                 set(() => saving = false);
               },
-              child: saving ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
+              child: saving ? const TemanDots()
                 : const Text('Simpan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             )),
           ]))),
@@ -103,16 +104,16 @@ class _KeamananAkunScreenState extends State<KeamananAkunScreen> {
     return Scaffold(
       appBar: const TemanAppBar(title: 'Keamanan Akun'),
       body: _isProcessing
-        ? const Center(child: CircularProgressIndicator())
+        ? const TemanLoading(label: 'Sedang diproses…')
         : SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Container(
-            decoration: stickerBox(),
+            decoration: stickerBox(context),
             child: Material(type: MaterialType.transparency, child: Column(children: [
-              _item(Icons.lock_outline, 'Ubah Password', 'Ganti password akun Anda', AppColors.textPrimary, onTap: _showChangePasswordDialog),
+              _item(Icons.lock_outline, 'Ubah Password', 'Ganti password akun Anda', context.colors.textPrimary, onTap: _showChangePasswordDialog),
               _divider(),
               _item(Icons.delete_outline, 'Hapus Akun', 'Hapus akun dan semua data Anda',
-                AppColors.danger, iconColor: AppColors.danger, onTap: _deleteAccount),
+                context.colors.danger, iconColor: context.colors.danger, onTap: _deleteAccount),
             ])),
           ),
         ),
@@ -123,17 +124,19 @@ class _KeamananAkunScreenState extends State<KeamananAkunScreen> {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
       leading: PictureTile(
-        color: iconColor != null ? AppColors.dangerSoft : AppColors.primarySoft,
+        color: iconColor != null
+            ? TemanColors.light.dangerSoft
+            : TemanColors.light.primarySoft,
         icon: icon,
       ),
       title: Text(title, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: textColor)),
       subtitle: Padding(padding: const EdgeInsets.only(top: 4),
-        child: Text(sub, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary))),
-      trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+        child: Text(sub, style: TextStyle(fontSize: 14, color: context.colors.textSecondary))),
+      trailing: Icon(Icons.chevron_right_rounded, color: context.colors.textSecondary),
       onTap: onTap,
     );
   }
 
   Widget _divider() => Padding(padding: const EdgeInsets.symmetric(horizontal: 24),
-    child: Divider(color: AppColors.line, height: 1));
+    child: Divider(color: context.colors.line, height: 1));
 }

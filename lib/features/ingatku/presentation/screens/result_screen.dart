@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../constants/app_colors.dart';
+import '../../../../constants/app_theme.dart';
 import '../../../../services/riwayat_service.dart';
 import '../../../../utils/uuid.dart';
 import '../../../../widgets/confetti_burst.dart';
@@ -31,77 +32,80 @@ class ResultScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.primary,
-      body: Stack(
-        children: [
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  children: [
-                    PopIn(
-                      child: SpeechBubble(
-                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 14),
-                        child: _Score(
-                          score: finalScore,
-                          praise: isPassed ? 'Luar biasa!' : 'Tetap semangat!',
+      body: AnnotatedRegion(
+        value: purpleSystemBars,
+        child: Stack(
+          children: [
+            SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    children: [
+                      PopIn(
+                        child: SpeechBubble(
+                          padding: const EdgeInsets.fromLTRB(24, 16, 24, 14),
+                          child: _Score(
+                            score: finalScore,
+                            praise: isPassed ? 'Luar biasa!' : 'Tetap semangat!',
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    TemanMaskot(size: 190, onTap: () {}),
-                    const SizedBox(height: 12),
-                    Text(
-                      isPassed
-                          ? '$score dari $totalQuestions jawabanmu benar.'
-                          : '$score dari $totalQuestions jawabanmu benar. '
-                              'Yuk, latihan lagi!',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                      const SizedBox(height: 8),
+                      TemanMaskot(size: 190, onTap: () {}),
+                      const SizedBox(height: 12),
+                      Text(
+                        isPassed
+                            ? '$score dari $totalQuestions jawabanmu benar.'
+                            : '$score dari $totalQuestions jawabanmu benar. '
+                                'Yuk, latihan lagi!',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 28),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: onPlayAgain,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.accent,
-                          foregroundColor: AppColors.textPrimary,
-                          minimumSize: const Size(0, 60),
+                      const SizedBox(height: 28),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: onPlayAgain,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.accent,
+                            foregroundColor: AppColors.ink,
+                            minimumSize: const Size(0, 60),
+                          ),
+                          child: const Text(
+                            'Main lagi',
+                            style: TextStyle(fontSize: 20),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      QuizSaveButton(
+                        correctAnswers: score,
+                        totalQuestions: totalQuestions,
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
                         ),
                         child: const Text(
-                          'Main lagi',
-                          style: TextStyle(fontSize: 20),
+                          'Kembali ke IngatKu',
+                          style: TextStyle(fontSize: 17),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    QuizSaveButton(
-                      correctAnswers: score,
-                      totalQuestions: totalQuestions,
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text(
-                        'Kembali ke IngatKu',
-                        style: TextStyle(fontSize: 17),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          if (isPassed) const Positioned.fill(child: ConfettiBurst()),
-        ],
+            if (isPassed) const Positioned.fill(child: ConfettiBurst()),
+          ],
+        ),
       ),
     );
   }
@@ -122,10 +126,10 @@ class _Score extends StatelessWidget {
         Text(
           praise,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: context.colors.textPrimary,
           ),
         ),
         TweenAnimationBuilder<int>(
@@ -137,11 +141,11 @@ class _Score extends StatelessWidget {
           builder: (context, shown, _) => Text(
             '$shown',
             semanticsLabel: 'Skor $score',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 76,
               height: 1.1,
               fontWeight: FontWeight.w800,
-              color: AppColors.primary,
+              color: context.colors.brand,
             ),
           ),
         ),
@@ -198,8 +202,8 @@ class _QuizSaveButtonState extends State<QuizSaveButton> {
       key: const ValueKey('quiz_save_button'),
       onPressed: (_saving || _saved) ? null : _save,
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.primary,
+        backgroundColor: context.colors.surface,
+        foregroundColor: context.colors.brand,
         minimumSize: const Size(double.infinity, 60),
       ),
       child: Text(label, style: const TextStyle(fontSize: 20)),

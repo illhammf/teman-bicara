@@ -68,7 +68,10 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
           }
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('STT Error: ${error.errorMsg}')),
+              const SnackBar(
+                content: Text('Suara belum bisa ditangkap. Periksa internet '
+                    'dan mikrofon, lalu coba lagi.'),
+              ),
             );
           }
           if (_isListening && mounted) {
@@ -109,11 +112,15 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
       if (!_speechAvailable) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Speech recognition tidak tersedia atau ditolak')),
+          const SnackBar(
+            content: Text('Mikrofon belum bisa dipakai. Izinkan mikrofon di '
+                'pengaturan HP, lalu coba lagi.'),
+          ),
         );
         return;
       }
     }
+    if (!mounted) return;
     setState(() {
       _isListening = true;
       _partialText = '';
@@ -246,13 +253,13 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
       child: SingleChildScrollView(
         child: Column(
           children: [
-            const SpeechBubble(
+            SpeechBubble(
               padding: EdgeInsets.symmetric(horizontal: 22, vertical: 16),
               child: Text(
                 'Ketuk Mulai, lalu ajak bicara. Kata-katanya kutulis di sini.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: context.colors.textPrimary,
                   fontSize: 19,
                   height: 1.35,
                   fontWeight: FontWeight.w800,
@@ -292,8 +299,8 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.surface,
-                      border: Border.all(color: AppColors.textPrimary, width: 4),
+                      color: context.colors.surface,
+                      border: Border.all(color: context.colors.textPrimary, width: 4),
                     ),
                     child: Image.asset(
                       FeatureStyle.captionKu.picture,
@@ -306,16 +313,16 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
             const SizedBox(height: 12),
             Text(
               _formattedTime,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.colors.textPrimary,
                 fontSize: 32,
                 fontWeight: FontWeight.w800,
               ),
             ),
-            const Text(
+            Text(
               'Aku mendengarkan…',
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
               ),
@@ -342,8 +349,8 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
                   width: double.infinity,
                   child: Text(
                     displayText,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
                       fontSize: 24,
                       height: 1.45,
                       fontWeight: FontWeight.w700,
@@ -361,8 +368,8 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
                   Flexible(
                     child: Text(
                       'Mendengarkan… $_formattedTime',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: context.colors.textSecondary,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -419,7 +426,7 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
           _buildFullButton(
             label: _isSaving ? 'Menyimpan…' : 'Simpan ke Riwayat',
             color: AppColors.accent,
-            textColor: AppColors.textPrimary,
+            textColor: AppColors.ink,
             onPressed: _isSaving ? null : _onSimpan,
           ),
         ],

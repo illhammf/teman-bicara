@@ -77,10 +77,10 @@ class _IngatkuBelajarScreenState extends State<IngatkuBelajarScreen> {
                   ),
                   Text(
                     '${_currentIndex + 1} dari $total',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                 ],
@@ -99,7 +99,7 @@ class _IngatkuBelajarScreenState extends State<IngatkuBelajarScreen> {
                       child: AspectRatio(
                         aspectRatio: 1.15,
                         child: Container(
-                          decoration: stickerBox(radius: 30),
+                          decoration: stickerBox(context, radius: 30),
                           padding: const EdgeInsets.all(20),
                           child: IngatkuCachedImage(
                             imageUrl: item.gambarUrl,
@@ -111,11 +111,11 @@ class _IngatkuBelajarScreenState extends State<IngatkuBelajarScreen> {
                     Text(
                       item.namaObjek,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 32,
                         height: 1.2,
-                        color: AppColors.textPrimary,
+                        color: context.colors.textPrimary,
                       ),
                     ),
                     _InfoCard(
@@ -160,7 +160,7 @@ class _IngatkuBelajarScreenState extends State<IngatkuBelajarScreen> {
                         backgroundColor:
                             isLast ? AppColors.accent : AppColors.primary,
                         foregroundColor:
-                            isLast ? AppColors.textPrimary : Colors.white,
+                            isLast ? AppColors.ink : Colors.white,
                         minimumSize: const Size(0, 58),
                       ),
                       child: FittedBox(
@@ -210,7 +210,7 @@ class _InfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: stickerBox(),
+      decoration: stickerBox(context),
       padding: const EdgeInsets.all(16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,19 +223,19 @@ class _InfoCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   content,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: context.colors.textPrimary,
                     height: 1.4,
                   ),
                 ),

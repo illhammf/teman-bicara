@@ -6,6 +6,7 @@ import '../constants/app_colors.dart';
 import '../widgets/bouncy.dart';
 import '../widgets/teman_app_bar.dart';
 import '../widgets/user_avatar.dart';
+import '../widgets/teman_loading.dart';
 
 class EditProfilScreen extends StatefulWidget {
   const EditProfilScreen({super.key});
@@ -112,10 +113,10 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Avatar
-              const Center(
+              Center(
                 child: Text(
                   'Pilih gambar profilmu',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.colors.textSecondary),
                 ),
               ),
               const SizedBox(height: 16),
@@ -128,14 +129,14 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
               ),
               const SizedBox(height: 32),
 
-              const Text('Nama Lengkap', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+              Text('Nama Lengkap', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.colors.textSecondary)),
               const SizedBox(height: 8),
               _field(_namaCtrl, 'Masukkan nama lengkap', Icons.person_outline,
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Nama tidak boleh kosong' : null,
                 formatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]'))]),
               const SizedBox(height: 24),
 
-              const Text('Nomor Telepon', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+              Text('Nomor Telepon', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.colors.textSecondary)),
               const SizedBox(height: 8),
               _field(_phoneCtrl, 'Masukkan nomor telepon', Icons.phone_outlined,
                 keyboardType: TextInputType.phone,
@@ -147,8 +148,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                 child: ElevatedButton(
                   onPressed: _isSaving ? null : _save,
                   child: _isSaving
-                    ? const SizedBox(width: 24, height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2.5))
+                    ? const TemanDots()
                     : const Text('Simpan perubahan',
                         style: TextStyle(fontSize: 17)),
                 ),
@@ -197,7 +197,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
-                color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                color: isSelected ? context.colors.brand : context.colors.textSecondary,
               ),
             ),
           ],

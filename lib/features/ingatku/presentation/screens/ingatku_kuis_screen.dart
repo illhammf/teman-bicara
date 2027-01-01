@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../constants/app_colors.dart';
+import '../../../../constants/app_theme.dart';
 import '../../../../constants/feature_style.dart';
+import '../../../../services/sound_fx.dart';
 import '../../../../widgets/confetti_burst.dart';
 import '../../../../widgets/pop_in.dart';
 import '../../../../widgets/speech_bubble.dart';
@@ -13,6 +15,7 @@ import '../../../../widgets/teman_app_bar.dart';
 import '../../../../widgets/teman_maskot.dart';
 import '../../../../widgets/teman_message.dart';
 import '../../../../widgets/teman_progress_bar.dart';
+import '../../../../widgets/teman_loading.dart';
 import '../../domain/entities/ingatku_entity.dart';
 import '../providers/ingatku_provider.dart';
 import '../widgets/question_card.dart';
@@ -77,12 +80,14 @@ class _IngatkuKuisScreenState extends State<IngatkuKuisScreen> {
     final currentQ = _currentQuestions[_currentIndex];
 
     if (selectedOption == currentQ.jawabanBenar) {
+      SoundFx.play(Sfx.benar);
       setState(() {
         _score++;
         _celebrated = selectedOption;
       });
       _celebration = Timer(const Duration(milliseconds: 1300), _goToNextQuestion);
     } else {
+      SoundFx.play(Sfx.salah);
       _showMotivationDialog(currentQ.jawabanBenar);
     }
   }
@@ -113,20 +118,20 @@ class _IngatkuKuisScreenState extends State<IngatkuKuisScreen> {
             Text(
               motivations[Random().nextInt(motivations.length)],
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
             Text(
               'Jawabannya: $answer',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
             ),
           ],
@@ -144,6 +149,7 @@ class _IngatkuKuisScreenState extends State<IngatkuKuisScreen> {
   }
 
   void _navigateToResult() {
+    SoundFx.play(Sfx.hore);
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -167,7 +173,7 @@ class _IngatkuKuisScreenState extends State<IngatkuKuisScreen> {
       return Scaffold(
         appBar: const TemanAppBar(title: 'Latihan'),
         body: _isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const TemanLoading(label: 'Menyiapkan soal…')
             : TemanMessage(
                 mood: MaskotMood.tidur,
                 title: 'Soalnya belum ada',
@@ -185,32 +191,35 @@ class _IngatkuKuisScreenState extends State<IngatkuKuisScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.primary,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: Column(
-            children: [
-              _buildHeader(),
-              const SizedBox(height: 20),
-              Expanded(
-                flex: 5,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    PopIn(
-                      key: ValueKey(_currentIndex),
-                      child: QuestionCard(question: question),
-                    ),
-                    if (_celebrated != null) ...const [
-                      Positioned.fill(child: _Cheer()),
-                      Positioned.fill(child: ConfettiBurst()),
+      body: AnnotatedRegion(
+        value: purpleSystemBars,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: Column(
+              children: [
+                _buildHeader(),
+                const SizedBox(height: 20),
+                Expanded(
+                  flex: 5,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      PopIn(
+                        key: ValueKey(_currentIndex),
+                        child: QuestionCard(question: question),
+                      ),
+                      if (_celebrated != null) ...const [
+                        Positioned.fill(child: _Cheer()),
+                        Positioned.fill(child: ConfettiBurst()),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              Expanded(flex: 4, child: _buildOptions(options)),
-            ],
+                const SizedBox(height: 22),
+                Expanded(flex: 4, child: _buildOptions(options)),
+              ],
+            ),
           ),
         ),
       ),
@@ -288,7 +297,7 @@ class _Cheer extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.92),
+        color: context.colors.surface.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Center(
@@ -307,7 +316,7 @@ class _Cheer extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: AppColors.ink,
                       ),
                     ),
                   ),

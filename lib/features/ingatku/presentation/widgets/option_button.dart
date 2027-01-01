@@ -25,7 +25,7 @@ class OptionButton extends StatelessWidget {
       onPressed: onTap,
       style: ElevatedButton.styleFrom(
         backgroundColor: correct ? AppColors.success : color,
-        foregroundColor: correct ? Colors.white : AppColors.textPrimary,
+        foregroundColor: correct ? Colors.white : AppColors.ink,
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       ),
       // Jawaban panjang turun baris dulu, baru mengecil bila masih tidak muat.
@@ -40,7 +40,7 @@ class OptionButton extends StatelessWidget {
               fontSize: 20,
               maxLines: 3,
               fontWeight: FontWeight.w800,
-              color: correct ? Colors.white : AppColors.textPrimary,
+              color: correct ? Colors.white : AppColors.ink,
             ),
           ),
         ),

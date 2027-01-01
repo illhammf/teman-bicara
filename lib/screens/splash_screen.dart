@@ -62,62 +62,65 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       // Sama dengan latar ikon dan layar pembuka Android, jadi menyambung.
       backgroundColor: AppColors.primary,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(32, 24, 32, 40),
-          child: Column(
-            children: [
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        TemanMaskot(size: 230, onTap: () {}),
-                        const SizedBox(height: 20),
-                        const PopIn(
-                          order: 9,
-                          child: AppNameText(fontSize: 46, color: Colors.white),
-                        ),
-                        const SizedBox(height: 8),
-                        const PopIn(
-                          order: 11,
-                          child: Text(
-                            'Bicara lewat gambar, suara, dan isyarat',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
+      body: AnnotatedRegion(
+        value: purpleSystemBars,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(32, 24, 32, 40),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TemanMaskot(size: 230, onTap: () {}),
+                          const SizedBox(height: 20),
+                          const PopIn(
+                            order: 9,
+                            child: AppNameText(fontSize: 46, color: Colors.white),
+                          ),
+                          const SizedBox(height: 8),
+                          const PopIn(
+                            order: 11,
+                            child: Text(
+                              'Bicara lewat gambar, suara, dan isyarat',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              PopIn(
-                order: 14,
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _start,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.accent,
-                      foregroundColor: AppColors.textPrimary,
-                      minimumSize: const Size(0, 60),
-                      textStyle: const TextStyle(
-                        fontFamily: appFontFamily,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        ],
                       ),
                     ),
-                    child: const Text('Mulai sekarang'),
                   ),
                 ),
-              ),
-            ],
+                PopIn(
+                  order: 14,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _start,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.accent,
+                        foregroundColor: AppColors.ink,
+                        minimumSize: const Size(0, 60),
+                        textStyle: const TextStyle(
+                          fontFamily: appFontFamily,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      child: const Text('Mulai sekarang'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -92,7 +92,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         child: TextButton(
                           onPressed: _openLogin,
                           style: TextButton.styleFrom(
-                            foregroundColor: AppColors.textPrimary,
+                            foregroundColor: AppColors.ink,
                           ),
                           child: const Text('Lewati'),
                         ),
@@ -190,10 +190,10 @@ class _OnboardingPage extends StatelessWidget {
                   Text(
                     data.title,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 29,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: context.colors.textPrimary,
                       height: 1.15,
                     ),
                   ),
@@ -201,9 +201,9 @@ class _OnboardingPage extends StatelessWidget {
                   Text(
                     data.description,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                       height: 1.45,
                     ),
                   ),
