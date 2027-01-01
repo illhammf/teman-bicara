@@ -679,3 +679,42 @@ Jalankan `flutter run` dari awal, bukan hot reload, karena gambar dan ikon baru 
 
 ### Berikutnya
 - 30 gambar kartu sisanya.
+
+## 2027-01-01 — Gambar kartu lengkap, mode gelap, suara, dan kamera IsyaratKu
+
+Permintaan pengguna: 30 gambar kartu sisanya; mode terang, gelap, dan ikuti HP; kamera IsyaratKu yang membuat muka tampak gepeng; animasi loading dan efek suara yang lucu; serta suara SimbolKu yang perempuan dan bersemangat. Rinciannya di `DESAIN_TEMAN_BICARA.md` bagian 3, 5, 7, dan 8.
+
+Tidak diubah: database, seed, logika alarm, dan logika deteksi isyarat. Tidak ada staging, commit, atau push; perintahnya ada di `PROGRESS.md` nomor 17 sampai 24.
+
+### Yang dikerjakan
+- **Gambar:** ke-36 kartu sudah bergambar.
+- **Tema:** warna yang berganti dipindah ke `TemanColors` (`context.colors`). Bawaannya mengikuti HP; pilihannya ada di Profil, Tampilan & Suara.
+- **Loading:** semua lingkaran berputar diganti balon maskot yang melompat, atau tiga titik di tombol.
+- **Efek suara:** lima bunyi buatan sendiri (`tool/suara/buat_suara.py`), hanya sebagai jawaban atas sentuhan.
+- **Suara SimbolKu:** nada 1,3 dan kecepatan 0,53. Suara perempuan didahulukan.
+
+### Bug yang diperbaiki
+- **Kamera IsyaratKu gepeng** (M-29): kotaknya memakai perbandingan mendatar. Sekarang selebar layar dengan perbandingan asli.
+- Kamera yang gagal atau tidak diizinkan memuat tanpa henti. Sekarang ada penjelasan dan tombol "Coba lagi".
+- Kamera tetap dipegang saat aplikasi ditinggalkan (L-05). Sekarang dilepas, lalu menyala lagi.
+- Angka teknis menutupi gambar kamera. Sekarang tampil lewat tombol kecil di pojok kamera.
+- Tombol "Lainnya" di IsyaratKu yang tidak melakukan apa-apa dihapus (L-12).
+- Foto akun Google tidak pernah tampil (L-03).
+- BantuanKu menyuruh memakai menu "Lupa Password" yang tidak ada (M-08).
+- Pesan error CaptionKu berbahasa Inggris, dan CaptionKu bisa error bila layarnya ditutup saat meminta izin mikrofon.
+
+### Hasil uji
+- `flutter test`: **487/487 lulus** (sebelumnya 425). Baru: semua layar di mode gelap beserta kontras tulisannya, ukuran gambar kamera, efek suara, pengaturan, dan pilihan suara.
+- `flutter analyze`: 6 info `deprecated_member_use`, sama seperti sebelumnya. Tidak ada error atau warning.
+- Build APK debug berhasil, dan 36 gambar kartu serta 5 efek suara ada di dalamnya.
+- **Belum diuji di HP.** Kamera asli, efek suara, dan suara SimbolKu hanya bisa dinilai di HP.
+
+### Langkah uji di HP
+Jalankan `flutter run` dari awal, bukan hot reload, karena efek suara baru didaftarkan di `pubspec.yaml`.
+1. IsyaratKu: muka tidak gepeng, garis tangan menempel di tangan, dan huruf tetap terdeteksi. Buka aplikasi lain sebentar, lalu kembali; kamera menyala lagi.
+2. Profil, Tampilan & Suara: coba Terang dan Gelap. Pilih Ikuti HP, lalu ganti tema di pengaturan HP.
+3. SimbolKu: susun kalimat, lalu Ucapkan. Bila suaranya masih laki-laki, pasang suara Indonesia lain di pengaturan Text-to-speech HP.
+4. Ketuk menu, maskot, dan kuis IngatKu untuk mendengar efek suaranya, lalu matikan di Profil.
+
+### Berikutnya
+- Persetujuan untuk memperbaiki bug alarm JadwalKu (H-03, H-04, M-02).

@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 2027-01-01. Rincian desain ada di `DESAIN_TEMAN_BICARA.md`, catatan teknis di `DEVELOPMENT_LOG.md`.
 
-**Posisi sekarang:** semua layar sudah memakai gaya baru di kode (Tahap 2). Berikutnya: dicoba di HP, lalu 30 gambar kartu sisanya.
+**Posisi sekarang:** semua gambar kartu, mode terang dan gelap, efek suara, dan perbaikan kamera selesai di kode (Tahap 3). Berikutnya: dicoba di HP.
 
 ## Tahap 1: SimbolKu
 
@@ -12,8 +12,8 @@ Terakhir diperbarui: 2027-01-01. Rincian desain ada di `DESAIN_TEMAN_BICARA.md`,
 - [x] Warna kartu mengikuti contoh Bu Qori: biru, hijau, oranye, toska
 - [x] Huruf Nunito
 - [x] Tampilan baru SimbolKu
-- [ ] Gaya kartu contoh disetujui
-- [ ] 30 kartu sisanya
+- [x] Gaya kartu contoh disetujui
+- [x] 30 kartu sisanya
 - [ ] Dicoba di HP
 
 ## Tahap 2: layar lain
@@ -28,15 +28,20 @@ Terakhir diperbarui: 2027-01-01. Rincian desain ada di `DESAIN_TEMAN_BICARA.md`,
 
 ![Tampilan semua layar](images/tampilan_semua_layar.png)
 
-## Kartu bergambar: 6 dari 36
+## Tahap 3: gambar lengkap, mode gelap, dan suara
 
-| Kelompok | Sudah | Belum |
-|---|---|---|
-| Pembuka | saya | mau, merasa |
-| Kebutuhan dan kegiatan | makan, minum, toilet | mandi, bermain, tidur, lapar, pipis, BAB, cuci tangan, sikat gigi, ganti baju, istirahat, bangun, berpakaian, sarapan, ke sekolah, belajar, pulang |
-| Perasaan | senang | sedih, sakit, marah, takut, bingung, capek, bosan, tenang |
-| Sosial | tolong | selesai |
-| Ungkapan cepat | – | Saya ingin ditemani, Saya butuh istirahat, Tolong bantu saya |
+- [x] 30 gambar kartu sisanya, jadi 36 dari 36
+- [x] Mode terang, gelap, dan ikuti HP (Profil, Tampilan & Suara)
+- [x] Kamera IsyaratKu tidak gepeng lagi dan selebar layar
+- [x] Animasi loading: dua balon melompat bergantian
+- [x] Efek suara, bisa dimatikan di Profil
+- [x] Suara SimbolKu: perempuan, lebih ceria
+- [ ] Dicoba di HP: kamera, efek suara, dan suara SimbolKu
+- [ ] Bug alarm JadwalKu (H-03, H-04, M-02 di `KNOWN_ISSUES.md`): menunggu persetujuan, karena logika alarm belum boleh disentuh
+
+![Semua kartu](images/semua_kartu.png)
+
+![Mode gelap](images/tampilan_mode_gelap.png)
 
 ## Perintah commit
 
@@ -88,76 +93,136 @@ git add docs
 git commit -m "docs: catat perbaikan build Gradle"
 ```
 
-### Tahap 2: semua layar (2027-01-01)
+### Tahap 2: semua layar (2027-01-01): sudah di-commit
 
 Urutannya penting: nomor 14 mengambil sisa `lib/screens` yang belum masuk nomor 10, 11, dan 13. Aplikasi baru lengkap setelah nomor 14.
 
-- [ ] **7. Gambar fitur, maskot, dan perkenalan**
+- [x] **7. Gambar fitur, maskot, dan perkenalan**
 
 ```bash
 git add tool/gambar assets/images pubspec.yaml
 git commit -m "feat: tambah gambar fitur, maskot, dan perkenalan"
 ```
 
-- [ ] **8. Ikon aplikasi Android**
+- [x] **8. Ikon aplikasi Android**
 
 ```bash
 git add android/app/src/main/res
 git commit -m "feat: ganti ikon aplikasi dan layar buka Android"
 ```
 
-- [ ] **9. Tema dan komponen bersama**
+- [x] **9. Tema dan komponen bersama**
 
 ```bash
 git add lib/constants lib/widgets lib/main.dart
 git commit -m "feat: tambah tema, maskot, balon bicara, dan animasi"
 ```
 
-- [ ] **10. Layar awal dan Beranda**
+- [x] **10. Layar awal dan Beranda**
 
 ```bash
 git add lib/screens/splash_screen.dart lib/screens/onboarding_screen.dart lib/screens/auth lib/screens/child_gate_screen.dart lib/screens/welcome_profile_screen.dart lib/screens/pilih_anak_screen.dart lib/screens/home_screen.dart
 git commit -m "feat: tampilan baru layar awal, masuk, dan Beranda"
 ```
 
-- [ ] **11. SimbolKu, IsyaratKu, EkspresiKu, CaptionKu**
+- [x] **11. SimbolKu, IsyaratKu, EkspresiKu, CaptionKu**
 
 ```bash
 git add lib/pages lib/features/isyaratku lib/screens/ekspresiku_screen.dart lib/screens/captionku_screen.dart
 git commit -m "feat: tampilan baru fitur komunikasi"
 ```
 
-- [ ] **12. IngatKu**
+- [x] **12. IngatKu**
 
 ```bash
 git add lib/features/ingatku
 git commit -m "feat: tampilan baru IngatKu dan perbaiki main lagi di kuis"
 ```
 
-- [ ] **13. JadwalKu dan layar alarm**
+- [x] **13. JadwalKu dan layar alarm**
 
 ```bash
 git add lib/screens/jadwalku_screen.dart lib/screens/alarm_ring_screen.dart
 git commit -m "feat: tampilan baru JadwalKu dan layar alarm"
 ```
 
-- [ ] **14. Riwayat, BantuanKu, Profil, dan halaman info**
+- [x] **14. Riwayat, BantuanKu, Profil, dan halaman info**
 
 ```bash
 git add lib/screens
 git commit -m "feat: tampilan baru Riwayat, BantuanKu, Profil, dan halaman info"
 ```
 
-- [ ] **15. Test**
+- [x] **15. Test**
 
 ```bash
 git add test
 git commit -m "test: uji semua layar, kuis, dan komponen baru"
 ```
 
-- [ ] **16. Dokumentasi**
+- [x] **16. Dokumentasi**
 
 ```bash
 git add docs
 git commit -m "docs: catat tampilan baru semua layar"
+```
+
+### Tahap 3: gambar lengkap, mode gelap, dan suara (2027-01-01)
+
+Push setelah semuanya di-commit, karena aplikasi baru lengkap setelah nomor 22.
+
+- [ ] **17. Gambar 30 kartu sisanya**
+
+```bash
+git add tool/gambar assets/images/kartu lib/utils/card_images.dart
+git commit -m "feat: lengkapi gambar untuk semua 36 kartu"
+```
+
+- [ ] **18. Efek suara dan pengaturannya**
+
+```bash
+git add tool/suara assets/audio/efek pubspec.yaml lib/services/sound_fx.dart lib/services/app_settings.dart
+git commit -m "feat: tambah efek suara dan pengaturan tampilan"
+```
+
+- [ ] **19. Mode terang dan gelap, animasi loading**
+
+```bash
+git add lib/constants lib/widgets lib/main.dart
+git commit -m "feat: tambah mode gelap, ikuti tema HP, dan animasi loading"
+```
+
+- [ ] **20. Kamera IsyaratKu**
+
+```bash
+git add lib/features/isyaratku
+git commit -m "fix: kamera IsyaratKu tidak gepeng dan menyala lagi setelah aplikasi dibuka ulang"
+```
+
+- [ ] **21. Suara SimbolKu**
+
+```bash
+git add lib/services/board_speaker.dart lib/pages/simbolku_page.dart
+git commit -m "feat: suara SimbolKu lebih ceria dan pilih suara perempuan"
+```
+
+- [ ] **22. Layar lain**
+
+```bash
+git add lib/screens lib/features/ingatku
+git commit -m "feat: terapkan mode gelap, loading, dan efek suara di semua layar"
+```
+
+- [ ] **23. Test**
+
+```bash
+git add test
+git commit -m "test: uji mode gelap, efek suara, kamera, dan pilihan suara"
+```
+
+- [ ] **24. Dokumentasi**
+
+```bash
+git add docs
+git commit -m "docs: catat gambar kartu lengkap, mode gelap, dan suara"
 ```

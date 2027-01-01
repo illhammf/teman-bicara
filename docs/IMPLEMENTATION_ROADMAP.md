@@ -17,7 +17,7 @@ Terakhir diperbarui: 2027-01-01. Status: NOT STARTED, IN PROGRESS, BLOCKED, COMP
 | 10 | Kesiapan penelitian | P2 | 03, 05 | NOT STARTED |
 | 11 | Rilis Play Store | P2 | 02, 05, 07 | NOT STARTED |
 
-Catatan 2027-01-01: gaya Teman Bicara sudah diterapkan ke semua layar, termasuk ikon aplikasi Android. Belum diuji di HP.
+Catatan 2027-01-01: gaya Teman Bicara sudah diterapkan ke semua layar, termasuk ikon aplikasi Android. Ke-36 kartu sudah bergambar, dan ada mode gelap, efek suara, serta perbaikan kamera IsyaratKu. Semuanya belum diuji di HP.
 
 Catatan 2026-12-31 (Bu Qori): tampilan baru dikerjakan dalam dua tahap, SimbolKu lebih dulu. Status terbarunya di `PROGRESS.md`, desainnya di `DESAIN_TEMAN_BICARA.md`.
 
@@ -86,7 +86,7 @@ Catatan 2026-12-10: nomor 02 dan 03 ditukar mengikuti urutan pemilik proyek (aut
 
 ### 06 — Papan komunikasi (M-01, M-11)
 - [x] SimbolKu: grid 3 kolom, 9 kartu terlihat, scroll vertikal, di minimal dua ukuran layar (test 360×800 dan 412×915; 03C-4b).
-- [ ] Kartu bergambar jelas, berjarak, berlabel Bahasa Indonesia, bersuara saat disentuh (label dan jarak selesai; 6 dari 36 kartu sudah bergambar, M-25; kartu kata belum bersuara saat disentuh).
+- [ ] Kartu bergambar jelas, berjarak, berlabel Bahasa Indonesia, bersuara saat disentuh (label dan jarak selesai; ke-36 kartu sudah bergambar; kartu kata berbunyi kecil saat disentuh, tetapi belum mengucapkan katanya).
 - [ ] Label dapat dibaca TalkBack (semantik kartu dan tab sudah diuji lewat test; TalkBack di HP belum).
 
 ### 07 — Offline-first (H-06)

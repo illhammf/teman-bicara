@@ -5,11 +5,11 @@ Terakhir diperbarui: 2026-12-31 (tampilan baru SimbolKu). Isi berasal dari pemba
 ## 1. Struktur folder
 
 ```text
-lib/                          (± 15.100 baris Dart)
+lib/                          (± 18.100 baris Dart)
 ├── main.dart                 inisialisasi + root app + listener alarm
 ├── constants/                palet, tema, warna dan gambar per fitur, warna kartu per peran, variabel env
 ├── models/                   8 file model
-├── services/                 17 file service (akses Supabase / lokal / notifikasi)
+├── services/                 19 file service (akses Supabase / lokal / notifikasi / suara / pengaturan)
 ├── screens/                  layar utama + auth/
 ├── pages/                    simbolku_page.dart
 ├── utils/                    penyusun kalimat, gambar dan ikon kartu, validasi, UUID
@@ -20,9 +20,10 @@ lib/                          (± 15.100 baris Dart)
 plugins/hand_landmarker/      plugin MediaPipe yang di-vendor (menambah handedness)
 assets/                       audio, fonts (Nunito), images, ml (model TFLite SIBI & BISINDO)
 tool/gambar/                  pembuat logo dan gambar kartu (Node.js, tidak ikut ke aplikasi)
+tool/suara/                   pembuat efek suara (Python, tidak ikut ke aplikasi)
 ```
 
-`test/` berisi test konfigurasi, inisialisasi, mode offline, autentikasi (`test/auth/`), profil anak dan riwayat (`test/services/`, `test/widgets/`), papan bicara (`test/simbolku/`, memakai isi `supabase/seed.sql`), kuis (`test/ingatku/`), semua layar di tiga ukuran (`test/app/all_screens_test.dart`), serta aturan sumber kode (`test/app/source_rules_test.dart`). Server palsu: `test/support/fake_auth.dart` dan `fake_backend.dart` (SDK asli, hanya lapisan HTTP yang diganti). Skema database ada di `supabase/` (Tahap 03C-1). Belum ada CI.
+`test/` berisi test konfigurasi, inisialisasi, mode offline, autentikasi (`test/auth/`), profil anak dan riwayat (`test/services/`, `test/widgets/`), papan bicara (`test/simbolku/`, memakai isi `supabase/seed.sql`), kuis (`test/ingatku/`), semua layar di tiga ukuran dan di mode gelap (`test/app/all_screens_test.dart`), serta aturan sumber kode (`test/app/source_rules_test.dart`). Server palsu: `test/support/fake_auth.dart` dan `fake_backend.dart` (SDK asli, hanya lapisan HTTP yang diganti). Skema database ada di `supabase/` (Tahap 03C-1). Belum ada CI.
 
 ## 2. Pola arsitektur
 
@@ -36,6 +37,7 @@ Arsitektur **campuran**:
 
 - **State management:** `provider` hanya untuk IngatKu (global, di `main.dart`) dan IsyaratKu (lokal di layarnya). Sisanya `setState`.
 - **Dependency injection:** tidak ada container. Hanya IngatKu yang menerima dependency lewat constructor.
+- **Tema dan efek suara:** `AppSettings` (`ChangeNotifier` tunggal, tersimpan di `SharedPreferences`) didengarkan `MaterialApp` di `main.dart`. Warna yang berganti mengikuti tema diambil dari `context.colors`. `SoundFx` memutar efek suara dan senyap sampai `SoundFx.init()` dipanggil di `main()`.
 - **Navigation:** imperatif (`Navigator.push` + `MaterialPageRoute`), tanpa named route/router. `navigatorKey` global dipakai untuk layar alarm.
 - **Error handling:** tidak seragam; banyak `catch` yang mengembalikan `[]`/`null` tanpa memberi tahu pengguna.
 - **Nama aplikasi:** judul aplikasi dan tulisan nama besar (`widgets/app_name_text.dart`) memakai `AppConstants.appName`. Teks kalimat menulis "Teman Bicara" langsung. `test/app/app_name_test.dart` gagal bila nama lama muncul lagi di teks layar. `AppNameText` menggantikan `logo_inkusense.png` sampai logo baru ada.
