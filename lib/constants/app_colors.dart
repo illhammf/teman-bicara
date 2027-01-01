@@ -15,11 +15,21 @@ class AppColors {
   /// Latar ungu muda untuk kelompok kecil di atas [surface].
   static const Color primarySoft = Color(0xFFEDE8FD);
 
-  /// Garis tepi tombol dan kotak.
+  /// Latar kuning muda untuk catatan dan petunjuk.
+  static const Color accentSoft = Color(0xFFFFEFC2);
+
+  /// Garis tepi tombol dan kotak isian.
   static const Color outline = Color(0xFF8B7FB5);
+
+  /// Tepi dan alas kartu. Hanya hiasan, jadi boleh samar.
+  static const Color line = Color(0xFFF0E3CC);
 
   static const Color textPrimary = Color(0xFF2A2238);
   static const Color textSecondary = Color(0xFF645C78);
-  static const Color danger = Color(0xFFE53E3E);
-  static const Color warning = Color(0xFFED8936);
+
+  static const Color danger = Color(0xFFC93030);
+  static const Color dangerSoft = Color(0xFFFDE7E4);
+  static const Color success = Color(0xFF2B7A3D);
+  static const Color successSoft = Color(0xFFE3F5DF);
+  static const Color warning = Color(0xFFA85B00);
 }

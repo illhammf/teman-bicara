@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_colors.dart';
 import '../constants/app_constants.dart';
 
-/// Nama aplikasi sebagai teks. Pengganti sementara `logo_inkusense.png`, yang
-/// gambarnya masih bertuliskan nama lama, sampai logo baru tersedia.
+/// Nama aplikasi sebagai teks.
 ///
 /// Mengecil bila ruangnya sempit, tidak pernah terpotong.
 class AppNameText extends StatelessWidget {
@@ -13,7 +13,7 @@ class AppNameText extends StatelessWidget {
   const AppNameText({
     super.key,
     this.fontSize = 36,
-    this.color = const Color(0xFF2C74E3),
+    this.color = AppColors.primary,
   });
 
   @override

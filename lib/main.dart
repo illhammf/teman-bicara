@@ -7,8 +7,9 @@ import 'package:alarm/alarm.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'constants/app_colors.dart';
 import 'constants/app_constants.dart';
-import 'constants/card_role_colors.dart';
+import 'constants/app_theme.dart';
 import 'screens/splash_screen.dart';
 import 'screens/alarm_ring_screen.dart';
 import 'screens/auth/login_screen.dart';
@@ -170,16 +171,11 @@ class _InkuSenseAppState extends State<InkuSenseApp> {
       title: AppConstants.appName,
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2563EB),
-        ),
-        useMaterial3: true,
-        extensions: const [CardRoleColors.light],
-      ),
+      theme: temanTheme(),
       builder: (context, child) {
-        return Container(
-          color: Colors.grey[900],
+        // Di layar lebar (tablet), isi tetap selebar HP di tengah.
+        return ColoredBox(
+          color: AppColors.primarySoft,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
