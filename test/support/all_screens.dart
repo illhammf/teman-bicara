@@ -157,6 +157,11 @@ final screenCases = [
     _tap(find.text('Tambah')),
   ),
   ScreenCase(
+    'jadwalku_jam',
+    const JadwalkuScreen(),
+    _tapAll([find.text('Tambah'), find.byIcon(Icons.access_time_rounded)]),
+  ),
+  ScreenCase(
     'jadwalku_lima',
     const JadwalkuScreen(),
     _tapAll([find.text('Tambah'), find.text('Buat 5 jadwal sekaligus')]),
@@ -168,11 +173,14 @@ final screenCases = [
   ),
   const ScreenCase(
     'alarm',
-    AlarmRingScreen(schedule: {
-      'id': '1234567890',
-      'title': 'Sikat gigi sebelum tidur',
-      'ringtoneType': 'custom_voice',
-    }),
+    AlarmRingScreen(
+      alarmId: 1,
+      schedule: {
+        'id': '1234567890',
+        'title': 'Sikat gigi sebelum tidur',
+        'ringtoneType': 'custom_voice',
+      },
+    ),
   ),
   ScreenCase(
     'informasiku',
@@ -217,26 +225,27 @@ Future<FakeBackend> startAllScreens() async {
         },
     ]),
   );
-  _answerPlugins();
+  answerPlugins();
   return server;
 }
 
-/// Plugin suara dijawab kosong. Nama channel audioplayers berisi id acak, jadi
-/// dikenali dari awalannya.
-void _answerPlugins() {
+/// Plugin suara dijawab [reply], atau kosong. Nama channel audioplayers berisi
+/// id acak, jadi dikenali dari awalannya.
+void answerPlugins({Object? Function(MethodCall call)? reply}) {
   const plugins = [
     'xyz.luan/audioplayers',
     'com.llfbandit.record/',
     'plugin.csdcorp.com/speech_to_text',
     'flutter_tts',
   ];
+  const codec = StandardMethodCodec();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.allMessagesHandler = (channel, handler, message) {
     if (plugins.any(channel.startsWith)) {
-      return Future.value(
-        const StandardMethodCodec().encodeSuccessEnvelope(null),
-      );
+      return Future.value(codec.encodeSuccessEnvelope(
+        reply?.call(codec.decodeMethodCall(message)),
+      ));
     }
     return handler != null
         ? handler(message)

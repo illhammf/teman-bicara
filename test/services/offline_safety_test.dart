@@ -80,6 +80,15 @@ void main() {
     expect(await service.getProfile(), isNull);
     expect(service.getUserMetadata(), isEmpty);
     expect(await service.getKontakPendamping(), isEmpty);
+    // Menyimpan tanpa akun tidak boleh tampak berhasil.
+    await expectLater(
+      service.addKontakPendamping(
+        nama: 'Ibu',
+        nomorTelepon: '08',
+        hubungan: 'Wali',
+      ),
+      throwsException,
+    );
     expect(service.getBergabungSejak(), '-');
     expect(service.getLastSignIn(), '-');
   });

@@ -62,6 +62,7 @@ class FakeBackend extends FakeAuthServer {
   // ---- child_profiles ----
   final children = <Map<String, Object>>[];
   bool childrenOffline = false;
+  bool contactsOffline = false;
   CreateChildMode createMode = CreateChildMode.ok;
   Completer<void>? holdCreate;
   int _createdCount = 0;
@@ -153,6 +154,9 @@ class FakeBackend extends FakeAuthServer {
     final table = path.substring('/rest/v1/'.length);
     if (request.method == 'GET' && boardTables.contains(table)) {
       return _board(request, table);
+    }
+    if (contactsOffline && table == 'kontak_pendamping') {
+      throw http.ClientException('tidak ada jaringan');
     }
     switch ((request.method, table)) {
       case ('GET', 'child_profiles'):
