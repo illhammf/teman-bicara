@@ -762,3 +762,48 @@ Bila langkah 2 atau 7 gagal di Xiaomi, Oppo, Vivo, atau Realme, izinkan mulai ot
 ### Berikutnya
 - Hasil uji HP dari pengguna.
 - Masih terbuka: jadwal belum dipisah per akun (M-06), direncanakan bersama pemindahan jadwal ke tabel `schedules`.
+
+## 2027-01-01 — Menu hapus JadwalKu dan CaptionKu
+
+Permintaan pengguna setelah mencoba di HP: jadwal yang sudah lewat menumpuk dan perlu menu hapus (satu per satu dan sekaligus); CaptionKu berhenti mendengar setelah satu kalimat; jeda panjang diberi jarak; huruf IsyaratKu kadang tidak terbaca; suara bicara yang lebih bagus. Logika deteksi IsyaratKu, database, dan seed tidak diubah. Tidak ada staging, commit, atau push; perintahnya ada di `PROGRESS.md` nomor 31 sampai 36.
+
+### Hasil uji HP dari pengguna
+- Alarm JadwalKu berbunyi dan layarnya muncul di HP Xiaomi, juga saat layar HP mati (M-30, sebagian).
+- Project Supabase sudah aktif lagi (M-28).
+
+### JadwalKu
+- Setiap kartu punya tombol tempat sampah. Jadwal berulang tetap ditanya: "Hari ini saja" atau "Hapus semua".
+- Tombol "Hapus jadwal" menghapus sekaligus: yang sudah lewat, atau semua jadwal. Pilihan semua jadwal minta kepastian dulu.
+- Setiap penghapusan bisa diurungkan selama 5 detik. Alarmnya ikut dibatalkan, dan dipasang lagi bila diurungkan.
+- Jadwal sekali jalan yang jamnya lewat dibuat abu-abu dengan tulisan "Sudah lewat".
+- Bug yang ikut diperbaiki: urutan jadwal memakai tanggal dibuat, bukan jam (L-17); rekaman suara tertinggal setelah jadwalnya dihapus (L-15); ikon notifikasi alarm berupa kotak (L-16); tulisan dialog kurang terbaca di mode gelap, diperbaiki untuk semua dialog (L-18).
+
+### CaptionKu (M-31)
+- **Penyebab:** setelah satu kalimat selesai, Android berhenti mendengar, tetapi plugin baru melapor sampai 10 detik kemudian. Selama itu layar tetap menulis "Mendengarkan…". Saat CaptionKu dibuka kedua kalinya, laporannya masuk ke layar lama yang sudah ditutup, jadi tidak pernah mendengar lagi.
+- **Perbaikan:** langsung mendengar lagi setelah setiap kalimat. Kalimat yang selesai disimpan terpisah (`lib/utils/caption_transcript.dart`), jadi tidak bisa tertimpa. Kata terakhir setelah "Berhenti" tetap dicatat.
+- **Jeda:** berhenti bicara 3 detik atau lebih menjadi satu baris kosong.
+- **Batas:** mikrofon perlu waktu singkat untuk menyala lagi di antara dua kalimat. Kata yang diucapkan tepat saat itu masih bisa terlewat.
+
+### Diperiksa, menunggu keputusan pengguna
+- **Huruf IsyaratKu (M-32):** dugaan terkuatnya aturan 10 gambar berturut-turut. Usulannya 8 dari 10 gambar terakhir. Perlu izin karena mengubah logika deteksi.
+- **Suara (M-33):** Chirp 3 HD dan suara di galeri ruangvisual tidak disarankan untuk aplikasi anak karena ketentuan Google. Pilihannya: WaveNet lewat server sendiri, atau pilihan suara HP di Profil.
+
+### Hasil uji
+- `flutter test`: **570/570 lulus** (sebelumnya 537). Delapan tes layar CaptionKu dan tes ikon dijalankan dulu terhadap kode lama; semuanya gagal di sana.
+- `flutter analyze`: **No issues found**.
+- Build APK debug berhasil, dan ikon notifikasi barunya ada di dalamnya. Build rilis belum dicoba.
+- **Perubahan ini belum diuji di HP.** Tes memakai pengganti pengenal suara dan alarm Android.
+
+### Langkah uji di HP
+Hentikan `flutter run` lama, lalu jalankan lagi dari awal, karena ikon notifikasi adalah file Android baru.
+1. **Hapus satu:** JadwalKu, ketuk tempat sampah di satu kartu. Jadwalnya hilang. Ketuk "Urungkan"; jadwalnya kembali.
+2. **Hapus yang lewat:** ketuk "Hapus jadwal", pilih "Yang sudah lewat". Jadwal yang akan datang tetap ada.
+3. **Hapus semua:** buat jadwal 2 menit lagi, pilih "Semua jadwal", lalu "Ya, hapus semua". Alarmnya tidak berbunyi.
+4. **CaptionKu:** ketuk Mulai, ucapkan tiga kalimat dengan jeda sebentar. Ketiganya tampil. Diam sekitar 5 detik, lalu bicara lagi; kalimat barunya turun dengan satu baris kosong.
+5. **CaptionKu dibuka ulang:** kembali ke Beranda, buka CaptionKu lagi, dan ulangi langkah 4.
+6. **Ikon:** saat alarm berbunyi, lihat notifikasinya. Ikonnya dua balon bicara.
+7. **IsyaratKu:** ketuk ikon kecil di pojok kamera, tunjukkan satu huruf yang sulit terbaca, lalu ambil tangkapan layar angkanya.
+
+### Berikutnya
+- Hasil uji HP dan dua keputusan di atas.
+- Masih terbuka: jadwal belum dipisah per akun (M-06).

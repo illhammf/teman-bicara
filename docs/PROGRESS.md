@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 2027-01-01. Rincian desain ada di `DESAIN_TEMAN_BICARA.md`, catatan teknis di `DEVELOPMENT_LOG.md`.
 
-**Posisi sekarang:** alarm JadwalKu dan bug lain selesai di kode (Tahap 4). Berikutnya: aktifkan lagi project Supabase, lalu coba di HP. Langkahnya ada di catatan terakhir `DEVELOPMENT_LOG.md`.
+**Posisi sekarang:** menu hapus JadwalKu dan perbaikan CaptionKu selesai di kode (Tahap 5). Berikutnya: coba di HP, lalu putuskan dua hal di akhir Tahap 5. Langkah ujinya ada di catatan terakhir `DEVELOPMENT_LOG.md`.
 
 ## Tahap 1: SimbolKu
 
@@ -50,8 +50,23 @@ Terakhir diperbarui: 2027-01-01. Rincian desain ada di `DESAIN_TEMAN_BICARA.md`,
 - [x] EkspresiKu dan IsyaratKu memakai suara ceria yang sama (L-14)
 - [x] Kontak pendamping yang gagal dimuat diberi tahu (M-04)
 - [x] `flutter analyze` bersih (L-07)
-- [ ] Project Supabase diaktifkan lagi lewat dashboard (M-28)
-- [ ] Alarm dicoba di HP (M-30)
+- [x] Project Supabase diaktifkan lagi lewat dashboard (M-28)
+- [x] Alarm dicoba di HP: berbunyi dan layarnya muncul, juga saat layar HP mati (M-30)
+- [ ] Alarm dicoba setelah HP dinyalakan ulang, dan jadwal berulang di hari berikutnya
+
+## Tahap 5: menu hapus JadwalKu dan CaptionKu
+
+- [x] Hapus satu jadwal lewat tombol tempat sampah di kartunya, bisa diurungkan
+- [x] Hapus sekaligus: yang sudah lewat, atau semua jadwal
+- [x] Jadwal yang sudah lewat diberi tanda "Sudah lewat"
+- [x] Jadwal tampil urut jam, dan rekaman suaranya ikut terhapus (L-15)
+- [x] CaptionKu terus mendengar setelah satu kalimat, dan ucapan lama tidak hilang (M-31)
+- [x] CaptionKu memberi satu baris kosong setelah jeda 3 detik atau lebih
+- [x] Ikon notifikasi alarm: dua balon bicara, bukan kotak abu-abu (L-16)
+- [x] Tulisan di semua dialog lebih besar dan terbaca di mode gelap (L-18)
+- [ ] Dicoba di HP
+- [ ] Keputusan: huruf IsyaratKu lebih mudah terbaca (M-32)
+- [ ] Keputusan: sumber suara yang lebih bagus (M-33)
 
 ## Perintah commit
 
@@ -235,48 +250,92 @@ git add docs
 git commit -m "docs: catat gambar kartu lengkap, mode gelap, dan suara"
 ```
 
-### Tahap 4: alarm JadwalKu dan bug lain (2027-01-01)
+### Tahap 4: alarm JadwalKu dan bug lain (2027-01-01): sudah di-commit dan di-push
 
-Jalankan berurutan, lalu push setelah nomor 30.
-
-- [ ] **25. Suara ceria di EkspresiKu dan IsyaratKu**
+- [x] **25. Suara ceria di EkspresiKu dan IsyaratKu**
 
 ```bash
 git add lib/services/board_speaker.dart lib/features/isyaratku lib/screens/ekspresiku_screen.dart
 git commit -m "feat: samakan suara EkspresiKu dan IsyaratKu dengan SimbolKu"
 ```
 
-- [ ] **26. Alarm JadwalKu**
+- [x] **26. Alarm JadwalKu**
 
 ```bash
 git add lib/services/jadwal_alarm.dart lib/services/alarm_ring_listener.dart lib/services/jadwal_service.dart lib/services/notification_service.dart lib/screens/alarm_ring_screen.dart lib/screens/jadwalku_screen.dart lib/main.dart
 git commit -m "fix: alarm JadwalKu berulang, bisa dihapus, dan layarnya selalu muncul"
 ```
 
-- [ ] **27. Kontak pendamping**
+- [x] **27. Kontak pendamping**
 
 ```bash
 git add lib/services/profile_service.dart lib/screens/kontak_pendamping_screen.dart
 git commit -m "fix: beri tahu bila kontak pendamping gagal dimuat atau disimpan"
 ```
 
-- [ ] **28. Bersihkan peringatan analyze**
+- [x] **28. Bersihkan peringatan analyze**
 
 ```bash
 git add lib/screens/captionku_screen.dart lib/services/supabase_service.dart .gitignore
 git commit -m "chore: ganti pemanggilan lama dan abaikan file hprof"
 ```
 
-- [ ] **29. Test**
+- [x] **29. Test**
 
 ```bash
 git add test
 git commit -m "test: uji alarm JadwalKu, suara, dan kontak pendamping"
 ```
 
-- [ ] **30. Dokumentasi**
+- [x] **30. Dokumentasi**
 
 ```bash
 git add docs
 git commit -m "docs: catat perbaikan alarm JadwalKu dan langkah uji di HP"
+```
+
+### Tahap 5: menu hapus JadwalKu dan CaptionKu (2027-01-01)
+
+Jalankan berurutan, lalu push setelah nomor 36.
+
+- [ ] **31. CaptionKu**
+
+```bash
+git add lib/screens/captionku_screen.dart lib/utils/caption_transcript.dart
+git commit -m "fix: CaptionKu terus mendengar dan memberi jarak setelah jeda panjang"
+```
+
+- [ ] **32. Menu hapus JadwalKu**
+
+```bash
+git add lib/screens/jadwalku_screen.dart lib/services/jadwal_service.dart
+git commit -m "feat: hapus jadwal satu per satu atau sekaligus"
+```
+
+- [ ] **33. Ikon notifikasi alarm**
+
+```bash
+git add lib/services/jadwal_alarm.dart android/app/src/main/res
+git commit -m "fix: ikon notifikasi alarm tidak lagi berupa kotak"
+```
+
+- [ ] **34. Tulisan dialog**
+
+```bash
+git add lib/constants/app_theme.dart
+git commit -m "fix: tulisan di semua dialog lebih besar dan terbaca di mode gelap"
+```
+
+- [ ] **35. Test**
+
+```bash
+git add test
+git commit -m "test: uji CaptionKu, menu hapus jadwal, dan ikon notifikasi"
+```
+
+- [ ] **36. Dokumentasi**
+
+```bash
+git add docs
+git commit -m "docs: catat menu hapus jadwal dan perbaikan CaptionKu"
 ```

@@ -1,6 +1,6 @@
 # InkuSense — Arsitektur Teknis
 
-Terakhir diperbarui: 2027-01-01 (alarm JadwalKu). Isi berasal dari pembacaan source code; yang sudah diuji disebut di `DEVELOPMENT_LOG.md`. Belum ada pengujian di perangkat.
+Terakhir diperbarui: 2027-01-01 (CaptionKu dan menu hapus JadwalKu). Isi berasal dari pembacaan source code; yang sudah diuji, termasuk di HP, disebut di `DEVELOPMENT_LOG.md`.
 
 ## 1. Struktur folder
 
@@ -23,7 +23,7 @@ tool/gambar/                  pembuat logo dan gambar kartu (Node.js, tidak ikut
 tool/suara/                   pembuat efek suara (Python, tidak ikut ke aplikasi)
 ```
 
-`test/` berisi test konfigurasi, inisialisasi, mode offline, autentikasi (`test/auth/`), profil anak dan riwayat (`test/services/`, `test/widgets/`), papan bicara (`test/simbolku/`, memakai isi `supabase/seed.sql`), jadwal dan alarm (`test/jadwalku/`), kuis (`test/ingatku/`), semua layar di tiga ukuran dan di mode gelap (`test/app/all_screens_test.dart`), serta aturan sumber kode (`test/app/source_rules_test.dart`). Server palsu: `test/support/fake_auth.dart` dan `fake_backend.dart` (SDK asli, hanya lapisan HTTP yang diganti). `test/support/fake_alarm.dart` menggantikan sisi Android plugin alarm. Skema database ada di `supabase/` (Tahap 03C-1). Belum ada CI.
+`test/` berisi test konfigurasi, inisialisasi, mode offline, autentikasi (`test/auth/`), profil anak dan riwayat (`test/services/`, `test/widgets/`), papan bicara (`test/simbolku/`, memakai isi `supabase/seed.sql`), jadwal dan alarm (`test/jadwalku/`), CaptionKu (`test/captionku/`), kuis (`test/ingatku/`), semua layar di tiga ukuran dan di mode gelap (`test/app/all_screens_test.dart`), serta aturan sumber kode (`test/app/source_rules_test.dart`). Server palsu: `test/support/fake_auth.dart` dan `fake_backend.dart` (SDK asli, hanya lapisan HTTP yang diganti). `test/support/fake_alarm.dart` menggantikan sisi Android plugin alarm, dan `fake_speech.dart` menggantikan pengenal suara Android. Skema database ada di `supabase/` (Tahap 03C-1). Belum ada CI.
 
 ## 2. Pola arsitektur
 
@@ -39,7 +39,8 @@ Arsitektur **campuran**:
 - **Dependency injection:** tidak ada container. Hanya IngatKu yang menerima dependency lewat constructor.
 - **Tema dan efek suara:** `AppSettings` (`ChangeNotifier` tunggal, tersimpan di `SharedPreferences`) didengarkan `MaterialApp` di `main.dart`. Warna yang berganti mengikuti tema diambil dari `context.colors`. `SoundFx` memutar efek suara dan senyap sampai `SoundFx.init()` dipanggil di `main()`.
 - **Navigation:** imperatif (`Navigator.push` + `MaterialPageRoute`), tanpa named route/router. `navigatorKey` global dipakai untuk layar alarm.
-- **Alarm JadwalKu:** `jadwalku_schedules` adalah satu-satunya sumber. `JadwalAlarm.sync()` (`services/jadwal_alarm.dart`) menghitung bunyi berikutnya dari jadwal (`planRings`), lalu memasang yang kurang dan menghentikan yang tidak ada lagi. Dipanggil saat aplikasi dibuka, saat jadwal berubah, dan saat alarm berbunyi. `services/alarm_ring_listener.dart` membuka `AlarmRingScreen` untuk setiap alarm yang berbunyi.
+- **Alarm JadwalKu:** `jadwalku_schedules` adalah satu-satunya sumber. `JadwalAlarm.sync()` (`services/jadwal_alarm.dart`) menghitung bunyi berikutnya dari jadwal (`planRings`), lalu memasang yang kurang dan menghentikan yang tidak ada lagi. Dipanggil saat aplikasi dibuka, saat jadwal berubah, dan saat alarm berbunyi. `services/alarm_ring_listener.dart` membuka `AlarmRingScreen` untuk setiap alarm yang berbunyi. Ikon notifikasinya `res/drawable/ic_notifikasi.xml`, dipanggil lewat nama, jadi harus tetap terdaftar di `res/raw/keep.xml`.
+- **Teks CaptionKu:** `CaptionTranscript` (`utils/caption_transcript.dart`) menyimpan kalimat yang sudah selesai terpisah dari yang sedang diucapkan. Jeda 3 detik atau lebih menjadi satu baris kosong. Layarnya mendengar lagi setiap kali Android selesai dengan satu kalimat, sampai "Berhenti" ditekan.
 - **Error handling:** tidak seragam; banyak `catch` yang mengembalikan `[]`/`null` tanpa memberi tahu pengguna.
 - **Nama aplikasi:** judul aplikasi dan tulisan nama besar (`widgets/app_name_text.dart`) memakai `AppConstants.appName`. Teks kalimat menulis "Teman Bicara" langsung. `test/app/app_name_test.dart` gagal bila nama lama muncul lagi di teks layar. `AppNameText` menggantikan `logo_inkusense.png` sampai logo baru ada.
 - **File besar:** `screens/jadwalku_screen.dart` (1.826 baris) memuat UI, rekaman, pemutaran audio, penjadwalan, dan persistensi.

@@ -9,7 +9,7 @@ Terakhir diperbarui: 2027-01-01. Status: NOT STARTED, IN PROGRESS, BLOCKED, COMP
 | 02 | Keamanan & sesi autentikasi | P0 | 01; dashboard Supabase untuk verifikasi | BLOCKED (kode selesai) |
 | 03 | Skema database & RLS | P0 | 01 + akses dashboard Supabase | IN PROGRESS (03C-1, 03C-1b, dan 03C-2 selesai: 10 migration dan seed di Mumbai dan Singapore, uji 176/176 lulus di keduanya; 03C-4a selesai di kode: profil anak dan riwayat per anak, 149 test lulus; 03C-4b selesai di kode: papan bicara SimbolKu; keduanya belum diuji di perangkat) |
 | 04 | Baseline test | P1 | — | NOT STARTED |
-| 05 | Stabilisasi bug jadwal & riwayat | P1 | 04; 03 untuk riwayat | Selesai di kode (2027-01-01), belum diuji di HP |
+| 05 | Stabilisasi bug jadwal & riwayat | P1 | 04; 03 untuk riwayat | Selesai di kode (2027-01-01); alarm sudah dicoba sebagian di HP |
 | 06 | Papan komunikasi visual 3×3 | P1 | 04 | IN PROGRESS (grid 3 kolom, warna, dan kalimat di SimbolKu selesai lewat 03C-4b; sisanya di bagian 06) |
 | 07 | Offline-first | P1 | 03, 06 | NOT STARTED |
 | 08 | Caregiver/operator & pengelolaan konten | P1 | 02, 03, 06 | NOT STARTED |
@@ -80,7 +80,7 @@ Catatan 2026-12-10: nomor 02 dan 03 ditukar mengikuti urutan pemilik proyek (aut
 - [ ] Unit test untuk mapping model.
 
 ### 05 — Stabilisasi (H-02, H-03, H-04, M-02 – M-05, M-07)
-- [x] Jadwal massal dapat dihapus dan layar alarm muncul (H-03, 2027-01-01; belum diuji di perangkat).
+- [x] Jadwal massal dapat dihapus dan layar alarm muncul (H-03, 2027-01-01; layar alarm terbukti muncul di HP).
 - [x] Alarm harian/mingguan dipasang untuk periode berikutnya (H-04, 2027-01-01).
 - [x] "Hari ini saja" tersimpan dan alarm hari itu dilewati (M-02, 2027-01-01).
 - [ ] Alarm diuji di HP (langkah di `DEVELOPMENT_LOG.md`, `KNOWN_ISSUES.md` M-30) — NEEDS USER ACTION.
