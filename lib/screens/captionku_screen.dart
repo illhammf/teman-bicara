@@ -136,10 +136,11 @@ class _CaptionkuScreenState extends State<CaptionkuScreen>
     if (!_speechAvailable || !_isListening) return;
     _speech.listen(
       onResult: _onResult,
-      listenFor: const Duration(seconds: 60),
-      pauseFor: const Duration(seconds: 10), // Diperpanjang menjadi 10 detik agar tidak mudah terputus saat diam
-      localeId: 'id-ID',
-      cancelOnError: false,
+      listenOptions: stt.SpeechListenOptions(
+        listenFor: const Duration(seconds: 60),
+        pauseFor: const Duration(seconds: 10), // Diperpanjang menjadi 10 detik agar tidak mudah terputus saat diam
+        localeId: 'id-ID',
+      ),
     );
   }
 
