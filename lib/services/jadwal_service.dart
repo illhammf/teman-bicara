@@ -42,3 +42,8 @@ class JadwalService {
     }
   }
 }
+
+/// Apakah [schedule] ditandai selesai ("Hari ini saja") pada tanggal [date].
+bool isHiddenOn(Map<String, dynamic> schedule, DateTime date) =>
+    (schedule['hiddenDates'] as List<dynamic>? ?? const [])
+        .contains(DateTime(date.year, date.month, date.day).toIso8601String());

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -13,128 +14,165 @@ import '../widgets/teman_maskot.dart';
 
 class AlarmRingScreen extends StatefulWidget {
   final Map<String, dynamic> schedule;
+  final int alarmId;
 
-  const AlarmRingScreen({super.key, required this.schedule});
+  const AlarmRingScreen({
+    super.key,
+    required this.schedule,
+    required this.alarmId,
+  });
 
   @override
   State<AlarmRingScreen> createState() => _AlarmRingScreenState();
 }
 
 class _AlarmRingScreenState extends State<AlarmRingScreen> {
+  Timer? _speakTimer;
+  late final StreamSubscription<void> _ringing;
+  bool _isClosed = false;
+
   @override
   void initState() {
     super.initState();
-    // Tambahkan Suara Robot Pintar (TTS) untuk membacakan jadwal jika bukan custom record
-    // Jika custom record, maka alarm package sudah otomatis memainkan audionya sebagai ringtone.
-    final bool isCustomVoice =
-        widget.schedule['ringtoneType'] == 'custom_voice';
-    if (!isCustomVoice) {
-      Future.delayed(const Duration(seconds: 1), () {
+    // Bacakan nama jadwal, kecuali nadanya rekaman suara sendiri.
+    if (widget.schedule['ringtoneType'] != 'custom_voice') {
+      _speakTimer = Timer(const Duration(seconds: 1), () {
         TextToSpeechService()
             .speak("Waktunya untuk ${widget.schedule['title']}!");
       });
     }
+    // Alarm juga bisa dimatikan dari notifikasi. Kabar pertama dilewati karena
+    // isinya keadaan saat layar ini dibuka.
+    _ringing = Alarm.ringing.skip(1).listen((ringing) {
+      if (!ringing.containsId(widget.alarmId)) _close();
+    });
+  }
+
+  @override
+  void dispose() {
+    _ringing.cancel();
+    _silence();
+    super.dispose();
   }
 
   void _stopAlarm() {
-    final sid = widget.schedule['id'] as String;
-    final intId =
-        int.tryParse(sid.substring(sid.length > 8 ? sid.length - 8 : 0));
-    if (intId != null) {
-      Alarm.stop(intId);
+    Alarm.stop(widget.alarmId);
+    _close();
+  }
+
+  void _silence() {
+    if (_speakTimer == null) return;
+    _speakTimer!.cancel();
+    TextToSpeechService().stop();
+  }
+
+  void _close() {
+    if (_isClosed || !mounted) return;
+    _isClosed = true;
+    _silence();
+    final route = ModalRoute.of(context)!;
+    if (route.isCurrent) {
+      Navigator.pop(context);
+    } else {
+      // Tertutup layar lain, misalnya alarm kedua di jam yang sama.
+      Navigator.of(context).removeRoute(route);
     }
-    TextToSpeechService().stop(); // Hentikan suara robot
-    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     final schedule = widget.schedule;
-    return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: AnnotatedRegion(
-        value: purpleSystemBars,
-        child: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(28, 28, 28, 8),
-                    child: Column(
-                      children: [
-                        const _RingingPicture(),
-                        const SizedBox(height: 20),
-                        PopIn(
-                          order: 3,
-                          child: SpeechBubble(
-                            color: context.colors.surface,
-                            padding: const EdgeInsets.fromLTRB(24, 16, 24, 18),
-                            child: Column(
-                              children: [
-                                Text(
-                                  'Hore! Waktunya',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w700,
-                                    color: context.colors.textSecondary,
+    // Tombol kembali tidak mematikan alarm, jadi layarnya tidak ikut ditutup.
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: AppColors.primary,
+        body: AnnotatedRegion(
+          value: purpleSystemBars,
+          child: SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(28, 28, 28, 8),
+                      child: Column(
+                        children: [
+                          const _RingingPicture(),
+                          const SizedBox(height: 20),
+                          PopIn(
+                            order: 3,
+                            child: SpeechBubble(
+                              color: context.colors.surface,
+                              padding:
+                                  const EdgeInsets.fromLTRB(24, 16, 24, 18),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    'Hore! Waktunya',
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w700,
+                                      color: context.colors.textSecondary,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  schedule['title'],
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 36,
-                                    height: 1.2,
-                                    fontWeight: FontWeight.w800,
-                                    color: context.colors.textPrimary,
+                                  Text(
+                                    schedule['title'],
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 36,
+                                      height: 1.2,
+                                      fontWeight: FontWeight.w800,
+                                      color: context.colors.textPrimary,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const TemanMaskot(size: 150, talking: true),
-                        const SizedBox(height: 16),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.music_note,
-                                color: Colors.white, size: 20),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                schedule['ringtoneType'] == 'custom_voice'
-                                    ? 'Instruksi suara'
-                                    : "Nada: ${schedule['ringtone'] ?? 'Default'}",
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ],
+                          ),
+                          const TemanMaskot(size: 150, talking: true),
+                          const SizedBox(height: 16),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.music_note,
+                                  color: Colors.white, size: 20),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  schedule['ringtoneType'] == 'custom_voice'
+                                      ? 'Instruksi suara'
+                                      : "Nada: ${schedule['ringtone'] ?? 'Default'}",
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              // Selalu terlihat, sekecil apa pun layarnya.
-              Padding(
-                padding: const EdgeInsets.fromLTRB(28, 12, 28, 28),
-                child: ElevatedButton(
-                  onPressed: _stopAlarm,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.accent,
-                    foregroundColor: AppColors.ink,
-                    minimumSize: const Size(240, 68),
+                // Selalu terlihat, sekecil apa pun layarnya.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 12, 28, 28),
+                  child: ElevatedButton(
+                    onPressed: _stopAlarm,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.accent,
+                      foregroundColor: AppColors.ink,
+                      minimumSize: const Size(240, 68),
+                    ),
+                    child: const Text('Oke, siap!',
+                        style: TextStyle(fontSize: 24)),
                   ),
-                  child: const Text('Oke, siap!', style: TextStyle(fontSize: 24)),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

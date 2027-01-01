@@ -1,14 +1,13 @@
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import '../services/supabase_service.dart';
-import 'package:flutter_ringtone_player/flutter_ringtone_player.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../services/jadwal_service.dart';
-import '../services/notification_service.dart';
+import '../services/jadwal_alarm.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
@@ -57,17 +56,24 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
   // Audio Player
   final AudioPlayer _audioPlayer = AudioPlayer();
   AudioPlayer? _previewPlayer;
-  String? _previewingName;
+  Timer? _previewTimer;
+  // Notifier, karena lembar pilihan nada tidak ikut dibangun ulang oleh
+  // setState layar ini.
+  final ValueNotifier<String?> _previewing = ValueNotifier(null);
 
   // Audio Recorder for Custom Voice
   final AudioRecorder _audioRecorder = AudioRecorder();
   bool _isRecording = false;
   String? _recordedVoicePath;
   bool _isPlayingRecordedVoice = false;
+  bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
+    _audioPlayer.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _isPlayingRecordedVoice = false);
+    });
     // Membuat list tanggal mulai dari 3 hari lalu hingga 30 hari ke depan
     _weekDays = List.generate(
       34,
@@ -123,22 +129,14 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     });
   }
 
-  void _showPermissionDeniedDialog() {
-    // dialog content remains the same...
-    showDialog(
+  void _showMicrophoneDeniedDialog() {
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(Icons.lock_outline, color: context.colors.brand),
-            SizedBox(width: 8),
-            Text('Izin diperlukan'),
-          ],
-        ),
+        title: const Text('Mikrofon belum diizinkan'),
         content: const Text(
-          'Aplikasi membutuhkan izin untuk berfungsi dengan baik. '
-          'Buka pengaturan untuk mengizinkan akses.',
-          style: TextStyle(fontSize: 14, height: 1.5),
+          'Untuk merekam suara, izinkan mikrofon di pengaturan HP, lalu coba '
+          'lagi.',
         ),
         actions: [
           TextButton(
@@ -162,6 +160,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     try {
       if (_isRecording) {
         final path = await _audioRecorder.stop();
+        if (!mounted) return;
         setState(() {
           _isRecording = false;
           _recordedVoicePath = path;
@@ -178,10 +177,13 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
             const RecordConfig(encoder: AudioEncoder.aacLc),
             path: path,
           );
+          if (!mounted) return;
 
           setState(() {
             _isRecording = true;
           });
+        } else if (mounted) {
+          _showMicrophoneDeniedDialog();
         }
       }
     } catch (e) {
@@ -193,22 +195,21 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     if (_recordedVoicePath == null) return;
     if (_isPlayingRecordedVoice) {
       await _audioPlayer.stop();
-      setState(() => _isPlayingRecordedVoice = false);
+      if (mounted) setState(() => _isPlayingRecordedVoice = false);
     } else {
       setState(() => _isPlayingRecordedVoice = true);
       await _audioPlayer.play(DeviceFileSource(_recordedVoicePath!));
-      _audioPlayer.onPlayerComplete.listen((_) {
-        if (mounted) setState(() => _isPlayingRecordedVoice = false);
-      });
     }
   }
 
   void _deleteRecordedVoice() {
     if (_recordedVoicePath != null) {
+      _audioPlayer.stop();
       final file = File(_recordedVoicePath!);
       if (file.existsSync()) file.deleteSync();
       setState(() {
         _recordedVoicePath = null;
+        _isPlayingRecordedVoice = false;
       });
     }
   }
@@ -217,132 +218,92 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
   void dispose() {
     _titleController.dispose();
     _audioPlayer.dispose();
+    _audioRecorder.dispose();
+    _previewTimer?.cancel();
     _previewPlayer?.dispose();
+    _previewing.dispose();
     super.dispose();
   }
 
-  Future<void> _stopPreview() async {
-    await _previewPlayer?.stop();
-    await _previewPlayer?.dispose();
+  void _stopPreview() {
+    _previewTimer?.cancel();
+    _previewPlayer?.dispose();
     _previewPlayer = null;
-    if (mounted) setState(() => _previewingName = null);
+    if (mounted) _previewing.value = null;
   }
 
   Future<void> _previewRingtone(Map<String, dynamic> r) async {
-    await _stopPreview();
-    final String name = r['name'] as String;
-    final String type = r['type'] as String;
-    final String? uri = r['uri'] as String?;
-    final String? path = r['path'] as String?;
+    _stopPreview();
+    final path = r['path'] as String;
+    final player = _previewPlayer = AudioPlayer();
+    // Nada lain mungkin sudah diputar saat kabar dari pemutar ini datang.
+    void stopThis() {
+      if (identical(player, _previewPlayer)) _stopPreview();
+    }
 
-    setState(() => _previewingName = name);
-
+    _previewing.value = r['name'] as String;
+    player.onPlayerComplete.listen((_) => stopThis());
+    if (r['type'] == 'asset') {
+      _previewTimer = Timer(const Duration(seconds: 5), stopThis);
+    }
     try {
-      if (type == 'custom' && path != null) {
-        _previewPlayer = AudioPlayer();
-        await _previewPlayer!.play(DeviceFileSource(path));
-        _previewPlayer!.onPlayerComplete.listen((_) {
-          if (mounted) setState(() => _previewingName = null);
-        });
-      } else if (type == 'asset' && path != null) {
-        _previewPlayer = AudioPlayer();
-        await _previewPlayer!.play(AssetSource(path));
-        _previewPlayer!.onPlayerComplete.listen((_) {
-          if (mounted) setState(() => _previewingName = null);
-        });
-        // Auto stop after 5 sec
-        Future.delayed(const Duration(seconds: 5), () => _stopPreview());
-      } else if (type == 'system_custom' && uri != null) {
-        _previewPlayer = AudioPlayer();
-        await _previewPlayer!.play(UrlSource(uri));
-        _previewPlayer!.onPlayerComplete.listen((_) {
-          if (mounted) setState(() => _previewingName = null);
-        });
-        // Auto stop after 5 sec
-        Future.delayed(const Duration(seconds: 5), () => _stopPreview());
-      } else if (!kIsWeb) {
-        FlutterRingtonePlayer().playRingtone();
-        Future.delayed(const Duration(seconds: 3), () {
-          FlutterRingtonePlayer().stop();
-          if (mounted) setState(() => _previewingName = null);
-        });
-      }
+      await player.play(
+        r['type'] == 'asset' ? AssetSource(path) : DeviceFileSource(path),
+      );
     } catch (e) {
       debugPrint('Preview error: $e');
-      if (mounted) setState(() => _previewingName = null);
+      stopThis();
     }
   }
 
-
-
-  // Memilih musik kustom dari penyimpanan HP
-  Future<void> _pickCustomMusic() async {
+  // Memilih musik kustom dari penyimpanan HP. Pemilih berkas Android sudah
+  // memberi izin untuk berkas yang dipilih, jadi tidak perlu izin penyimpanan.
+  Future<bool> _pickCustomMusic() async {
     try {
-      // Minta izin dulu
-      PermissionStatus status;
-      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-        if (await Permission.audio.status.isGranted) {
-          status = PermissionStatus.granted;
-        } else {
-          status = await Permission.audio.request();
-          if (!status.isGranted) {
-            status = await Permission.storage.request();
-          }
-        }
-      } else {
-        status = await Permission.storage.request();
-      }
+      final result = await FilePicker.platform.pickFiles(type: FileType.audio);
+      final file = result?.files.firstOrNull;
+      if (file?.path == null || !mounted) return false;
 
-      if (!status.isGranted) {
-        if (mounted && status.isPermanentlyDenied) {
-          _showPermissionDeniedDialog();
-        } else if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Izin akses penyimpanan diperlukan!')),
-          );
-        }
-        return;
-      }
-
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
-        type: FileType.audio,
-        allowMultiple: false,
-      );
-
-      if (result != null && result.files.isNotEmpty) {
-        final file = result.files.first;
-        final fileName = file.name;
-        final filePath = file.path;
-
-        if (filePath != null) {
-          final exists = _customRingtones.any((r) => r['path'] == filePath);
-          final newEntry = {
-            'name': '🎵 $fileName',
-            'type': 'custom',
-            'path': filePath,
-            'icon': Icons.library_music,
-          };
-          setState(() {
-            if (!exists) _customRingtones.add(newEntry);
-            _selectedRingtoneMap = newEntry;
-          });
-
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Musik "$fileName" dipilih sebagai nada dering!'),
-                backgroundColor: AppColors.primary,
-              ),
-            );
-          }
-        }
-      }
+      final exists = _customRingtones.any((r) => r['path'] == file!.path);
+      final newEntry = {
+        'name': '🎵 ${file!.name}',
+        'type': 'custom',
+        'path': file.path,
+        'icon': Icons.library_music,
+      };
+      setState(() {
+        if (!exists) _customRingtones.add(newEntry);
+        _selectedRingtoneMap = newEntry;
+      });
+      _showMessage('Musik "${file.name}" dipilih sebagai nada dering!');
+      return true;
     } catch (e) {
+      debugPrint('Gagal memilih musik (${e.runtimeType}).');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal memilih musik: $e')),
+        _showMessage(
+          'Musik belum bisa dipilih. Coba berkas lain.',
+          color: AppColors.warning,
         );
       }
+      return false;
+    }
+  }
+
+  /// Menyalin musik pilihan ke penyimpanan aplikasi. Pemilih berkas menaruhnya
+  /// di cache, yang boleh dihapus Android kapan saja, dan alarm menjadi bisu.
+  Future<String?> _keepMusic(Map<String, dynamic>? ringtone) async {
+    final path = ringtone?['path'] as String?;
+    if (path == null || ringtone!['type'] != 'custom') return path;
+    try {
+      final folder = await getApplicationDocumentsDirectory();
+      final name = path.split('/').last;
+      final copy = await File(path).copy(
+        '${folder.path}/musik_${DateTime.now().millisecondsSinceEpoch}_$name',
+      );
+      return copy.path;
+    } catch (e) {
+      debugPrint('Musik tidak bisa disalin (${e.runtimeType}).');
+      return path;
     }
   }
 
@@ -355,123 +316,174 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
         assetRingtones: _assetRingtones,
         customRingtones: _customRingtones,
         selectedMap: _selectedRingtoneMap,
-        previewingName: _previewingName,
+        previewing: _previewing,
         onPreview: _previewRingtone,
         onStopPreview: _stopPreview,
-        onPickCustomMusic: _pickCustomMusic,
+        onPickCustomMusic: () async {
+          if (await _pickCustomMusic() && ctx.mounted) Navigator.pop(ctx);
+        },
         onSelect: (r) {
           setState(() => _selectedRingtoneMap = r);
-          _stopPreview();
           Navigator.pop(ctx);
         },
       ),
     );
+    _stopPreview();
   }
 
 
 
-  // Menyimpan jadwal ke list
+  void _showMessage(String text, {Color color = AppColors.primary}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(text), backgroundColor: color),
+    );
+  }
+
+  /// Tamu belum bisa menyimpan jadwal. True bila sudah ditolak.
+  bool _refuseGuest() {
+    final isGuest = SupabaseService().currentUser?.isAnonymous ?? false;
+    if (isGuest) {
+      _showMessage(
+        'Tamu tidak dapat menyimpan jadwal. Silakan daftar/login.',
+        color: AppColors.warning,
+      );
+    }
+    return isGuest;
+  }
+
   void _saveSchedule() {
-    final isAnonymous = SupabaseService().currentUser?.isAnonymous ?? false;
-    if (isAnonymous) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tamu tidak dapat menyimpan jadwal. Silakan daftar/login.'),
-          backgroundColor: AppColors.warning,
-        ),
+    if (_refuseGuest()) return;
+    final title = _titleController.text.trim();
+    if (title.isEmpty) {
+      _showMessage(
+        'Nama kegiatan tidak boleh kosong!',
+        color: AppColors.warning,
       );
       return;
     }
+    _addSchedules([(title: title, time: _formTime)]);
+  }
 
-    if (_titleController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nama aktivitas tidak boleh kosong!')),
+  /// Menyimpan [items] dengan tanggal, pengulangan, dan nada dari formulir.
+  Future<void> _addSchedules(
+    List<({String title, TimeOfDay time})> items,
+  ) async {
+    if (_isSaving) return;
+    _isSaving = true;
+    // Rekaman yang masih berjalan ikut dipakai, bukan hilang.
+    if (_isRecording) await _toggleRecording();
+
+    final ringtone = _selectedRingtoneMap;
+    final voice = _recordedVoicePath;
+    final sound = voice ?? await _keepMusic(ringtone);
+    _isSaving = false;
+    if (!mounted) return;
+
+    final now = DateTime.now();
+    final added = [
+      for (final (i, item) in items.indexed)
+        <String, dynamic>{
+          'id': '${now.millisecondsSinceEpoch}_$i',
+          'title': item.title,
+          'dateTime': _startTime(item.time, now),
+          'repeatOption': _repeatOption,
+          'hiddenDates': <String>[],
+          'ringtone': voice != null
+              ? 'Instruksi Suara (Kustom)'
+              : (ringtone?['name'] ?? 'Default'),
+          'ringtoneType': voice != null
+              ? 'custom_voice'
+              : (ringtone?['type'] ?? 'system_ringtone'),
+          'customPath': sound,
+        },
+    ];
+    final missed = _repeatOption == 'Tidak'
+        ? added.where((s) => !(s['dateTime'] as DateTime).isAfter(now)).length
+        : 0;
+
+    setState(() {
+      _schedules.addAll(added);
+      // Pindahkan pilihan kalender ke tanggal yang baru saja ditambahkan
+      _selectedDate = DateUtils.dateOnly(_formDate);
+      _isJadwalTab = true;
+      _resetForm();
+    });
+    final alarmsSet = await _storeSchedules();
+    if (!mounted) return;
+
+    if (!alarmsSet) {
+      _showMessage(
+        'Jadwal tersimpan, tetapi alarmnya gagal dipasang. Tutup lalu buka '
+        'lagi Teman Bicara.',
+        color: AppColors.warning,
       );
-      return;
+    } else if (missed > 0) {
+      _showMessage(
+        added.length == 1
+            ? 'Jadwal tersimpan, tetapi jamnya sudah lewat, jadi alarmnya '
+                'tidak berbunyi.'
+            : '${added.length} jadwal tersimpan. $missed jamnya sudah lewat, '
+                'jadi alarmnya tidak berbunyi.',
+        color: AppColors.warning,
+      );
+    } else {
+      _showMessage(
+        added.length == 1
+            ? 'Jadwal berhasil ditambahkan!'
+            : '${added.length} jadwal berhasil ditambahkan!',
+      );
     }
+  }
 
-    final newDateTime = DateTime(
+  /// Menit yang sedang berjalan dianggap "sebentar lagi", misalnya saat
+  /// mencoba alarm.
+  DateTime _startTime(TimeOfDay time, DateTime now) {
+    final chosen = DateTime(
       _formDate.year,
       _formDate.month,
       _formDate.day,
-      _formTime.hour,
-      _formTime.minute,
+      time.hour,
+      time.minute,
     );
+    final isThisMinute =
+        !chosen.isAfter(now) && now.difference(chosen).inMinutes < 1;
+    return isThisMinute ? now.add(const Duration(seconds: 10)) : chosen;
+  }
 
-    final ringtone = _selectedRingtoneMap;
-    final ringtoneName = _recordedVoicePath != null
-        ? 'Instruksi Suara (Kustom)'
-        : (ringtone?['name'] ?? 'Default');
-    final ringtoneType = _recordedVoicePath != null
-        ? 'custom_voice'
-        : (ringtone?['type'] ?? 'system_ringtone');
-    final customPath = _recordedVoicePath ?? ringtone?['path'];
+  void _resetForm() {
+    _titleController.clear();
+    _formDate = DateTime.now();
+    _formTime = TimeOfDay.now();
+    _repeatOption = 'Tidak';
+    _selectedRingtoneMap = null;
+    _recordedVoicePath = null;
+  }
 
-    final scheduleId = DateTime.now().millisecondsSinceEpoch.toString();
-    final newSchedule = {
-      'id': scheduleId,
-      'title': _titleController.text.trim(),
-      'dateTime': newDateTime,
-      'repeatOption': _repeatOption,
-      'hiddenDates': <String>[],
-      'ringtone': ringtoneName,
-      'ringtoneType': ringtoneType,
-      'customPath': customPath,
-      'uri': ringtone?['uri'],
-    };
-
-    setState(() {
-      _schedules.add(newSchedule);
-
-      // Pindahkan pilihan kalender ke tanggal yang baru saja ditambahkan
-      _selectedDate =
-          DateTime(newDateTime.year, newDateTime.month, newDateTime.day);
-
-      // Bersihkan form
-      _titleController.clear();
-      _formDate = DateTime.now();
-      _formTime = TimeOfDay.now();
-      _repeatOption = 'Tidak';
-      _selectedRingtoneMap = null;
-      _recordedVoicePath = null;
-
-      // Pindah ke tab Jadwal
-      _isJadwalTab = true;
-    });
-
-    // Simpan ke local storage & Jadwalkan Notifikasi
-    JadwalService().saveSchedules(_schedules);
-    NotificationService().scheduleAlarm(
-      id: int.parse(scheduleId.substring(scheduleId.length -
-          8)), // Gunakan 8 digit terakhir sebagai ID Integer
-      title: 'JadwalKu: ${newSchedule['title']}',
-      body: 'Waktunya untuk melakukan kegiatanmu!',
-      scheduledDate: newDateTime,
-      repeatOption: _repeatOption,
-      soundName: customPath,
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Jadwal berhasil ditambahkan!'),
-        backgroundColor: AppColors.primary,
-      ),
-    );
+  /// Menyimpan jadwal, lalu menyamakan alarm di HP. False bila ada alarm yang
+  /// gagal dipasang.
+  Future<bool> _storeSchedules() async {
+    await JadwalService().saveSchedules(_schedules);
+    return JadwalAlarm.sync();
   }
 
   void _deleteSchedule(String id) {
     setState(() {
       _schedules.removeWhere((element) => element['id'] == id);
     });
+    _storeSchedules();
+    _showMessage('Jadwal dihapus');
+  }
 
-    JadwalService().saveSchedules(_schedules);
-    if (id.length >= 8) {
-      NotificationService().cancelAlarm(int.parse(id.substring(id.length - 8)));
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Jadwal dihapus')),
-    );
+  void _finishForSelectedDate(Map<String, dynamic> schedule) {
+    final date = DateUtils.dateOnly(_selectedDate).toIso8601String();
+    setState(() {
+      schedule['hiddenDates'] = [
+        ...?schedule['hiddenDates'] as List<dynamic>?,
+        date,
+      ];
+    });
+    _storeSchedules();
+    _showMessage('Selesai untuk hari ini');
   }
 
   @override
@@ -615,16 +627,11 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
     final dailySchedules = _schedules.where((s) {
       final DateTime dt = s['dateTime'];
       final String repeat = s['repeatOption'] ?? 'Tidak';
-      final hidden = (s['hiddenDates'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [];
-
       final calDate =
           DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
       final startDate = DateTime(dt.year, dt.month, dt.day);
 
-      if (hidden.contains(calDate.toIso8601String())) {
+      if (isHiddenOn(s, calDate)) {
         return false;
       }
 
@@ -712,19 +719,7 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                 ),
                 TextButton(
                   onPressed: () {
-                    setState(() {
-                      final hidden = (schedule['hiddenDates'] as List<dynamic>?)
-                              ?.map((e) => e.toString())
-                              .toList() ??
-                          [];
-                      final dateStr = DateTime(_selectedDate.year,
-                              _selectedDate.month, _selectedDate.day)
-                          .toIso8601String();
-                      if (!hidden.contains(dateStr)) hidden.add(dateStr);
-                      schedule['hiddenDates'] = hidden;
-                    });
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        content: Text('Selesai untuk hari ini')));
+                    _finishForSelectedDate(schedule);
                     Navigator.pop(context,
                         false); // Return false so it doesn't dismiss visually since we rebuilt the list
                   },
@@ -826,8 +821,8 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
   // --- HELPER UNTUK CUPERTINO TIME PICKER ---
   Future<TimeOfDay?> _showCupertinoTimePicker(
       BuildContext context, TimeOfDay initialTime) async {
-    TimeOfDay? selectedTime;
-    await showModalBottomSheet(
+    var selectedTime = initialTime;
+    return showModalBottomSheet<TimeOfDay>(
       context: context,
       builder: (BuildContext builder) {
         return SizedBox(
@@ -843,14 +838,19 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
                         onPressed: () => Navigator.pop(context),
                         child: Text('Batal',
                             style: TextStyle(color: context.colors.textSecondary))),
-                    Text('Pilih waktu',
-                        style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: context.colors.textPrimary)),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Pilih waktu',
+                            style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: context.colors.textPrimary)),
+                      ),
+                    ),
                     TextButton(
                         onPressed: () =>
-                            Navigator.pop(context, selectedTime ?? initialTime),
+                            Navigator.pop(context, selectedTime),
                         child: Text('Simpan',
                             style: TextStyle(
                                 color: context.colors.brand,
@@ -874,15 +874,14 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
         );
       },
     );
-    return selectedTime ??
-        initialTime; // Jika tidak diubah, kembalikan nilai awal
   }
 
   // --- HELPER UNTUK BULK ADD 5 JADWAL ---
   void _showBulkAddBottomSheet() {
+    if (_refuseGuest()) return;
     List<Map<String, dynamic>> bulkItems = [
       {
-        'titleCtrl': TextEditingController(text: ' '),
+        'titleCtrl': TextEditingController(text: ''),
         'time': const TimeOfDay(hour: 6, minute: 0)
       },
       {
@@ -1062,76 +1061,21 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
   }
 
   void _saveBulkSchedules(List<Map<String, dynamic>> items) {
-    int savedCount = 0;
-
-    for (var item in items) {
-      final ctrl = item['titleCtrl'] as TextEditingController;
-      final time = item['time'] as TimeOfDay;
-      final titleText = ctrl.text.trim();
-
-      if (titleText.isEmpty) continue; // Skip jika kosong
-
-      final newDateTime = DateTime(
-        _formDate.year,
-        _formDate.month,
-        _formDate.day,
-        time.hour,
-        time.minute,
-      );
-
-      final ringtone = _selectedRingtoneMap;
-      final ringtoneName = _recordedVoicePath != null
-          ? 'Instruksi Suara (Kustom)'
-          : (ringtone?['name'] ?? 'Default');
-      final ringtoneType = _recordedVoicePath != null
-          ? 'custom_voice'
-          : (ringtone?['type'] ?? 'system_ringtone');
-      final customPath = _recordedVoicePath ?? ringtone?['path'];
-
-      // Pakai delay 1 ms di millis untuk memastikan ID unik (meski berjalan sangat cepat di loop)
-      final scheduleId = '${DateTime.now().millisecondsSinceEpoch}_$savedCount';
-
-      final newSchedule = {
-        'id': scheduleId,
-        'title': titleText,
-        'dateTime': newDateTime,
-        'repeatOption': _repeatOption,
-        'hiddenDates': <String>[],
-        'ringtone': ringtoneName,
-        'ringtoneType': ringtoneType,
-        'customPath': customPath,
-        'uri': ringtone?['uri'],
-      };
-
-      _schedules.add(newSchedule);
-      savedCount++;
-
-      // Jadwalkan Notifikasi
-      // Menggunakan kombinasi waktu dan hash agar ID integer unik
-      final intId = (newDateTime.millisecondsSinceEpoch ~/ 1000) % 2147483647;
-      NotificationService().scheduleAlarm(
-        id: intId,
-        title: 'JadwalKu: $titleText',
-        body: 'Waktunya untuk melakukan kegiatanmu!',
-        scheduledDate: newDateTime,
-        repeatOption: _repeatOption,
-        soundName: customPath,
-      );
-    }
-
-    if (savedCount > 0) {
-      setState(() {
-        _isJadwalTab = true;
-      });
-      JadwalService().saveSchedules(_schedules);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('$savedCount jadwal berhasil ditambahkan!'),
-          backgroundColor: AppColors.success,
+    final filled = [
+      for (final item in items)
+        (
+          title: (item['titleCtrl'] as TextEditingController).text.trim(),
+          time: item['time'] as TimeOfDay,
         ),
+    ].where((item) => item.title.isNotEmpty).toList();
+    if (filled.isEmpty) {
+      _showMessage(
+        'Belum ada kegiatan yang diisi.',
+        color: AppColors.warning,
       );
+      return;
     }
+    _addSchedules(filled);
   }
 
   Widget _buildAddScheduleForm() {
@@ -1556,13 +1500,8 @@ class _JadwalkuScreenState extends State<JadwalkuScreen> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () {
-                    setState(() {
-                      _titleController.clear();
-                      _formDate = DateTime.now();
-                      _formTime = TimeOfDay.now();
-                      _repeatOption = 'Tidak';
-                      _selectedRingtoneMap = null;
-                    });
+                    _deleteRecordedVoice();
+                    setState(_resetForm);
                   },
                   child: const Text('Kosongkan'),
                 ),
@@ -1589,9 +1528,9 @@ class _RingtonePickerSheet extends StatefulWidget {
   final List<Map<String, dynamic>> assetRingtones;
   final List<Map<String, dynamic>> customRingtones;
   final Map<String, dynamic>? selectedMap;
-  final String? previewingName;
+  final ValueListenable<String?> previewing;
   final Future<void> Function(Map<String, dynamic>) onPreview;
-  final Future<void> Function() onStopPreview;
+  final VoidCallback onStopPreview;
   final Future<void> Function() onPickCustomMusic;
   final void Function(Map<String, dynamic>) onSelect;
 
@@ -1599,7 +1538,7 @@ class _RingtonePickerSheet extends StatefulWidget {
     required this.assetRingtones,
     required this.customRingtones,
     required this.selectedMap,
-    required this.previewingName,
+    required this.previewing,
     required this.onPreview,
     required this.onStopPreview,
     required this.onPickCustomMusic,
@@ -1780,8 +1719,6 @@ class _RingtonePickerSheetState extends State<_RingtonePickerSheet> {
   Widget _ringtoneTile(Map<String, dynamic> r, IconData icon) {
     final name = r['name'] as String;
     final isSelected = widget.selectedMap?['name'] == name;
-    final isPreviewing = widget.previewingName == name;
-
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -1812,22 +1749,30 @@ class _RingtonePickerSheetState extends State<_RingtonePickerSheet> {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconButton(
-              onPressed: () {
-                if (isPreviewing) {
-                  widget.onStopPreview();
-                } else {
-                  widget.onPreview(r);
-                }
+            ValueListenableBuilder(
+              valueListenable: widget.previewing,
+              builder: (context, previewing, _) {
+                final isPreviewing = previewing == name;
+                return IconButton(
+                  onPressed: () {
+                    if (isPreviewing) {
+                      widget.onStopPreview();
+                    } else {
+                      widget.onPreview(r);
+                    }
+                  },
+                  tooltip: isPreviewing ? 'Hentikan' : 'Dengarkan',
+                  color: isPreviewing
+                      ? context.colors.danger
+                      : context.colors.brand,
+                  icon: Icon(
+                    isPreviewing
+                        ? Icons.stop_circle_rounded
+                        : Icons.play_circle_rounded,
+                    size: 30,
+                  ),
+                );
               },
-              tooltip: isPreviewing ? 'Hentikan' : 'Dengarkan',
-              color: isPreviewing ? context.colors.danger : context.colors.brand,
-              icon: Icon(
-                isPreviewing
-                    ? Icons.stop_circle_rounded
-                    : Icons.play_circle_rounded,
-                size: 30,
-              ),
             ),
             Icon(
               isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,

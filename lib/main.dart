@@ -11,10 +11,10 @@ import 'constants/app_colors.dart';
 import 'constants/app_constants.dart';
 import 'constants/app_theme.dart';
 import 'screens/splash_screen.dart';
-import 'screens/alarm_ring_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'services/notification_service.dart';
-import 'services/jadwal_service.dart';
+import 'services/alarm_ring_listener.dart';
+import 'services/jadwal_alarm.dart';
 import 'services/app_settings.dart';
 import 'services/backend_status.dart';
 import 'services/supabase_service.dart';
@@ -72,6 +72,9 @@ void main() async {
   // Tidak ditunggu: aplikasi boleh terbuka sebelum efek suaranya siap.
   unawaited(SoundFx.init());
 
+  // Menambah alarm jadwal berulang untuk hari-hari berikutnya.
+  unawaited(JadwalAlarm.sync());
+
   // Initialize Ingatku Provider.
   // Jika Supabase tidak tersedia, gunakan cache lokal.
   final repository = IngatkuRepositoryImpl(
@@ -108,11 +111,12 @@ class InkuSenseApp extends StatefulWidget {
 
 class _InkuSenseAppState extends State<InkuSenseApp> {
   StreamSubscription<AuthState>? _authSubscription;
+  late final StreamSubscription<void> _alarmSubscription;
 
   @override
   void initState() {
     super.initState();
-    _listenToAlarms();
+    _alarmSubscription = listenForRingingAlarms(navigatorKey);
     SharedPreferences.getInstance().then(AuthLocalStorage.removeLegacyPassword);
 
     if (BackendStatus.isSupabaseAvailable) {
@@ -126,6 +130,7 @@ class _InkuSenseAppState extends State<InkuSenseApp> {
   @override
   void dispose() {
     _authSubscription?.cancel();
+    _alarmSubscription.cancel();
     super.dispose();
   }
 
@@ -134,41 +139,6 @@ class _InkuSenseAppState extends State<InkuSenseApp> {
       MaterialPageRoute(builder: (_) => const LoginScreen()),
       (route) => false,
     );
-  }
-
-  void _listenToAlarms() {
-    Alarm.ringStream.stream.listen((alarmSettings) async {
-      // Find the corresponding schedule from JadwalService.
-      final schedules = await JadwalService().loadSchedules();
-
-      Map<String, dynamic>? matchedSchedule;
-
-      for (var s in schedules) {
-        final sid = s['id'] as String;
-        final intId = int.tryParse(
-          sid.substring(
-            sid.length > 8 ? sid.length - 8 : 0,
-          ),
-        );
-
-        if (intId == alarmSettings.id) {
-          matchedSchedule = s;
-          break;
-        }
-      }
-
-      if (matchedSchedule != null &&
-          navigatorKey.currentContext != null) {
-        // Mencegah penumpukan layar alarm.
-        Navigator.of(navigatorKey.currentContext!).push(
-          MaterialPageRoute(
-            builder: (context) => AlarmRingScreen(
-              schedule: matchedSchedule!,
-            ),
-          ),
-        );
-      }
-    });
   }
 
   @override

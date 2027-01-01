@@ -2,7 +2,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:flutter/foundation.dart';
-import 'package:alarm/alarm.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -41,61 +40,5 @@ class NotificationService {
         await androidImplementation.requestExactAlarmsPermission();
       }
     }
-  }
-
-  Future<void> scheduleAlarm({
-    required int id,
-    required String title,
-    required String body,
-    required DateTime scheduledDate,
-    String repeatOption = 'Tidak',
-    String? soundName,
-  }) async {
-    // If time is in the past for a non-repeating alarm, don't schedule it.
-    if (scheduledDate.isBefore(DateTime.now()) && repeatOption == 'Tidak') {
-      if (DateTime.now().difference(scheduledDate).inMinutes < 1) {
-        // Jika beda kurang dari semenit, mungkin user sedang tes. Tambahkan 5 detik ke depan.
-        scheduledDate = DateTime.now().add(const Duration(seconds: 5));
-      } else {
-        return;
-      }
-    }
-
-    if (scheduledDate.isBefore(DateTime.now()) && repeatOption == 'Harian') {
-       scheduledDate = scheduledDate.add(const Duration(days: 1));
-    } else if (scheduledDate.isBefore(DateTime.now()) && repeatOption == 'Mingguan') {
-       scheduledDate = scheduledDate.add(const Duration(days: 7));
-    }
-
-    String? audioPath = soundName;
-    
-    // Default fallback if no sound is selected
-    if (audioPath == null || audioPath.isEmpty) {
-      audioPath = 'assets/audio/freesound_community-hey-there-63200.mp3';
-    } else if (audioPath.contains('audio/')) {
-      audioPath = 'assets/$audioPath';
-    }
-
-    final alarmSettings = AlarmSettings(
-      id: id,
-      dateTime: scheduledDate,
-      assetAudioPath: audioPath,
-      loopAudio: true,
-      vibrate: true,
-      androidFullScreenIntent: true,
-      volumeSettings: const VolumeSettings.fixed(volume: null),
-      notificationSettings: NotificationSettings(
-        title: title,
-        body: body,
-        stopButton: 'Oke',
-        icon: 'ic_launcher',
-      ),
-    );
-
-    await Alarm.set(alarmSettings: alarmSettings);
-  }
-
-  Future<void> cancelAlarm(int id) async {
-    await Alarm.stop(id);
   }
 }
