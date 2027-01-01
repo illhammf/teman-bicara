@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:inkusense/constants/app_theme.dart';
 import 'package:inkusense/models/child_profile.dart';
 import 'package:inkusense/models/simbol_model.dart';
 import 'package:inkusense/pages/simbolku_page.dart';
@@ -41,7 +42,7 @@ Future<FakeTts> openBoard(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(MaterialApp(
-    theme: ThemeData(platform: TargetPlatform.android),
+    theme: temanTheme().copyWith(platform: TargetPlatform.android),
     home: const SimbolkuPage(),
   ));
   if (!loading) {

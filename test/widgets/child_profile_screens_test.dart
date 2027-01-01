@@ -157,9 +157,9 @@ void main() {
       await tester.enterText(_nameField, 'Ani');
       await tapAndSettle(tester, _saveButton);
 
-      expect(find.text('PERIKSA ULANG'), findsOneWidget);
+      expect(find.text('Periksa ulang'), findsOneWidget);
       await tapAndSettle(tester, _saveButton); // masih offline
-      expect(find.text('PERIKSA ULANG'), findsOneWidget);
+      expect(find.text('Periksa ulang'), findsOneWidget);
 
       server.childrenOffline = false;
       await tapAndSettle(tester, _saveButton);

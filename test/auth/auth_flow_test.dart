@@ -98,7 +98,7 @@ void main() {
   ) async {
     await openLogin(tester);
     await _fillLogin(tester);
-    await tapAndSettle(tester, find.text('MASUK'));
+    await tapAndSettle(tester, find.text('Masuk'));
 
     expect(find.byType(HomeScreen), findsOneWidget);
     final stored = await _dumpPreferences();
@@ -111,7 +111,7 @@ void main() {
 
     await openLogin(tester);
     await _fillLogin(tester);
-    await tapAndSettle(tester, find.text('MASUK'));
+    await tapAndSettle(tester, find.text('Masuk'));
 
     expect(find.text('Email atau password salah.'), findsOneWidget);
     expect(find.textContaining('Invalid login'), findsNothing);
@@ -121,7 +121,7 @@ void main() {
   authTest('format email salah tidak dikirim ke server', (tester) async {
     await openLogin(tester);
     await _fillLogin(tester, email: 'bukan-email');
-    await tapAndSettle(tester, find.text('MASUK'));
+    await tapAndSettle(tester, find.text('Masuk'));
 
     expect(find.textContaining('Format email tidak valid'), findsOneWidget);
     expect(server.loginRequests, 0);
@@ -131,10 +131,10 @@ void main() {
     server.holdLogin = Completer<void>();
     await openLogin(tester);
     await _fillLogin(tester);
-    await tester.ensureVisible(find.text('MASUK'));
+    await tester.ensureVisible(find.text('Masuk'));
 
-    await tester.tap(find.text('MASUK'));
-    await tester.tap(find.text('MASUK'));
+    await tester.tap(find.text('Masuk'));
+    await tester.tap(find.text('Masuk'));
     await tester.pump();
 
     expect(server.loginRequests, 1);
@@ -146,12 +146,12 @@ void main() {
   Future<void> loginThroughApp(WidgetTester tester) async {
     await tester.pumpWidget(const InkuSenseApp());
     await tester.pumpAndSettle();
-    await tapAndSettle(tester, find.text('MULAI SEKARANG'));
+    await tapAndSettle(tester, find.text('Mulai sekarang'));
     for (var page = 0; page < 3; page++) {
       await tapAndSettle(tester, find.byIcon(Icons.arrow_forward).last);
     }
     await _fillLogin(tester);
-    await tapAndSettle(tester, find.text('MASUK'));
+    await tapAndSettle(tester, find.text('Masuk'));
   }
 
   Future<void> logoutFromProfile(WidgetTester tester) async {
@@ -226,7 +226,7 @@ void main() {
     });
     await tester.pumpWidget(const InkuSenseApp());
     await tester.pumpAndSettle();
-    await tapAndSettle(tester, find.text('MULAI SEKARANG'));
+    await tapAndSettle(tester, find.text('Mulai sekarang'));
 
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(server.loginRequests, 1);

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:inkusense/constants/app_colors.dart';
 import 'package:inkusense/constants/app_theme.dart';
 import 'package:inkusense/constants/card_role_colors.dart';
+import 'package:inkusense/constants/feature_style.dart';
 import 'package:inkusense/widgets/teman_logo.dart';
 
 import '../support/board_page.dart';
@@ -55,6 +56,65 @@ void main() {
     });
   });
 
+  group('fitur', () {
+    test('teks terbaca di atas semua warna fitur', () {
+      for (final feature in FeatureStyle.values) {
+        expect(_contrast(AppColors.textPrimary, feature.color),
+            greaterThanOrEqualTo(4.5),
+            reason: feature.title);
+      }
+    });
+
+    test('setiap fitur punya warna dan gambar sendiri', () {
+      final features = FeatureStyle.values;
+      expect(features.map((f) => f.color).toSet(), hasLength(features.length));
+      for (final feature in features) {
+        expect(File(feature.picture).existsSync(), isTrue,
+            reason: feature.picture);
+        expect(FeatureStyle.of(feature.title), feature);
+      }
+      expect(FeatureStyle.of('Lainnya'), isNull);
+    });
+  });
+
+  test('tidak ada warna InkuSense atau warna bawaan Material di layar', () {
+    final old = RegExp(
+      r'0xFF(2C74E3|3B82F6|1A3A8C|4C4DDC|0F174A|F9F9F9)'
+      r'|Colors\.(blue|grey|orange|pink|red)\b|GoogleFonts',
+      caseSensitive: false,
+    );
+    final users = [
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            old.hasMatch(file.readAsStringSync()))
+          file.path,
+    ];
+    expect(users, isEmpty);
+  });
+
+  test('ikon dan layar pembuka Android memakai ungu Teman Bicara', () {
+    const res = 'android/app/src/main/res';
+    String read(String path) => File('$res/$path').readAsStringSync();
+    final hex = AppColors.primary.toARGB32().toRadixString(16).substring(2);
+    expect(read('values/colors.xml').toLowerCase(),
+        contains('name="ungu_teman">#$hex<'));
+    for (final path in [
+      'drawable/launch_background.xml',
+      'drawable-v21/launch_background.xml',
+      'mipmap-anydpi-v26/ic_launcher.xml',
+      'values-v31/styles.xml',
+      'values-night-v31/styles.xml',
+    ]) {
+      expect(read(path), contains('@color/ungu_teman'), reason: path);
+    }
+    for (final size in ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
+      expect(File('$res/mipmap-$size/ic_launcher_foreground.png').existsSync(),
+          isTrue,
+          reason: size);
+    }
+  });
+
   test('font Nunito dan lisensinya ikut di aplikasi', () async {
     for (final file in ['Regular.ttf', 'Bold.ttf', 'ExtraBold.ttf']) {
       final data = await rootBundle.load('assets/fonts/Nunito-$file');
@@ -72,8 +132,8 @@ void main() {
     testWidgets('memakai logo, latar, dan huruf Teman Bicara', (tester) async {
       await openBoard(tester);
       expect(find.byType(TemanLogo), findsOneWidget);
-      expect(tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
-          AppColors.background);
+      final page = tester.element(find.byType(Scaffold));
+      expect(Theme.of(page).scaffoldBackgroundColor, AppColors.background);
       final texts = tester.widgetList<RichText>(find.descendant(
         of: find.byType(Scaffold),
         matching: find.byWidgetPredicate((w) =>

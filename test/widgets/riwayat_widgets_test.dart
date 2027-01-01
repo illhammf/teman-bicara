@@ -276,7 +276,7 @@ void main() {
     screenTest('aktif bila tidak sedang menyimpan', (tester) async {
       await openRow(tester, saving: false);
 
-      expect(find.text('Simpan ke Histori'), findsOneWidget);
+      expect(find.text('Simpan ke Riwayat'), findsOneWidget);
       expect(find.text('ketuk 1'), findsOneWidget);
     });
   });

@@ -9,6 +9,7 @@ import 'package:inkusense/screens/auth/register_screen.dart';
 import 'package:inkusense/screens/tentang_inkusense_screen.dart';
 import 'package:inkusense/services/backend_status.dart';
 import 'package:inkusense/widgets/app_name_text.dart';
+import 'package:inkusense/widgets/teman_maskot.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_auth.dart';
@@ -101,16 +102,16 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
       await tester.pumpAndSettle();
       expect(find.text('Masuk ke Teman Bicara'), findsOneWidget);
-      expect(find.byType(AppNameText), findsOneWidget);
 
       await tester.pumpWidget(const MaterialApp(home: RegisterScreen()));
       await tester.pumpAndSettle();
-      expect(find.byType(AppNameText), findsOneWidget);
+      expect(find.byType(TemanMaskot), findsOneWidget);
     });
 
     await tester.pumpWidget(const MaterialApp(home: TentangInkusenseScreen()));
     await tester.pumpAndSettle();
     expect(find.text('Tentang Teman Bicara'), findsWidgets);
+    expect(find.byType(AppNameText), findsOneWidget);
     expect(find.text('© Teman Bicara Project'), findsOneWidget);
   });
 

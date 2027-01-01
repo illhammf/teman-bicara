@@ -38,7 +38,7 @@ void main() {
 
     await tester.pumpWidget(const InkuSenseApp());
     await tester.pumpAndSettle();
-    await tapAndSettle(tester, find.text('MULAI SEKARANG'));
+    await tapAndSettle(tester, find.text('Mulai sekarang'));
 
     for (var page = 0; page < 3; page++) {
       await tapAndSettle(tester, find.byIcon(Icons.arrow_forward).last);
@@ -46,8 +46,8 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).at(0), 'a@contoh.invalid');
     await tester.enterText(find.byType(TextFormField).at(1), 'sandi-uji');
-    await tester.ensureVisible(find.text('MASUK'));
-    await tapAndSettle(tester, find.text('MASUK'));
+    await tester.ensureVisible(find.text('Masuk'));
+    await tapAndSettle(tester, find.text('Masuk'));
 
     expect(find.text('Login Gagal'), findsOneWidget);
     expect(
